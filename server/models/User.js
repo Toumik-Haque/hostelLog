@@ -30,6 +30,28 @@ const userSchema = new mongoose.Schema(
 
         password: String,
 
+        hostelId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Hostel',
+            default: null
+        },
+
+        hostelLogId: {
+            type: String,
+            default: null
+        },
+
+        registered: {
+            type: Boolean,
+            default: true
+        },
+
+        status: {
+            type: String,
+            enum: ['inactive', 'active', 'declined'],
+            default: 'inactive'
+        },
+
         hostelStatus: {
             type: String,
             default: 'OUT'

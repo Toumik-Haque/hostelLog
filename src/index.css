@@ -1,301 +1,54 @@
-.bgColor {
-  background-color: #f6f3fe;
+:root {
+  --hl-primary: #8c52ff;
+  --hl-primary-hover: #7638f5;
+  --hl-primary-soft: #f2ebff;
+  --hl-bg: #f6f3fe;
+  --hl-border: rgba(140, 82, 255, 0.16);
+  --hl-shadow: 0 10px 30px rgba(33, 0, 100, 0.08);
 }
 
-.admin-footer {
-  background-color: azure;
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--hl-bg);
+  color: #1e1b2e;
+  -webkit-font-smoothing: antialiased;
 }
 
-.admin-bg {
-  background-color: rgb(219, 226, 234);
+h1, h2, h3, h4, h5, h6, .fw-bold {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
 }
 
-.hide-scrollbar {
-  overflow-y: scroll;
-  scrollbar-gutter: stable;
-  scrollbar-width: none;
+.hl-auth-bg {
+  background: radial-gradient(circle at 15% 15%, rgba(140, 82, 255, 0.12) 0%, transparent 45%),
+              radial-gradient(circle at 85% 85%, rgba(33, 0, 100, 0.08) 0%, transparent 45%),
+              #f6f3fe;
+  min-height: 100vh;
 }
 
-.hide-scrollbar::-webkit-scrollbar {
-  width: 0;
+.hl-card {
+  background: #ffffff;
+  border: 1px solid var(--hl-border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--hl-shadow);
 }
 
-.color-official {
-  color: #8c52ff !important;
+.color-official { color: var(--hl-primary) !important; }
+.bg-official, .btn-official {
+  background-color: var(--hl-primary) !important;
+  color: #fff !important;
+  border-color: var(--hl-primary) !important;
 }
-
-.btn-official {
-  background-color: #8c52ff !important;
-  color: white !important;
+.bg-official:hover, .btn-official:hover {
+  background-color: var(--hl-primary-hover) !important;
 }
-
-.btn-outline-official,
-.border-official {
-  border-color: #8c52ff !important;
-
+.btn-outline-official {
+  border-color: var(--hl-primary) !important;
+  color: var(--hl-primary) !important;
 }
-
-.bg-official {
-  background-color: #8c52ff !important;
+.btn-outline-official:hover {
+  background-color: var(--hl-primary-soft) !important;
 }
-
-.color-official2 {
-  color: rgb(199, 161, 234);
-}
-
-.center-view {
-  max-width: 400 !important;
-}
-
-.activeTab {
-  color: #8c52ff !important;
-  background-color: rgb(239, 222, 255) !important;
-}
-
-/* .activeTabText{
-
-} */
-
-.btn:active {
-  border-color: transparent !important;
-}
-
-.red-info {
-  color: red;
-}
-
-.green-info {
-  color: rgb(0, 204, 51);
-}
-
-.card1 {
-  background-color: rgb(246, 237, 255);
-}
-
-.card2 {
-  background-color: #210064;
-  color: white;
-}
-
-.green-card {
-  background-color: rgb(235, 255, 245);
-}
-
-.red-card {
-  background-color: rgb(255, 235, 235);
-}
-
-.bg-search {
-  background-color: rgba(144, 139, 145, 0.048);
-}
-
-@media (min-width: 992px) {
-
-  /* .heading{
-    margin-bottom: 25px;
-    border-bottom: solid #8c52ff !important;
-  } */
-
-  .cardsContainer {
-    flex-direction: row !important;
-    justify-content: space-evenly;
-    border-top: 2px solid #8c52ff;
-    padding-top: 25px;
-  }
-
-  .cardsContainer2 {
-    margin-top: 5px;
-    flex-direction: column !important;
-    row-gap: 45px !important;
-    border: 0% !important;
-    padding: 0% !important;
-    width: fit-content;
-  }
-
-  .box-3 {
-    order: 3;
-  }
-
-  .unReg,
-  .cardsContainer .card,
-  .cardsContainer2 .card {
-    width: 25rem !important;
-    height: min-content;
-  }
-
-  .bankBox {
-    flex-direction: row-reverse !important;
-  }
-
-  .bankBox .card {
-    margin-top: 0% !important;
-  }
-
-  .containerActive {
-    display: flex !important;
-    align-items: center !important;
-    max-width: 1000px !important;
-    width: calc(100% - 2rem) !important;
-    margin: auto;
-  }
-
-  .containerActive2 {
-    max-width: 1000px !important;
-    width: calc(100% - 2rem) !important;
-    margin: auto;
-    display: flex;
-    flex-direction: row-reverse;
-    justify-content: space-between !important;
-  }
-
-  .containerDiv {
-    display: flex;
-    flex-direction: column;
-    max-width: 1000px;
-  }
-
-  .containerList {
-    max-width: 1000px !important;
-  }
-
-  .search-box {
-    max-width: 1000px;
-    width: calc(100% - 2rem);
-    padding: 0 7px;
-    margin-left: 1rem !important;
-    margin-right: 1rem !important;
-    margin-top: 5px !important;
-  }
-
-  .screen-hide {
-    display: none !important;
-  }
-
-  .screen-show {
-    display: block !important;
-    width: 40%;
-    position: sticky !important;
-  }
-
-  .screen-display {
-    display: block !important;
-  }
-
-  .disable-scroll {
-    height: auto !important;
-    overflow-y: hidden !important;
-  }
-
-  .screen-scroll {
-    width: 90%;
-    flex-grow: 1 !important;
-    overflow-y: hidden !important;
-  }
-
-  .screen-scroll>div {
-    height: 100vh !important;
-    overflow-y: auto !important;
-    overflow-y: scroll;
-    scrollbar-gutter: stable;
-    scrollbar-width: none;
-  }
-
-  .bankContainer{
-    max-width: 1000px;
-    width: calc(100% - 2rem);
-    margin-top: 5px !important;
-    margin: auto;
-  }
-
-  .payDetails > .card{
-    margin-left: auto !important;
-    margin-right: auto !important;
-  }
-
-  .profile-container {
-    max-width: 1000px;
-    width: calc(100% - 2rem);
-    margin-top: 5px !important;
-    margin: auto;
-  }
-
-  .main-box {
-    flex-direction: row !important;
-  }
-
-  .box-2 {
-    order: 2;
-  }
-
-  .btn-3 {
-    order: 3;
-  }
-
-  .nav {
-    position: sticky !important;
-    background-color: white;
-    height: 100vh;
-    width: fit-content !important;
-    justify-content: space-between;
-    padding-bottom: 1.5rem !important;
-  }
-
-  .nav>div {
-    flex-direction: column;
-    row-gap: 1rem;
-  }
-
-  .screen-sign {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    text-align: left !important;
-  }
-
-  .nav>div>button {
-    flex-direction: row !important;
-    gap: 1rem;
-    font-size: larger;
-    padding: 0.5rem 1rem !important;
-    border: 1px solid gainsboro;
-    border-radius: 50px;
-  }
-
-  .activeBtn {
-    color: #8c52ff !important;
-    background-color: rgb(239, 222, 255) !important;
-  }
-
-  .logoutBtn {
-    border: 1px solid rgb(242, 42, 42) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 10px !important;
-    font-weight: 500 !important;
-    width: 100%;
-    border-radius: 5px !important;
-  }
-
-  .nav button>div {
-    padding: 0% !important;
-  }
-
-  .nav button>small {
-    margin-top: 0% !important;
-  }
-
-  .addBtn {
-    background-color: #8c52ff !important;
-    color: white !important;
-    display: flex !important;
-    border-radius: 5px !important;
-    margin-top: 10px;
-  }
-
-  .addBtnDiv {
-    display: flex !important;
-    align-items: center !important;
-  }
-
+.form-control:focus {
+  border-color: var(--hl-primary) !important;
+  box-shadow: 0 0 0 0.2rem rgba(140, 82, 255, 0.18) !important;
 }

@@ -1,106 +1,41 @@
+import { useState, useEffect } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
-
-/* =======================
-   HOME PAGES
-======================= */
-import Home from './pages/Home'
-
-/* =======================
-   PAGES - STUDENT
-======================= */
-import Login from './pages/Login'
+import api from './api/api'
+import Landing from './pages/Landing'
 import Register from './pages/Register'
-import VerifyOtp from './pages/VerifyOtp'
-import CompleteProfile from './pages/CompleteProfile'
-import StudentDashboard from './pages/StudentDashboard'
-import StudentProfile from './pages/StudentProfile'
-import StudentList from './pages/StudentList'
-import StudentHostelStatus from './pages/StudentHostelStatus'
-
-/* =======================
-   PAGES - ADMIN
-======================= */
+import Login from './pages/Login'
 import AdminLogin from './pages/AdminLogin'
 import AdminDashboard from './pages/AdminDashboard'
-import StudentDetail from './pages/StudentDetail'
+import HostelDashboard from './pages/HostelDashboard'
+import StudentDashboard from './pages/StudentDashboard'
+import UnderConstruction from './pages/UnderConstruction'
 
-/* =======================
-   COMPONENTS
-======================= */
-import ProtectedAdmin from './components/ProtectedAdmin'
+export default function App() {
+  const [siteStatus, setSiteStatus] = useState({ underConstruction: false, message: '' })
 
-function App() {
+  useEffect(() => {
+    api.get('/v2/site-status').then((res) => setSiteStatus(res.data)).catch(() => {})
+  }, [])
+
   return (
-
     <BrowserRouter>
-
-      <>
-
-        <Toaster
-          toasterId='default'
-          position="top-center"
-        />
-        <Toaster
-          toasterId='center'
-          containerStyle={{
-            top: "60%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-          }}
-        />
-        
-      </>
-
-
+      <Toaster position="top-center" />
       <Routes>
-
-        {/* =======================
-            PUBLIC / AUTH (STUDENT)
-        ======================= */}
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/verify-otp" element={<VerifyOtp />} />
-        <Route path="/complete-profile" element={<CompleteProfile />} />
-
-        {/* =======================
-            STUDENT DASHBOARD
-        ======================= */}
-        <Route path="/student" element={<StudentDashboard />} />
-
-        {/* =======================
-            ADMIN AUTH
-        ======================= */}
         <Route path="/admin-login" element={<AdminLogin />} />
-
-        {/* =======================
-            ADMIN PROTECTED ROUTES
-        ======================= */}
-        <Route path="/admin" element={
-          <ProtectedAdmin>
-            <AdminDashboard />
-          </ProtectedAdmin>
-        }
-        />
-
-        {/* <Route path="/admin/students" element={
-            <ProtectedAdmin>
-              <AdminAllStudents />
-            </ProtectedAdmin>
-          }
-        /> */}
-
-        <Route path="/admin/student/:id" element={
-          <ProtectedAdmin>
-            <StudentDetail />
-          </ProtectedAdmin>
-        }
-        />
-
+        <Route path="/admin" element={<AdminDashboard />} />
+        {siteStatus.underConstruction ? (
+          <Route path="*" element={<UnderConstruction message={siteStatus.message} />} />
+        ) : (
+          <>
+            <Route path="/" element={<Landing />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/hostel" element={<HostelDashboard />} />
+            <Route path="/student" element={<StudentDashboard />} />
+          </>
+        )}
       </Routes>
     </BrowserRouter>
   )
 }
-
-export default App

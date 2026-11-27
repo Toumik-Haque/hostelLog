@@ -1,210 +1,110 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import MobileContainer from '../components/MobileContainer'
-import publicApi from '../api/publicApi'
-import logo from '../assets/textlogo.png'
+import { useNavigate, Link } from 'react-router-dom'
+import toast from 'react-hot-toast'
+import api from '../api/api'
 
-function Register() {
-  const [foodPreference, setFoodPreference] = useState('')
-
+export default function Register() {
+  const [accountType, setAccountType] = useState('hosteller')
+  const [otpSent, setOtpSent] = useState(false)
+  const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
-  const [form, setForm] = useState({
-    rollNo: '',
-    email: ''
-  })
+  const [hostelForm, setHostelForm] = useState({ name: '', email: '', otp: '', password: '', confirmPassword: '' })
+  const [studentForm, setStudentForm] = useState({ name: '', email: '', otp: '', hostelLogId: '', rollNo: '', password: '', confirmPassword: '' })
 
-  const [loading, setLoading] = useState(false)
-
-  const handleSendOtp = async (e) => {
-
-    e.preventDefault()
-
+  const sendOtp = async (email) => {
+    if (!email) return toast.error('Enter email first')
     try {
-
-      setLoading(true)
-
-      const res = await publicApi.post(
-        '/auth/send-otp',
-        form
-      )
-
-      alert(res.data.message)
-
-      localStorage.setItem(
-        'registrationEmail',
-        form.email
-      )
-
-      localStorage.setItem(
-        'registrationRollNo',
-        form.rollNo
-      )
-
-      navigate('/verify-otp')
-
+      await api.post('/v2/auth/send-otp', { email })
+      setOtpSent(true)
+      toast.success('OTP sent to your email')
     } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to send OTP')
+    }
+  }
 
-      console.log(err)
-
-      alert(
-        err.response?.data?.message ||
-        'Failed to send OTP'
-      )
-
+  const handleHostelSubmit = async (e) => {
+    e.preventDefault()
+    try {
+      setLoading(true)
+      const res = await api.post('/v2/auth/register-hostel', hostelForm)
+      localStorage.setItem('hostelToken', res.data.token)
+      navigate('/hostel')
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Registration failed')
     } finally {
       setLoading(false)
     }
+  }
 
+  const handleStudentSubmit = async (e) => {
+    e.preventDefault()
+    try {
+      setLoading(true)
+      const res = await api.post('/v2/auth/register-hosteller', studentForm)
+      localStorage.setItem('studentToken', res.data.token)
+      navigate('/student')
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Registration failed')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
-    <div>
-
-      <div className="container-fluid vh-100 d-flex align-items-center justify-content-center">
-
-        <div className="col-11 col-sm-8 col-md-6 col-lg-4">
-
-          {/* BACK */}
-          <div className='fixed-top m-4 p-0'>
-
-            <svg onClick={() => navigate('/')} xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="currentColor" className="bi bi-chevron-left" viewBox="0 0 16 16">
-              <path fillRule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0" />
-            </svg>
-
-          </div>
-
-          <div
-            className="card border-0 rounded-4"
-          >
-
-            <div className="card-body p-4">
-
-              <div className="text-center mb-4">
-
-                <div className="fw-bold mb-1">
-                  <img src={logo} alt="" srcset="" style={{ height: '30px' }} />
-                </div>
-
-                <p className="text-muted mb-0">
-                  Create your hostel account
-                </p>
-
-              </div>
-
-              <form onSubmit={handleSendOtp}>
-
-                {/* Roll Number */}
-
-                <div className="form-floating mb-3">
-
-                  <input
-                    type="text"
-                    required
-                    className="form-control rounded-3"
-                    id="rollNo"
-                    placeholder="University Roll Number"
-                    value={form.rollNo}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        rollNo: e.target.value
-                      })
-                    }
-                  />
-
-                  <label htmlFor="rollNo">
-                    University Roll Number
-                  </label>
-
-                </div>
-
-                {/* Email */}
-
-                <div className="form-floating mb-2">
-
-                  <input
-                    type="email"
-                    required
-                    className="form-control rounded-3"
-                    id="email"
-                    placeholder="Hostel Approved Email"
-                    value={form.email}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        email: e.target.value
-                      })
-                    }
-                  />
-
-                  <label htmlFor="email">
-                    Hostel Approved Email
-                  </label>
-
-                </div>
-
-                <small className="text-muted d-block mb-4">
-                  Enter the email approved by hostel administration.
-                </small>
-
-                <button
-                  type="submit"
-                  className="btn bg-official text-white w-100 rounded-3 py-2 fw-semibold"
-                  disabled={loading}
-                >
-
-                  {loading ? (
-                    <>
-                      <span
-                        className="spinner-border spinner-border-sm me-2"
-                        role="status"
-                      ></span>
-
-                      Sending OTP...
-                    </>
-                  ) : (
-                    'Send OTP'
-                  )}
-
-                </button>
-
-              </form>
-
-              <div className="text-center mt-3">
-
-                <button
-                  className='btn color-official btn-outline-official w-100 rounded-3 py-2 fw-semibold'
-                  onClick={() => navigate('/login')}
-                >
-                  I already have my account
-                </button>
-
-              </div>
-
+    <div className="container-fluid hl-auth-bg py-5 d-flex align-items-center justify-content-center">
+      <div className="col-12 col-sm-10 col-md-7 col-lg-5">
+        <div className="card hl-card p-4">
+          <div className="text-center mb-4">
+            <h4 className="fw-bold mb-1">Create Account</h4>
+            <p className="text-muted small mb-3">Select your account type to continue</p>
+            <div className="btn-group w-100">
+              <button type="button" className={`btn ${accountType === 'hosteller' ? 'bg-official' : 'btn-light border'}`} onClick={() => { setAccountType('hosteller'); setOtpSent(false) }}>
+                Hosteller
+              </button>
+              <button type="button" className={`btn ${accountType === 'hostel' ? 'bg-official' : 'btn-light border'}`} onClick={() => { setAccountType('hostel'); setOtpSent(false) }}>
+                Hostel
+              </button>
             </div>
-
           </div>
 
-          {/* FOOTER */}
-          <small className='fixed-bottom text-center m-4 p-0'>
-          Developed by{' '}
-          <a
-            href="https://www.linkedin.com/in/toumik"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="color-official fw-bold text-decoration-none"
-          >
-            Toumik Haque
-          </a>
-        </small>
+          {accountType === 'hostel' ? (
+            <form onSubmit={handleHostelSubmit}>
+              <input className="form-control mb-3" placeholder="Hostel Name" required value={hostelForm.name} onChange={(e) => setHostelForm({ ...hostelForm, name: e.target.value })} />
+              <div className="input-group mb-3">
+                <input type="email" className="form-control" placeholder="Hostel Email" required value={hostelForm.email} onChange={(e) => setHostelForm({ ...hostelForm, email: e.target.value })} />
+                <button type="button" className="btn btn-outline-official" onClick={() => sendOtp(hostelForm.email)}>Send OTP</button>
+              </div>
+              <input className="form-control mb-3" placeholder="OTP (sent to email)" required value={hostelForm.otp} onChange={(e) => setHostelForm({ ...hostelForm, otp: e.target.value })} />
+              <input type="password" className="form-control mb-3" placeholder="Password" required value={hostelForm.password} onChange={(e) => setHostelForm({ ...hostelForm, password: e.target.value })} />
+              <input type="password" className="form-control mb-4" placeholder="Confirm Password" required value={hostelForm.confirmPassword} onChange={(e) => setHostelForm({ ...hostelForm, confirmPassword: e.target.value })} />
+              <button type="submit" disabled={loading} className="btn bg-official w-100 py-2 fw-semibold">
+                {loading ? 'Registering...' : 'Register Hostel'}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleStudentSubmit}>
+              <input className="form-control mb-3" placeholder="Full Name" required value={studentForm.name} onChange={(e) => setStudentForm({ ...studentForm, name: e.target.value })} />
+              <div className="input-group mb-3">
+                <input type="email" className="form-control" placeholder="Email" required value={studentForm.email} onChange={(e) => setStudentForm({ ...studentForm, email: e.target.value })} />
+                <button type="button" className="btn btn-outline-official" onClick={() => sendOtp(studentForm.email)}>Send OTP</button>
+              </div>
+              <input className="form-control mb-3" placeholder="OTP (sent to email)" required value={studentForm.otp} onChange={(e) => setStudentForm({ ...studentForm, otp: e.target.value })} />
+              <input className="form-control mb-3" placeholder="Hostel ID (e.g. AGEMC-BH2)" required value={studentForm.hostelLogId} onChange={(e) => setStudentForm({ ...studentForm, hostelLogId: e.target.value.toUpperCase() })} />
+              <input className="form-control mb-3" placeholder="Hosteller ID / Roll Number (for AGEMC Boys Hostel 2)" required value={studentForm.rollNo} onChange={(e) => setStudentForm({ ...studentForm, rollNo: e.target.value })} />
+              <input type="password" className="form-control mb-3" placeholder="Password" required value={studentForm.password} onChange={(e) => setStudentForm({ ...studentForm, password: e.target.value })} />
+              <input type="password" className="form-control mb-4" placeholder="Confirm Password" required value={studentForm.confirmPassword} onChange={(e) => setStudentForm({ ...studentForm, confirmPassword: e.target.value })} />
+              <button type="submit" disabled={loading} className="btn bg-official w-100 py-2 fw-semibold">
+                {loading ? 'Registering...' : 'Register Hosteller'}
+              </button>
+            </form>
+          )}
 
+          <div className="text-center mt-3 small">
+            Already have an account? <Link to="/login" className="color-official fw-semibold text-decoration-none">Login</Link>
+          </div>
         </div>
-
       </div>
-
     </div>
   )
 }
-
-export default Register

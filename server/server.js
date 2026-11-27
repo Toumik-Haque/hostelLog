@@ -5,10 +5,11 @@ import express from "express"
 import cors from "cors"
 import dotenv from "dotenv"
 import connectDB from "./config/db.js"
+import { migrateDefaultHostel } from "./config/migrateDefaultHostel.js"
 
 dotenv.config()
 
-connectDB()
+connectDB().then(() => migrateDefaultHostel())
 
 const app = express()
 
@@ -41,6 +42,18 @@ app.use('/api/admin', adminRoutes)
 
 import studentRoutes from "./routes/studentRoutes.js"
 app.use('/api/student', studentRoutes)
+
+import superAdminRoutes from "./routes/superAdminRoutes.js"
+app.use('/api/super-admin', superAdminRoutes)
+
+import hostelAuthRoutes from "./routes/hostelAuthRoutes.js"
+app.use('/api/hostel-auth', hostelAuthRoutes)
+
+import notificationRoutes from "./routes/notificationRoutes.js"
+app.use('/api/notifications', notificationRoutes)
+
+import v2Routes from "./routes/v2Routes.js"
+app.use('/api/v2', v2Routes)
 
 app.get('/', (req, res) => {
   res.send('Hostel Connect Backend Running')

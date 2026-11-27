@@ -22,6 +22,12 @@ const approvedStudentSchema = new mongoose.Schema(
     registered: {
       type: Boolean,
       default: false
+    },
+
+    hostelId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Hostel',
+      default: null
     }
   },
   {
