@@ -32,7 +32,7 @@ export default function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/login" element={<Login />} />
             <Route path="/hostel" element={<HostelDashboard />} />
-            <Route path="/student" element={<StudentDashboard />} />
+            <Route path="/user" element={<StudentDashboard />} />
           </>
         )}
       </Routes>

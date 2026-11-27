@@ -36,6 +36,14 @@ const hostelSchema = new mongoose.Schema(
     address: {
       type: String,
       default: ""
+    },
+    roomStart: {
+      type: Number,
+      default: 101
+    },
+    roomEnd: {
+      type: Number,
+      default: 130
     }
   },
   {

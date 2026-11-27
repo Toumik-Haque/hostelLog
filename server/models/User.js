@@ -46,6 +46,11 @@ const userSchema = new mongoose.Schema(
             default: true
         },
 
+        isManager: {
+            type: Boolean,
+            default: false
+        },
+
         status: {
             type: String,
             enum: ['inactive', 'active', 'declined'],
@@ -65,6 +70,21 @@ const userSchema = new mongoose.Schema(
         prevLastStatusChange: {
             type: Date,
             default: null
+        },
+
+        lastUpdatedBy: {
+            type: String,
+            default: null
+        },
+
+        profilePhoto: {
+            type: String,
+            default: ''
+        },
+
+        profilePhotoId: {
+            type: String,
+            default: ''
         }
 
     },

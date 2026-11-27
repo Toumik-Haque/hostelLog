@@ -27,6 +27,10 @@ const notificationSchema = new mongoose.Schema(
     read: {
       type: Boolean,
       default: false
+    },
+    meta: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null
     }
   },
   {

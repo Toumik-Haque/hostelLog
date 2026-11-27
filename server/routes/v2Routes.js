@@ -1,4 +1,5 @@
 import express from "express"
+import crypto from "crypto"
 import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
 import { BrevoClient } from "@getbrevo/brevo"
@@ -7,6 +8,8 @@ import HostelPending from "../models/HostelPending.js"
 import User from "../models/User.js"
 import UserPending from "../models/UserPending.js"
 import SiteSetting from "../models/SiteSetting.js"
+import ProfileUpdateRequest from "../models/ProfileUpdateRequest.js"
+import Notification from "../models/Notification.js"
 import { sendNotification } from "../utils/notify.js"
 
 const router = express.Router()
@@ -15,6 +18,16 @@ const otpStore = new Map()
 const generateHostelLogId = (name) => {
   const prefix = (name || "HL").replace(/[^a-zA-Z0-9]/g, "").slice(0, 5).toUpperCase() || "HL"
   return `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`
+}
+
+const isEmailTaken = async (email) => {
+  const [h, hp, u, up] = await Promise.all([
+    Hostel.findOne({ email }),
+    HostelPending.findOne({ email }),
+    User.findOne({ email }),
+    UserPending.findOne({ email })
+  ])
+  return Boolean(h || hp || u || up)
 }
 
 const authGuard = (req, res, next) => {
@@ -33,6 +46,9 @@ router.post("/auth/send-otp", async (req, res) => {
   try {
     const email = (req.body.email || "").toLowerCase().trim()
     if (!email) return res.status(400).json({ message: "Email is required" })
+    if (req.body.purpose !== "forgot" && (await isEmailTaken(email))) {
+      return res.status(400).json({ message: "An account with this email already exists" })
+    }
 
     const otp = Math.floor(100000 + Math.random() * 900000).toString()
     otpStore.set(email, { otp, expiresAt: Date.now() + 10 * 60 * 1000 })
@@ -69,8 +85,8 @@ router.post("/auth/register-hostel", async (req, res) => {
     }
     otpStore.delete(cleanEmail)
 
-    if (await Hostel.findOne({ email: cleanEmail }) || await HostelPending.findOne({ email: cleanEmail })) {
-      return res.status(400).json({ message: "Hostel email already registered" })
+    if (await isEmailTaken(cleanEmail)) {
+      return res.status(400).json({ message: "An account with this email already exists" })
     }
 
     const hashedPassword = await bcrypt.hash(password, 10)
@@ -102,13 +118,26 @@ router.post("/auth/register-hosteller", async (req, res) => {
     const hostel = await Hostel.findOne({ hostelLogId: hostelLogId.trim().toUpperCase(), status: "active" })
     if (!hostel) return res.status(404).json({ message: "Invalid or inactive Hostel ID" })
 
-    if (await User.findOne({ $or: [{ email: cleanEmail }, { rollNo }] }) || await UserPending.findOne({ $or: [{ email: cleanEmail }, { rollNo }] })) {
-      return res.status(400).json({ message: "Student email or ID already registered" })
+    if (await isEmailTaken(cleanEmail)) {
+      return res.status(400).json({ message: "An account with this email already exists" })
+    }
+    if (await User.findOne({ rollNo }) || await UserPending.findOne({ rollNo })) {
+      return res.status(400).json({ message: "An account with this Hosteller ID already exists" })
     }
 
     const hashedPassword = await bcrypt.hash(password, 10)
     const pending = await UserPending.create({
       name, email: cleanEmail, rollNo: rollNo.trim(), hostelLogId: hostel.hostelLogId, hostelId: hostel._id, password: hashedPassword, status: "inactive"
+    })
+
+    await sendNotification({
+      recipientType: "hostel",
+      recipientId: hostel._id,
+      email: hostel.email,
+      title: `Join Request: ${name}`,
+      message: `${name} (${rollNo.trim()}) requested to join your hostel. Click to review.`,
+      type: "info",
+      meta: { joinRequestId: pending._id }
     })
 
     const token = jwt.sign({ role: "student", id: pending._id, isPending: true }, process.env.JWT_SECRET, { expiresIn: "7d" })
@@ -118,15 +147,17 @@ router.post("/auth/register-hosteller", async (req, res) => {
   }
 })
 
-// 4. Login Hostel
+// 4. Login Hostel (email or hostelLogId)
 router.post("/auth/login-hostel", async (req, res) => {
   try {
-    const email = (req.body.email || req.body.username || "").toLowerCase().trim()
+    const raw = (req.body.email || req.body.username || "").trim()
     const { password } = req.body
-    let hostel = await Hostel.findOne({ email })
+    let hostel = await Hostel.findOne({
+      $or: [{ email: raw.toLowerCase() }, { hostelLogId: raw.toUpperCase() }]
+    })
     let isPending = false
     if (!hostel) {
-      hostel = await HostelPending.findOne({ email })
+      hostel = await HostelPending.findOne({ email: raw.toLowerCase() })
       isPending = true
     }
     if (!hostel) return res.status(400).json({ message: "Hostel account not found" })
@@ -178,14 +209,11 @@ router.post("/auth/forgot-password", async (req, res) => {
     otpStore.delete(cleanEmail)
 
     const hashedPassword = await bcrypt.hash(newPassword, 10)
-    let updated = null
-    if (type === "hostel") {
-      updated = (await Hostel.findOneAndUpdate({ email: cleanEmail }, { password: hashedPassword })) ||
-                (await HostelPending.findOneAndUpdate({ email: cleanEmail }, { password: hashedPassword }))
-    } else {
-      updated = (await User.findOneAndUpdate({ email: cleanEmail }, { password: hashedPassword })) ||
-                (await UserPending.findOneAndUpdate({ email: cleanEmail }, { password: hashedPassword }))
-    }
+    const updated =
+      (await Hostel.findOneAndUpdate({ email: cleanEmail }, { password: hashedPassword })) ||
+      (await HostelPending.findOneAndUpdate({ email: cleanEmail }, { password: hashedPassword })) ||
+      (await User.findOneAndUpdate({ email: cleanEmail }, { password: hashedPassword })) ||
+      (await UserPending.findOneAndUpdate({ email: cleanEmail }, { password: hashedPassword }))
 
     if (!updated) return res.status(404).json({ message: "Account not found with this email" })
     res.json({ message: "Password reset successful. Please login." })
@@ -199,6 +227,69 @@ router.get("/hostel/me", authGuard, async (req, res) => {
   const hostel = (await Hostel.findById(req.auth.hostelId).select("-password")) || (await HostelPending.findById(req.auth.hostelId).select("-password"))
   if (!hostel) return res.status(404).json({ message: "Hostel not found" })
   res.json(hostel)
+})
+
+router.get("/hostel/check-id", authGuard, async (req, res) => {
+  const cleanId = (req.query.hostelLogId || "").trim().toUpperCase()
+  if (!cleanId) return res.json({ available: false })
+  const taken = await Hostel.findOne({ hostelLogId: cleanId, _id: { $ne: req.auth.hostelId } })
+  res.json({ available: !taken })
+})
+
+router.put("/hostel/settings", authGuard, async (req, res) => {
+  const start = Number(req.body.roomStart)
+  const end = Number(req.body.roomEnd)
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 1 || end < start) {
+    return res.status(400).json({ message: "Valid room range (start <= end) is required" })
+  }
+  const hostel = await Hostel.findByIdAndUpdate(req.auth.hostelId, { roomStart: start, roomEnd: end }, { new: true }).select("-password")
+  if (!hostel) return res.status(404).json({ message: "Hostel not found" })
+  res.json({ message: "Settings updated", hostel })
+})
+
+router.put("/hostel/profile", authGuard, async (req, res) => {
+  try {
+    const hostel = await Hostel.findById(req.auth.hostelId)
+    if (!hostel) return res.status(404).json({ message: "Active hostel not found" })
+
+    const { hostelLogId, email, phone, address } = req.body
+    if (!hostelLogId?.trim() || !email?.trim() || !phone?.trim() || !address?.trim()) {
+      return res.status(400).json({ message: "All fields are mandatory" })
+    }
+
+    if (hostelLogId && hostelLogId.trim().toUpperCase() !== hostel.hostelLogId) {
+      const cleanId = hostelLogId.trim().toUpperCase()
+      const taken = await Hostel.findOne({ hostelLogId: cleanId, _id: { $ne: hostel._id } })
+      if (taken) return res.status(400).json({ message: "This Hostel ID is already taken" })
+      hostel.hostelLogId = cleanId
+      await Promise.all([
+        User.updateMany({ hostelId: hostel._id }, { $set: { hostelLogId: cleanId } }),
+        UserPending.updateMany({ hostelId: hostel._id }, { $set: { hostelLogId: cleanId } })
+      ])
+    }
+
+    if (email && email.toLowerCase().trim() !== hostel.email) {
+      const cleanEmail = email.toLowerCase().trim()
+      if (await isEmailTaken(cleanEmail)) {
+        return res.status(400).json({ message: "An account with this email already exists" })
+      }
+      const record = otpStore.get(cleanEmail)
+      if (!req.body.emailOtp || !record || record.otp !== req.body.emailOtp || record.expiresAt < Date.now()) {
+        return res.status(400).json({ message: "Valid OTP is required to change email" })
+      }
+      otpStore.delete(cleanEmail)
+      hostel.email = cleanEmail
+    }
+
+    if (phone !== undefined) hostel.phone = phone
+    if (address !== undefined) hostel.address = address
+
+    await hostel.save()
+    const safeHostel = await Hostel.findById(hostel._id).select("-password")
+    res.json({ message: "Profile updated successfully", hostel: safeHostel })
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
 })
 
 router.post("/hostel/resend-request", authGuard, async (req, res) => {
@@ -217,7 +308,7 @@ router.get("/hostel/pending-students", authGuard, async (req, res) => {
 })
 
 router.get("/hostel/students", authGuard, async (req, res) => {
-  const list = await User.find({ hostelId: req.auth.hostelId }).select("-password").sort({ name: 1 })
+  const list = await User.find({ hostelId: req.auth.hostelId }).select("-password").sort({ lastStatusChange: -1, name: 1 })
   res.json(list)
 })
 
@@ -248,11 +339,190 @@ router.post("/hostel/students/:id/decline", authGuard, async (req, res) => {
   res.json({ message: "Student declined" })
 })
 
-router.post("/hostel/students/:id/toggle-attendance", authGuard, async (req, res) => {
+// Profile Update Request (Student -> Hostel)
+router.post("/student/profile-update-request", authGuard, async (req, res) => {
+  const student = await User.findById(req.auth.id)
+  if (!student) return res.status(404).json({ message: "Active student not found" })
+  const hostel = await Hostel.findById(student.hostelId)
+  if (!hostel) return res.status(404).json({ message: "Hostel not found" })
+
+  const { name, email, emailOtp, mobile, department, roomNo, bloodGroup, foodPreference } = req.body
+  if (!name?.trim() || !mobile?.trim() || !department?.trim() || !roomNo?.trim() || !bloodGroup?.trim() || !foodPreference?.trim()) {
+    return res.status(400).json({ message: "All fields except Don't Eat are mandatory" })
+  }
+  if (!/^\d{10}$/.test(mobile.trim())) {
+    return res.status(400).json({ message: "Mobile number must be exactly 10 digits" })
+  }
+
+  const changes = { ...req.body }
+  delete changes.emailOtp
+  if (email && email.toLowerCase().trim() !== student.email) {
+    const cleanEmail = email.toLowerCase().trim()
+    if (await isEmailTaken(cleanEmail)) {
+      return res.status(400).json({ message: "An account with this email already exists" })
+    }
+    const record = otpStore.get(cleanEmail)
+    if (!emailOtp || !record || record.otp !== emailOtp || record.expiresAt < Date.now()) {
+      return res.status(400).json({ message: "Valid OTP is required to change email" })
+    }
+    otpStore.delete(cleanEmail)
+    changes.email = cleanEmail
+  }
+
+  const reqDoc = await ProfileUpdateRequest.create({
+    studentId: student._id,
+    hostelId: hostel._id,
+    studentName: student.name,
+    rollNo: student.rollNo,
+    changes
+  })
+
+  await sendNotification({
+    recipientType: "hostel",
+    recipientId: hostel._id,
+    email: hostel.email,
+    title: `Profile Update Request: ${student.name}`,
+    message: `${student.name} (${student.rollNo}) requested to update their profile. Click to review.`,
+    type: "info",
+    meta: { profileRequestId: reqDoc._id }
+  })
+
+  const managers = await User.find({ hostelId: hostel._id, isManager: true, status: "active", _id: { $ne: student._id } })
+  for (const m of managers) {
+    await sendNotification({
+      recipientType: "student",
+      recipientId: m._id,
+      email: m.email,
+      title: `Profile Update Request: ${student.name}`,
+      message: `${student.name} (${student.rollNo}) requested to update their profile. Click to review.`,
+      type: "info",
+      meta: { profileRequestId: reqDoc._id }
+    })
+  }
+
+  res.status(201).json({ message: "Update request sent to hostel", request: reqDoc })
+})
+
+const resolveHostelOrManager = async (req) => {
+  if (req.auth.hostelId) return req.auth.hostelId
+  if (req.auth.id) {
+    const actor = await User.findById(req.auth.id)
+    if (actor?.isManager) return actor.hostelId
+  }
+  return null
+}
+
+router.get("/hostel/profile-requests/:id", authGuard, async (req, res) => {
+  const hostelId = await resolveHostelOrManager(req)
+  if (!hostelId) return res.status(403).json({ message: "Forbidden" })
+  const reqDoc = await ProfileUpdateRequest.findOne({ _id: req.params.id, hostelId }).lean()
+  if (!reqDoc) return res.status(404).json({ message: "Request not found" })
+  const current = await User.findById(reqDoc.studentId).select("name email mobile department roomNo bloodGroup foodPreference dontEat").lean()
+  res.json({ ...reqDoc, current: current || {} })
+})
+
+router.post("/hostel/profile-requests/:id/approve", authGuard, async (req, res) => {
+  const hostelId = await resolveHostelOrManager(req)
+  if (!hostelId) return res.status(403).json({ message: "Forbidden" })
+  const reqDoc = await ProfileUpdateRequest.findOne({ _id: req.params.id, hostelId })
+  if (!reqDoc) return res.status(404).json({ message: "Request not found" })
+  if (reqDoc.status !== "pending") return res.status(400).json({ message: "Request already processed" })
+
+  const allowed = ["name", "email", "mobile", "department", "roomNo", "bloodGroup", "foodPreference", "dontEat"]
+  const update = {}
+  for (const k of allowed) {
+    if (reqDoc.changes?.[k] !== undefined) update[k] = reqDoc.changes[k]
+  }
+  const student = await User.findByIdAndUpdate(reqDoc.studentId, { $set: update }, { new: true })
+  reqDoc.status = "approved"
+  await reqDoc.save()
+
+  await Notification.updateMany(
+    { "meta.profileRequestId": reqDoc._id },
+    { $set: { read: true, title: `Profile Update Approved: ${reqDoc.studentName}` } }
+  )
+
+  if (student) {
+    await sendNotification({
+      recipientType: "student",
+      recipientId: student._id,
+      email: student.email,
+      title: "Profile Update Approved",
+      message: "Your profile update request has been approved by your hostel.",
+      type: "approved"
+    })
+  }
+  res.json({ message: "Profile update approved", request: reqDoc })
+})
+
+router.post("/hostel/profile-requests/:id/decline", authGuard, async (req, res) => {
+  const hostelId = await resolveHostelOrManager(req)
+  if (!hostelId) return res.status(403).json({ message: "Forbidden" })
+  const reqDoc = await ProfileUpdateRequest.findOne({ _id: req.params.id, hostelId })
+  if (!reqDoc) return res.status(404).json({ message: "Request not found" })
+  if (reqDoc.status !== "pending") return res.status(400).json({ message: "Request already processed" })
+
+  reqDoc.status = "declined"
+  await reqDoc.save()
+
+  await Notification.updateMany(
+    { "meta.profileRequestId": reqDoc._id },
+    { $set: { read: true, title: `Profile Update Declined: ${reqDoc.studentName}` } }
+  )
+
+  const student = await User.findById(reqDoc.studentId)
+  if (student) {
+    await sendNotification({
+      recipientType: "student",
+      recipientId: student._id,
+      email: student.email,
+      title: "Profile Update Declined",
+      message: "Your profile update request was declined by your hostel.",
+      type: "declined"
+    })
+  }
+  res.json({ message: "Profile update declined", request: reqDoc })
+})
+
+router.delete("/hostel/students/:id", authGuard, async (req, res) => {
+  const deleted = await User.findOneAndDelete({ _id: req.params.id, hostelId: req.auth.hostelId })
+  if (!deleted) return res.status(404).json({ message: "Student not found" })
+  res.json({ message: "Student deleted" })
+})
+
+router.post("/hostel/students/:id/toggle-manager", authGuard, async (req, res) => {
   const student = await User.findOne({ _id: req.params.id, hostelId: req.auth.hostelId })
   if (!student) return res.status(404).json({ message: "Student not found" })
+  student.isManager = !student.isManager
+  await student.save()
+  res.json(student)
+})
+
+router.post("/hostel/students/:id/toggle-attendance", authGuard, async (req, res) => {
+  let hostelId = req.auth.hostelId
+  let updatedBy = "hostel"
+  if (!hostelId && req.auth.id) {
+    const actor = await User.findById(req.auth.id)
+    if (actor?.isManager) {
+      hostelId = actor.hostelId
+      updatedBy = actor.name || "manager"
+    }
+  }
+  if (!hostelId) return res.status(403).json({ message: "Forbidden" })
+
+  const student = await User.findOne({ _id: req.params.id, hostelId })
+  if (!student) return res.status(404).json({ message: "Student not found" })
   student.hostelStatus = student.hostelStatus === "IN" ? "OUT" : "IN"
-  student.lastStatusChange = new Date()
+  student.lastUpdatedBy = "me"
+  student.lastUpdatedBy = updatedBy
+  const now = new Date()
+  const within12Hours = student.lastStatusChange && (now - new Date(student.lastStatusChange)) < 12 * 60 * 60 * 1000
+  if (within12Hours && student.prevLastStatusChange) {
+    student.lastStatusChange = student.prevLastStatusChange
+  } else {
+    student.prevLastStatusChange = student.lastStatusChange
+    student.lastStatusChange = now
+  }
   await student.save()
   res.json(student)
 })
@@ -262,8 +532,30 @@ router.get("/student/me", authGuard, async (req, res) => {
   let student = await User.findById(req.auth.id).select("-password")
   if (!student) student = await UserPending.findById(req.auth.id).select("-password")
   if (!student) return res.status(404).json({ message: "Student not found" })
-  const hostel = await Hostel.findById(student.hostelId).select("name email hostelLogId")
-  res.json({ student, hostel })
+  const hostel = await Hostel.findById(student.hostelId).select("name email hostelLogId roomStart roomEnd")
+  const allStudents = await User.find({ hostelId: student.hostelId, status: "active" })
+    .select("name rollNo roomNo department mobile email hostelStatus foodPreference dontEat lastStatusChange isManager profilePhoto")
+    .sort({ lastStatusChange: -1, name: 1 })
+
+  const summarize = (list) => {
+    const byFood = { Veg: 0, "No Chicken": 0, "No Fish": 0, "No Egg": 0 }
+    for (const s of list) {
+      const pref = (s.foodPreference || "").toLowerCase()
+      if (pref.includes("veg") && !pref.includes("non")) byFood.Veg += 1
+      const dont = (s.dontEat || []).map((d) => d.toLowerCase())
+      if (dont.some((d) => d.includes("chicken"))) byFood["No Chicken"] += 1
+      if (dont.some((d) => d.includes("fish"))) byFood["No Fish"] += 1
+      if (dont.some((d) => d.includes("egg"))) byFood["No Egg"] += 1
+    }
+    return { count: list.length, byFood }
+  }
+
+  const stats = {
+    present: summarize(allStudents.filter((s) => s.hostelStatus === "IN")),
+    total: summarize(allStudents)
+  }
+
+  res.json({ student, hostel, stats, hostellers: allStudents })
 })
 
 router.post("/student/resend-request", authGuard, async (req, res) => {
@@ -280,9 +572,66 @@ router.post("/student/toggle-attendance", authGuard, async (req, res) => {
   const student = await User.findById(req.auth.id)
   if (!student) return res.status(404).json({ message: "Active student not found" })
   student.hostelStatus = student.hostelStatus === "IN" ? "OUT" : "IN"
-  student.lastStatusChange = new Date()
+  student.lastUpdatedBy = "me"
+  const now = new Date()
+  const within12Hours = student.lastStatusChange && (now - new Date(student.lastStatusChange)) < 12 * 60 * 60 * 1000
+  if (within12Hours && student.prevLastStatusChange) {
+    student.lastStatusChange = student.prevLastStatusChange
+  } else {
+    student.prevLastStatusChange = student.lastStatusChange
+    student.lastStatusChange = now
+  }
   await student.save()
   res.json(student)
+})
+
+router.get("/imagekit-auth", authGuard, (req, res) => {
+  const privateKey = process.env.IMAGEKIT_PRIVATE_KEY
+  if (!privateKey) return res.status(500).json({ message: "ImageKit not configured on server" })
+  const token = crypto.randomUUID()
+  const expire = Math.floor(Date.now() / 1000) + 2400
+  const signature = crypto.createHmac("sha1", privateKey).update(token + expire).digest("hex")
+  res.json({ token, expire, signature })
+})
+
+const deleteImageKitFile = async (fileId) => {
+  const privateKey = process.env.IMAGEKIT_PRIVATE_KEY
+  if (!privateKey || !fileId) return
+  try {
+    const auth = Buffer.from(`${privateKey}:`).toString("base64")
+    await fetch(`https://api.imagekit.io/v1/files/${fileId}`, {
+      method: "DELETE",
+      headers: { Authorization: `Basic ${auth}` }
+    })
+  } catch (err) {
+    console.error("ImageKit delete error:", err.message)
+  }
+}
+
+router.post("/student/profile-photo", authGuard, async (req, res) => {
+  const { profilePhoto, profilePhotoId } = req.body
+  if (!profilePhoto) return res.status(400).json({ message: "profilePhoto URL is required" })
+  const existing = await User.findById(req.auth.id)
+  if (!existing) return res.status(404).json({ message: "Student not found" })
+  if (existing.profilePhotoId && existing.profilePhotoId !== profilePhotoId) {
+    await deleteImageKitFile(existing.profilePhotoId)
+  }
+  existing.profilePhoto = profilePhoto
+  existing.profilePhotoId = profilePhotoId || ""
+  await existing.save()
+  res.json({ message: "Profile photo updated", student: existing })
+})
+
+router.delete("/student/profile-photo", authGuard, async (req, res) => {
+  const existing = await User.findById(req.auth.id)
+  if (!existing) return res.status(404).json({ message: "Student not found" })
+  if (existing.profilePhotoId) {
+    await deleteImageKitFile(existing.profilePhotoId)
+  }
+  existing.profilePhoto = ""
+  existing.profilePhotoId = ""
+  await existing.save()
+  res.json({ message: "Profile photo removed", student: existing })
 })
 
 // 8. Developer Admin: List, Approve (moves hostels-pending -> hostels & generates hostelLogId), Decline
@@ -325,7 +674,27 @@ router.post("/admin/hostels/:id/decline", authGuard, async (req, res) => {
   res.json({ message: "Hostel declined" })
 })
 
-// 0. Site Status (Under Construction)
+// 0. Site Status (Under Construction) & Contact
+router.post("/contact", async (req, res) => {
+  try {
+    const { name, email, message } = req.body
+    if (!name || !email || !message) return res.status(400).json({ message: "All fields are required" })
+
+    if (process.env.BREVO_API_KEY) {
+      const client = new BrevoClient({ apiKey: process.env.BREVO_API_KEY })
+      await client.transactionalEmails.sendTransacEmail({
+        subject: `hostelLog Contact: ${name}`,
+        htmlContent: `<p><strong>From:</strong> ${name} (${email})</p><p>${message}</p>`,
+        sender: { name: "hostelLog Contact", email: process.env.EMAIL_USER || "hostellog.india@gmail.com" },
+        to: [{ email: process.env.EMAIL_USER || "hostellog.india@gmail.com" }]
+      }).catch(() => {})
+    }
+    res.json({ message: "Message sent! We will get back to you soon." })
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
+
 router.get("/site-status", async (req, res) => {
   const setting = (await SiteSetting.findOne({ key: "global" })) || { underConstruction: false, message: "We are upgrading hostelLog. Please check back shortly." }
   res.json({ underConstruction: setting.underConstruction, message: setting.message })

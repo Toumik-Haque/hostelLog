@@ -48,7 +48,24 @@ h1, h2, h3, h4, h5, h6, .fw-bold {
 .btn-outline-official:hover {
   background-color: var(--hl-primary-soft) !important;
 }
+.form-control {
+  background-color: #faf9fc;
+  border-color: rgba(33, 0, 100, 0.12);
+  border-radius: 10px;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
 .form-control:focus {
+  background-color: #ffffff;
   border-color: var(--hl-primary) !important;
-  box-shadow: 0 0 0 0.2rem rgba(140, 82, 255, 0.18) !important;
+  box-shadow: 0 0 0 0.2rem rgba(140, 82, 255, 0.16) !important;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
