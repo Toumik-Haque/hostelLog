@@ -8,7 +8,7 @@ export default function Landing() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <div className="min-vh-100 hl-auth-bg d-flex flex-column">
+    <div className="min-vh-100 hl-auth-bg d-flex flex-column overflow-x-hidden">
       <nav className="bg-white border-bottom py-3 sticky-top">
         <div className="container d-flex align-items-center justify-content-between">
           <div className="d-inline-flex align-items-end gap-2" style={{ lineHeight: 0, cursor: 'pointer' }} onClick={() => navigate('/')}>
@@ -97,7 +97,7 @@ export default function Landing() {
               </p>
             </div>
 
-            <div className="col-6 col-md-3">
+            <div className="col-12 col-sm-6 col-md-3">
               <h6 className="fw-bold small text-uppercase text-muted mb-3">Portals</h6>
               <ul className="list-unstyled small d-grid gap-2 mb-0">
                 <li><span className="text-secondary" style={{ cursor: 'pointer' }} onClick={() => navigate('/login?type=hosteller')}>Hosteller Sign In</span></li>
@@ -107,7 +107,7 @@ export default function Landing() {
               </ul>
             </div>
 
-            <div className="col-6 col-md-4">
+            <div className="col-12 col-sm-6 col-md-4">
               <h6 className="fw-bold small text-uppercase text-muted mb-3">Support</h6>
               <ul className="list-unstyled small d-grid gap-2 mb-0">
                 <li><a href="mailto:hostellog.india@gmail.com" className="text-secondary text-decoration-none">hostellog.india@gmail.com</a></li>

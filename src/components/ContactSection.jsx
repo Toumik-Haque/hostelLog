@@ -43,7 +43,7 @@ export default function ContactSection() {
           </div>
 
           <div className="col-lg-7">
-            <div className="card hl-card p-4 p-md-5">
+            <div className="card hl-card p-3 p-sm-4 p-md-5">
               <form onSubmit={handleContact}>
                 <div className="row g-3">
                   <div className="col-md-6">

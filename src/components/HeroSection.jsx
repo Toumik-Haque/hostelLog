@@ -11,18 +11,18 @@ export default function HeroSection() {
             <p className="text-uppercase fw-bold small mb-2 color-official" style={{ letterSpacing: '0.08em' }}>
               Campus Hostel Operations
             </p>
-            <h1 className="display-5 display-lg-4 fw-bold mb-3" style={{ color: '#1e1b2e', letterSpacing: '-0.03em', lineHeight: 1.12 }}>
+            <h1 className="fw-bold mb-3" style={{ color: '#1e1b2e', letterSpacing: '-0.03em', lineHeight: 1.14, fontSize: 'clamp(1.85rem, 4vw, 2.85rem)' }}>
               One unified system for hostels and hostellers.
             </h1>
             <p className="text-secondary mb-4 mx-auto mx-lg-0" style={{ fontSize: '1.05rem', lineHeight: 1.65, maxWidth: '540px' }}>
               Manage student onboarding with verified Hostel IDs, track daily Present/Absent status in real time, and keep administration effortless.
             </p>
 
-            <div className="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start mb-4">
-              <button className="btn bg-official rounded-3 px-4 py-2.5 fw-semibold shadow-sm" onClick={() => navigate('/register')}>
+            <div className="d-flex flex-column flex-sm-row gap-2 gap-sm-3 justify-content-center justify-content-lg-start mb-4">
+              <button className="btn bg-official rounded-3 px-4 py-2 fw-semibold shadow-sm w-100 w-sm-auto" onClick={() => navigate('/register')}>
                 Create Account
               </button>
-              <button className="btn btn-outline-official rounded-3 px-4 py-2.5 fw-semibold bg-white" onClick={() => navigate('/login')}>
+              <button className="btn btn-outline-official rounded-3 px-4 py-2 fw-semibold bg-white w-100 w-sm-auto" onClick={() => navigate('/login')}>
                 Sign In to Portal
               </button>
             </div>
