@@ -13,7 +13,7 @@ const generateHostelLogId = (name) => {
 
 export const superAdminLogin = async (req, res) => {
   const { username, password } = req.body
-  const expectedUser = process.env.SUPER_ADMIN_USERNAME || "toumik"
+  const expectedUser = process.env.SUPER_ADMIN_USERNAME || "admin"
   const expectedPass = process.env.SUPER_ADMIN_PASSWORD || "Toumik@786"
 
   if (username !== expectedUser || password !== expectedPass) {
