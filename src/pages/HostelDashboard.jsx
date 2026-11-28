@@ -15,6 +15,7 @@ export default function HostelDashboard() {
   }, [activeTab])
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
+  const [paymentFilter, setPaymentFilter] = useState('')
   const [foodFilter, setFoodFilter] = useState('')
   const [selectFilter, setSelectFilter] = useState('')
   const [openFilter, setOpenFilter] = useState(null)
@@ -34,6 +35,18 @@ export default function HostelDashboard() {
   const [editingProfile, setEditingProfile] = useState(false)
   const [profileForm, setProfileForm] = useState({ hostelLogId: '', email: '', emailOtp: '', phone: '', address: '' })
   const [settingsForm, setSettingsForm] = useState({ roomStart: 101, roomEnd: 130 })
+  const [feeTermForm, setFeeTermForm] = useState({ fromMonth: '', toMonth: '', amount: '' })
+  const [addingFeeTerm, setAddingFeeTerm] = useState(false)
+  const [termDropdownOpen, setTermDropdownOpen] = useState(false)
+  const [feePayments, setFeePayments] = useState([])
+  const [previewProof, setPreviewProof] = useState(null)
+  const [showPaymentModal, setShowPaymentModal] = useState(false)
+  const [declineModal, setDeclineModal] = useState(null)
+  const [studentPaymentsModal, setStudentPaymentsModal] = useState(null)
+  const [editingSettings, setEditingSettings] = useState(false)
+  const [paymentForm, setPaymentForm] = useState({ accountName: '', accountNumber: '', upiId: '', ifsc: '', bankName: '', branchName: '' })
+  const [editingPayment, setEditingPayment] = useState(false)
+  const [extraFeeForms, setExtraFeeForms] = useState({})
   const [emailOtpSent, setEmailOtpSent] = useState(false)
   const [savingProfile, setSavingProfile] = useState(false)
   const [idStatus, setIdStatus] = useState(null) // null | 'checking' | 'available' | 'taken'
@@ -56,12 +69,14 @@ export default function HostelDashboard() {
         roomEnd: meRes.data.roomEnd ?? 130
       })
       if (meRes.data.status === 'active') {
-        const [pRes, sRes] = await Promise.all([
+        const [pRes, sRes, fpRes] = await Promise.all([
           api.get('/v2/hostel/pending-students', { headers }),
-          api.get('/v2/hostel/students', { headers })
+          api.get('/v2/hostel/students', { headers }),
+          api.get('/v2/hostel/fee-payments', { headers })
         ])
         setPendingStudents(pRes.data)
         setStudents(sRes.data)
+        setFeePayments(fpRes.data)
       }
     } catch {
       localStorage.removeItem('hostelToken')
@@ -203,8 +218,8 @@ export default function HostelDashboard() {
 
   return (
     <div className="min-vh-100 hl-auth-bg d-flex flex-column">
-      <nav className="sticky-top bg-white bg-opacity-75 border-bottom py-3" style={{ backdropFilter: 'blur(12px)', borderTopLeftRadius: '20px', borderTopRightRadius: '20px' }}>
-        <div className="container d-flex justify-content-between align-items-center">
+      <nav className="sticky-top bg-white bg-opacity-75 border-bottom py-2" style={{ backdropFilter: 'blur(12px)' }}>
+        <div className="container-fluid px-3 px-lg-4 d-flex justify-content-between align-items-center">
           <div className="d-inline-flex align-items-center gap-2" style={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
             <img src="/favicon.png" alt="hostelLog" style={{ height: '26px', width: '26px', borderRadius: '6px' }} />
             <span className="fw-bold fs-5">
@@ -259,13 +274,13 @@ export default function HostelDashboard() {
                     Your hostel registration was declined.
                     <br />
                     contact admin (hostellog.india@gmail.com)
-                  </>
+                      </>
                 ) : (
                   <>
                     Your hostel account is waiting for Admin approval
                     <br />
                     contact admin (hostellog.india@gmail.com)
-                  </>
+                      </>
                 )}
               </p>
 
@@ -285,36 +300,78 @@ export default function HostelDashboard() {
       {hostel.status === 'active' && (
         <div className="d-flex flex-grow-1">
           {/* Desktop Aside Nav */}
-          <aside className="d-none d-lg-flex flex-column justify-content-between bg-white border-end p-3" style={{ width: '240px', minHeight: 'calc(100vh - 65px)' }}>
-            <div className="d-grid gap-2">
-              <button
-                type="button"
-                className={`btn text-start rounded-3 px-3 py-2 fw-semibold ${activeTab === 'overview' ? 'bg-official' : 'btn-light border-0 text-secondary'}`}
-                onClick={() => setActiveTab('overview')}
-              >
-                Overview
-              </button>
-              <button
-                type="button"
-                className={`btn text-start rounded-3 px-3 py-2 fw-semibold ${activeTab === 'hostellers' ? 'bg-official' : 'btn-light border-0 text-secondary'}`}
-                onClick={() => setActiveTab('hostellers')}
-              >
-                Hostellers
-              </button>
-              <button
-                type="button"
-                className={`btn text-start rounded-3 px-3 py-2 fw-semibold ${activeTab === 'settings' ? 'bg-official' : 'btn-light border-0 text-secondary'}`}
-                onClick={() => setActiveTab('settings')}
-              >
-                Settings
-              </button>
+          <aside className="d-none d-lg-flex flex-column justify-content-between bg-white border-end p-3" style={{ width: '240px', position: 'sticky', top: '55px', height: 'calc(100vh - 55px)' }}>
+            <div>
+              <small className="text-uppercase text-muted fw-bold d-block px-3 mb-2" style={{ fontSize: '0.68rem', letterSpacing: '0.08em' }}>Menu</small>
+              <div className="d-grid gap-1">
+                <button
+                  type="button"
+                  className={`btn text-start rounded-3 px-3 py-2 fw-semibold d-flex align-items-center gap-2 border-0 ${activeTab === 'overview' ? 'color-official' : 'btn-light bg-transparent text-secondary'}`}
+                  style={activeTab === 'overview' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
+                  onClick={() => setActiveTab('overview')}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5"/></svg>
+                  <span>Overview</span>
+                </button>
+                <button
+                  type="button"
+                  className={`btn text-start rounded-3 px-3 py-2 fw-semibold d-flex align-items-center gap-2 border-0 ${activeTab === 'requests' ? 'color-official' : 'btn-light bg-transparent text-secondary'}`}
+                  style={activeTab === 'requests' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
+                  onClick={() => setActiveTab('requests')}
+                >
+                  <span className="position-relative d-inline-flex">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m.5-5v1h1a.5.5 0 0 1 0 1h-1v1a.5.5 0 0 1-1 0v-1h-1a.5.5 0 0 1 0-1h1v-1a.5.5 0 0 1 1 0m-2-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/><path d="M2 13c0 1 1 1 1 1h5.256A4.5 4.5 0 0 1 8 12.5a4.5 4.5 0 0 1 1.544-3.393Q8.844 9.002 8 9c-5 0-6 3-6 4"/></svg>
+                    {pendingStudents.length > 0 && (
+                      <span className="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle" />
+                    )}
+                  </span>
+                  <span>Requests</span>
+                </button>
+                <button
+                  type="button"
+                  className={`btn text-start rounded-3 px-3 py-2 fw-semibold d-flex align-items-center gap-2 border-0 ${activeTab === 'hostellers' ? 'color-official' : 'btn-light bg-transparent text-secondary'}`}
+                  style={activeTab === 'hostellers' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
+                  onClick={() => setActiveTab('hostellers')}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>
+                  <span>Hostellers</span>
+                </button>
+                <button
+                  type="button"
+                  className={`btn text-start rounded-3 px-3 py-2 fw-semibold d-flex align-items-center justify-content-between gap-2 border-0 ${activeTab === 'fees' ? 'color-official' : 'btn-light bg-transparent text-secondary'}`}
+                  style={activeTab === 'fees' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
+                  onClick={() => setActiveTab('fees')}
+                >
+                  <span className="d-flex align-items-center gap-2">
+                    <span className="position-relative d-inline-flex">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M1.5 2A1.5 1.5 0 0 0 0 3.5v2h6a.5.5 0 0 1 .5.5c0 .253.08.644.306.958.207.288.557.542 1.194.542s.987-.254 1.194-.542C9.42 6.644 9.5 6.253 9.5 6a.5.5 0 0 1 .5-.5h6v-2A1.5 1.5 0 0 0 14.5 2z"/><path d="M16 6.5h-5.551a2.7 2.7 0 0 1-.443 1.042C9.613 8.088 8.963 8.5 8 8.5s-1.613-.412-2.006-.958A2.7 2.7 0 0 1 5.551 6.5H0v6A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5z"/></svg>
+                      {feePayments.some((fp) => fp.status === 'pending') && (
+                        <span className="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle" />
+                      )}
+                    </span>
+                    <span>Fees</span>
+                  </span>
+                  {feePayments.filter((fp) => fp.status === 'pending').length > 0 && (
+                    <span className="badge bg-warning text-dark rounded-pill">{feePayments.filter((fp) => fp.status === 'pending').length}</span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className={`btn text-start rounded-3 px-3 py-2 fw-semibold d-flex align-items-center gap-2 border-0 ${activeTab === 'settings' ? 'color-official' : 'btn-light bg-transparent text-secondary'}`}
+                  style={activeTab === 'settings' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
+                  onClick={() => setActiveTab('settings')}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52z"/></svg>
+                  <span>Settings</span>
+                </button>
+              </div>
             </div>
-            <button type="button" className="btn btn-outline-danger btn-sm rounded-3 fw-semibold" onClick={logout}>
+            <button type="button" className="btn btn-outline-danger btn-sm rounded-3 py-2 fw-semibold" onClick={logout}>
               Logout
             </button>
           </aside>
 
-          <main className="flex-grow-1 p-3 p-md-4 pb-5 mb-5 mb-lg-0">
+          <main className="flex-grow-1 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0">
             {activeTab === 'overview' ? (
               <>
                 <div className="card hl-card p-4 mb-4" style={{ background: 'linear-gradient(135deg, #210064 0%, #8c52ff 100%)', color: '#fff' }}>
@@ -365,23 +422,55 @@ export default function HostelDashboard() {
                     </div>
                   </div>
                 </div>
-              </>
+                  </>
             ) : activeTab === 'requests' ? (
-              <div className="mx-auto" style={{ maxWidth: '720px' }}>
-                <h5 className="fw-bold mb-3">Pending Join Requests ({pendingStudents.length})</h5>
+              <div className="mx-auto w-100" style={{ maxWidth: '680px' }}>
+                <div className="d-flex align-items-center justify-content-between gap-2 mb-4">
+                  <div>
+                    <h5 className="fw-bold mb-1">Pending Join Requests</h5>
+                    <p className="text-muted small mb-0">Review and approve hosteller join requests</p>
+                  </div>
+                  <span className="badge bg-official rounded-pill px-3 py-2">{pendingStudents.length}</span>
+                </div>
                 {pendingStudents.length === 0 ? (
-                  <div className="card hl-card p-4 text-center text-muted">No pending requests</div>
+                  <div className="card hl-card p-5 text-center text-muted small">No pending requests</div>
                 ) : (
                   <div className="d-grid gap-3">
                     {pendingStudents.map((s) => (
-                      <div key={s._id} className="card hl-card p-3">
-                        <div className="fw-bold">{s.name}</div>
-                        <small className="text-muted">{s.rollNo} &bull; {s.email}</small>
-                        <div className="d-flex gap-2 mt-3">
-                          <button className="btn btn-sm bg-official flex-grow-1 rounded-3" onClick={() => handleStudentAction(s._id, 'approve')}>Approve</button>
-                          {s.status !== 'declined' && (
-                            <button className="btn btn-sm btn-outline-danger flex-grow-1 rounded-3" onClick={() => handleStudentAction(s._id, 'decline')}>Decline</button>
-                          )}
+                      <div key={s._id} className="card hl-card p-3 p-md-4">
+                        <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                          <div className="min-w-0">
+                            <div className="d-flex flex-wrap align-items-center gap-2">
+                              <span className="fw-bold">{s.name}</span>
+                              {s.rollNo && (
+                                <span className="badge bg-light text-secondary border rounded-pill px-2 py-1">{s.rollNo}</span>
+                              )}
+                              {s.roomNo && (
+                                <span className="badge bg-light text-secondary border rounded-pill px-2 py-1">Room {s.roomNo}</span>
+                              )}
+                            </div>
+                            <div className="small text-muted mt-1 text-break">
+                              {s.email}{s.mobile ? ` · ${s.mobile}` : ''}
+                            </div>
+                          </div>
+                          <div className="d-flex gap-2 flex-shrink-0">
+                            <button
+                              type="button"
+                              className="btn btn-sm bg-official rounded-3 px-3 py-2 fw-semibold flex-grow-1 flex-sm-grow-0"
+                              onClick={() => handleStudentAction(s._id, 'approve')}
+                            >
+                              Approve
+                            </button>
+                            {s.status !== 'declined' && (
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline-danger rounded-3 px-3 py-2 fw-semibold flex-grow-1 flex-sm-grow-0"
+                                onClick={() => handleStudentAction(s._id, 'decline')}
+                              >
+                                Decline
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -389,18 +478,28 @@ export default function HostelDashboard() {
                 )}
               </div>
             ) : activeTab === 'hostellers' ? (
-              <div className="mx-auto" style={{ maxWidth: '720px' }}>
+              <div className="mx-auto w-100" style={{ maxWidth: '680px' }}>
                 <div className="mb-2">
                   <input
                     type="search"
                     className="form-control rounded-3"
-                    placeholder="Search by name, room, or ID..."
+                    placeholder="Search by name, room or ID"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
                 </div>
-                <div className="d-flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pb-2 mb-2">
+                <div className="d-flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pb-2 mb-2 w-100">
                   {[
+                    {
+                      val: paymentFilter,
+                      set: setPaymentFilter,
+                      label: 'Payments',
+                      options: [
+                        { value: 'full_paid', text: 'Full paid' },
+                        { value: 'some_due', text: 'Some due' },
+                        { value: 'nothing_paid', text: 'Nothing paid' }
+                      ]
+                    },
                     {
                       val: statusFilter,
                       set: setStatusFilter,
@@ -432,71 +531,56 @@ export default function HostelDashboard() {
                       ]
                     }
                   ].map((f) => (
-                    <div key={f.label} className="position-relative flex-shrink-0">
-                      <div
-                        className="d-inline-flex align-items-center rounded-pill border px-3 py-1 shadow-sm gap-2"
+                    <div key={f.label} className="flex-shrink-0">
+                      <button
+                        type="button"
+                        className="btn btn-sm rounded-pill border shadow-sm d-inline-flex align-items-center gap-2 px-3 py-1 fw-semibold"
                         style={{
                           backgroundColor: f.val ? 'var(--hl-primary-soft)' : '#ffffff',
                           borderColor: f.val ? 'var(--hl-primary)' : 'rgba(0,0,0,0.1)',
-                          cursor: 'pointer'
+                          color: f.val ? 'var(--hl-primary)' : '#4a4458',
+                          fontSize: '0.82rem'
                         }}
-                        onClick={() => setOpenFilter(openFilter === f.label ? null : f.label)}
+                        onClick={(e) => {
+                          const rect = e.currentTarget.getBoundingClientRect()
+                          setOpenFilter(
+                            openFilter?.label === f.label
+                              ? null
+                              : { label: f.label, top: rect.bottom + 6, left: Math.max(8, Math.min(rect.left, window.innerWidth - 180)) }
+                          )
+                        }}
                       >
-                        {f.val && (
-                          <span className="badge rounded-pill bg-official" style={{ fontSize: '0.65rem' }}>
-                            {students.filter((s) => {
-                              const pref = (s.foodPreference || '').toLowerCase()
-                              const dont = (s.dontEat || []).map((d) => d.toLowerCase())
-                              if (f.label === 'Status') return s.hostelStatus === f.val
-                              if (f.label === 'Selection') return f.val === 'selected' ? selectedIds.includes(s._id) : !selectedIds.includes(s._id)
-                              return (
-                                (f.val === 'veg' && pref.includes('veg') && !pref.includes('non')) ||
-                                (f.val === 'non_veg' && pref.includes('non')) ||
-                                (f.val === 'no_chicken' && dont.some((d) => d.includes('chicken'))) ||
-                                (f.val === 'no_fish' && dont.some((d) => d.includes('fish'))) ||
-                                (f.val === 'no_egg' && dont.some((d) => d.includes('egg')))
-                              )
-                            }).length}
-                          </span>
-                        )}
-                        <span className="small fw-semibold" style={{ color: f.val ? 'var(--hl-primary)' : '#4a4458' }}>
-                          {f.val ? f.options.find((o) => o.value === f.val)?.text : `${f.label}: All`}
-                        </span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16" style={{ color: f.val ? 'var(--hl-primary)' : '#6c757d' }}>
+                        <span>{f.val ? f.options.find((o) => o.value === f.val)?.text : `${f.label}: All`}</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16">
                           <path fillRule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/>
                         </svg>
-                        {f.val && (
-                          <button
-                            type="button"
-                            className="btn btn-sm p-0 px-1 border-0 color-official fw-bold fs-5 lh-1"
-                            onClick={(e) => { e.stopPropagation(); f.set(''); setOpenFilter(null) }}
-                            aria-label={`Clear ${f.label}`}
+                      </button>
+                      {openFilter?.label === f.label && (
+                        <>
+                          <div className="position-fixed top-0 start-0 w-100 h-100" style={{ zIndex: 1059 }} onClick={() => setOpenFilter(null)} />
+                          <div
+                            className="position-fixed bg-white border rounded-4 shadow-lg p-1 d-grid gap-1"
+                            style={{ top: openFilter.top, left: openFilter.left, minWidth: '165px', zIndex: 1060 }}
                           >
-                            &times;
-                          </button>
-                        )}
-                      </div>
-
-                      {openFilter === f.label && (
-                        <div className="card hl-card position-absolute start-0 mt-2 p-2 shadow-lg d-grid gap-1" style={{ minWidth: '170px', zIndex: 1030 }}>
-                          <button
-                            type="button"
-                            className={`btn btn-sm text-start rounded-3 px-3 py-2 fw-semibold ${!f.val ? 'bg-official' : 'btn-light border-0 text-secondary'}`}
-                            onClick={() => { f.set(''); setOpenFilter(null) }}
-                          >
-                            All
-                          </button>
-                          {f.options.map((o) => (
                             <button
-                              key={o.value}
                               type="button"
-                              className={`btn btn-sm text-start rounded-3 px-3 py-2 fw-semibold ${f.val === o.value ? 'bg-official' : 'btn-light border-0 text-secondary'}`}
-                              onClick={() => { f.set(o.value); setOpenFilter(null) }}
+                              className={`btn btn-sm text-start rounded-3 px-3 py-2 fw-semibold ${!f.val ? 'bg-official' : 'btn-light bg-transparent border-0 text-secondary'}`}
+                              onClick={() => { f.set(''); setOpenFilter(null) }}
                             >
-                              {o.text}
+                              All
                             </button>
-                          ))}
-                        </div>
+                            {f.options.map((o) => (
+                              <button
+                                key={o.value}
+                                type="button"
+                                className={`btn btn-sm text-start rounded-3 px-3 py-2 fw-semibold ${f.val === o.value ? 'bg-official' : 'btn-light bg-transparent border-0 text-secondary'}`}
+                                onClick={() => { f.set(o.value); setOpenFilter(null) }}
+                              >
+                                {o.text}
+                              </button>
+                            ))}
+                          </div>
+                        </>
                       )}
                     </div>
                   ))}
@@ -507,6 +591,16 @@ export default function HostelDashboard() {
                       const q = search.toLowerCase()
                       const matchesSearch = !q || s.name?.toLowerCase().includes(q) || s.roomNo?.toLowerCase().includes(q) || s.rollNo?.toLowerCase().includes(q)
                       const matchesStatus = !statusFilter || s.hostelStatus === statusFilter
+                      const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
+                      let payStatus = 'full_paid'
+                      if (lastTerm) {
+                        const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
+                        const paidForTerm = feePayments
+                          .filter((fp) => fp.status === 'paid' && String(fp.studentId?._id || fp.studentId) === String(s._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
+                          .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
+                        payStatus = paidForTerm >= termTotal ? 'full_paid' : paidForTerm > 0 ? 'some_due' : 'nothing_paid'
+                      }
+                      const matchesPayment = !paymentFilter || payStatus === paymentFilter
                       const pref = (s.foodPreference || '').toLowerCase()
                       const dont = (s.dontEat || []).map((d) => d.toLowerCase())
                       const matchesFood =
@@ -518,7 +612,7 @@ export default function HostelDashboard() {
                         (foodFilter === 'no_egg' && dont.some((d) => d.includes('egg')))
                       const isSel = selectedIds.includes(s._id)
                       const matchesSelect = !selectFilter || (selectFilter === 'selected' ? isSel : !isSel)
-                      return matchesSearch && matchesStatus && matchesFood && matchesSelect
+                      return matchesSearch && matchesStatus && matchesFood && matchesSelect && matchesPayment
                     })
                     .map((s) => {
                       const isSelected = selectedIds.includes(s._id)
@@ -564,8 +658,21 @@ export default function HostelDashboard() {
                             ) : null}
                           </div>
                           <div
-                            className="rounded-circle bg-light border d-flex align-items-center justify-content-center text-secondary flex-shrink-0 overflow-hidden"
-                            style={{ width: '42px', height: '42px', cursor: s.profilePhoto ? 'pointer' : 'default' }}
+                            className="rounded-circle bg-light d-flex align-items-center justify-content-center text-secondary flex-shrink-0 overflow-hidden"
+                            style={{
+                              width: '42px',
+                              height: '42px',
+                              cursor: s.profilePhoto ? 'pointer' : 'default',
+                              border: `3px solid ${(() => {
+                                const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
+                                if (!lastTerm) return '#198754'
+                                const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
+                                const paidForTerm = feePayments
+                                  .filter((fp) => fp.status === 'paid' && String(fp.studentId?._id || fp.studentId) === String(s._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
+                                  .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
+                                return paidForTerm >= termTotal ? '#198754' : paidForTerm > 0 ? '#0d6efd' : '#dc3545'
+                              })()}`
+                            }}
                             onClick={() => s.profilePhoto && setPreviewPhoto({ url: s.profilePhoto, name: s.name })}
                           >
                             {s.profilePhoto ? (
@@ -579,7 +686,7 @@ export default function HostelDashboard() {
                           </div>
                         </div>
                         {(s.mobile || s.email) && (
-                          <div className="border-top pt-2 mt-2 d-flex justify-content-end gap-2">
+                          <div className="border-top pt-2 mt-2 d-flex flex-nowrap justify-content-between justify-content-sm-end gap-1 gap-sm-2 overflow-x-auto no-scrollbar">
                             {s.mobile && (
                               <>
                                 <a
@@ -604,7 +711,7 @@ export default function HostelDashboard() {
                                   </svg>
                                   <span style={{ fontSize: '0.75rem' }}>WhatsApp</span>
                                 </a>
-                              </>
+                                  </>
                             )}
                             {s.email && (
                               <a
@@ -618,6 +725,19 @@ export default function HostelDashboard() {
                                 <span style={{ fontSize: '0.75rem' }}>Email</span>
                               </a>
                             )}
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-light border rounded-3 d-inline-flex align-items-center gap-1 color-official px-2"
+                              title="Verified Payments"
+                              aria-label="Verified Payments"
+                              onClick={() => setStudentPaymentsModal(s)}
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M1.5 2A1.5 1.5 0 0 0 0 3.5v2h6a.5.5 0 0 1 .5.5c0 .253.08.644.306.958.207.288.557.542 1.194.542s.987-.254 1.194-.542C9.42 6.644 9.5 6.253 9.5 6a.5.5 0 0 1 .5-.5h6v-2A1.5 1.5 0 0 0 14.5 2z"/>
+                                <path d="M16 6.5h-5.551a2.7 2.7 0 0 1-.443 1.042C9.613 8.088 8.963 8.5 8 8.5s-1.613-.412-2.006-.958A2.7 2.7 0 0 1 5.551 6.5H0v6A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5z"/>
+                              </svg>
+                              <span style={{ fontSize: '0.75rem' }}>Payments</span>
+                            </button>
                           </div>
                         )}
                       </div>
@@ -627,9 +747,10 @@ export default function HostelDashboard() {
               </div>
             ) : (
               <>
+            {activeTab === 'settings' && (
               <div className="card hl-card p-4 p-md-5 mx-auto mb-4" style={{ maxWidth: '680px' }}>
                 <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
-                  <div>
+                  <div className="w-100">
                     <h5 className="fw-bold mb-1">Hostel Profile</h5>
                     <p className="text-muted small mb-0">Manage your hostel details</p>
                   </div>
@@ -711,36 +832,847 @@ export default function HostelDashboard() {
                   </div>
                 )}
               </div>
-              <div className="card hl-card p-4 p-md-5 mx-auto" style={{ maxWidth: '680px' }}>
-                <h5 className="fw-bold mb-1">Hostel Settings</h5>
-                <p className="text-muted small mb-4">Configure room number range for hostellers</p>
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault()
-                    try {
-                      const res = await api.put('/v2/hostel/settings', settingsForm, { headers: { Authorization: `Bearer ${token}` } })
-                      setHostel(res.data.hostel)
-                      toast.success(res.data.message)
-                    } catch (err) {
-                      toast.error(err.response?.data?.message || 'Failed to save settings')
-                    }
-                  }}
-                >
-                  <div className="row g-3">
-                    <div className="col-6">
-                      <label className="form-label small fw-semibold text-secondary">First Room No</label>
-                      <input type="number" min="1" className="form-control" required value={settingsForm.roomStart} onChange={(e) => setSettingsForm({ ...settingsForm, roomStart: e.target.value })} />
+            )}
+            {activeTab === 'fees' && (
+              <div className="d-grid gap-4 mx-auto" style={{ maxWidth: '680px' }}>
+                {hostel?.paymentSettings?.accountNumber && (
+                  <div
+                    className="card hl-card p-3 p-md-4 d-flex flex-row align-items-center justify-content-between gap-2"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => setShowPaymentModal(true)}
+                  >
+                    <div>
+                      <div className="fw-bold">Payment Account Info</div>
+                      <div className="small text-muted">
+                        {hostel.paymentSettings.bankName} · {hostel.paymentSettings.upiId ? 'Bank & UPI QR available' : 'View bank account details'}
+                      </div>
                     </div>
-                    <div className="col-6">
-                      <label className="form-label small fw-semibold text-secondary">Last Room No</label>
-                      <input type="number" min="1" className="form-control" required value={settingsForm.roomEnd} onChange={(e) => setSettingsForm({ ...settingsForm, roomEnd: e.target.value })} />
+                    <button type="button" className="btn btn-sm btn-outline-official rounded-3 px-3 fw-semibold flex-shrink-0">
+                      View
+                    </button>
+                  </div>
+                )}
+                <div>
+                  <h5 className="fw-bold mb-1">Pending Payment Verifications</h5>
+                  <p className="text-muted small mb-3">Review and verify payment proofs submitted by hostellers</p>
+                  {feePayments.filter((fp) => fp.status === 'pending').length === 0 ? (
+                    <div className="text-muted small text-center py-3">No pending payment proofs to verify.</div>
+                  ) : (
+                    <div className="d-grid gap-3">
+                      {feePayments
+                        .filter((fp) => fp.status === 'pending')
+                        .map((fp) => (
+                          <div key={fp._id} className="p-3 rounded-3 bg-light border d-flex flex-column flex-sm-row justify-content-between gap-3">
+                            <div className="min-w-0">
+                              <div className="fw-bold">
+                                <button
+                                  type="button"
+                                  className="btn btn-link p-0 fw-bold color-official text-decoration-none text-start"
+                                  onClick={() => {
+                                    const full = students.find((s) => s._id === (fp.studentId?._id || fp.studentId)) || fp.studentId
+                                    if (full) setDetailStudent({ ...full, readOnly: true })
+                                  }}
+                                >
+                                  {fp.studentId?.name || 'Hosteller'}
+                                </button>{' '}
+                                <span className="small text-muted fw-normal">
+                                  (Room {fp.studentId?.roomNo || '—'})
+                                </span>
+                              </div>
+                              <div className="d-flex flex-wrap align-items-baseline gap-2 mt-1">
+                                <span className="fw-bold text-dark">₹{fp.paidAmount}</span>
+                                {Number(fp.paidAmount) < Number(fp.totalAmount) && (
+                                  <span className="small text-danger text-decoration-line-through">₹{fp.totalAmount}</span>
+                                )}
+                                <span className="small text-muted">
+                                  {fp.transactionDate ? `Date: ${fp.transactionDate.split('-').reverse().join('-')}` : ''}
+                                  {fp.bankRefNo ? ` · Ref: ${fp.bankRefNo}` : ''}
+                                </span>
+                              </div>
+                              <div className="d-flex flex-wrap gap-1 mt-2">
+                                {(fp.items || []).map((it, idx) => (
+                                  <span key={idx} className="badge bg-white text-secondary border rounded-pill px-2 py-1 text-capitalize">
+                                    {it.type} · ₹{it.amount}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                            <div className="d-flex flex-sm-column align-items-center align-items-sm-end justify-content-between gap-2 flex-shrink-0">
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline-official rounded-3 px-2 py-1 fw-semibold"
+                                onClick={() =>
+                                  setPreviewProof({
+                                    url: fp.proofUrl,
+                                    name: `${fp.studentId?.name || 'Payment Proof'} · ₹${fp.paidAmount}`,
+                                    transactionDate: fp.transactionDate,
+                                    bankRefNo: fp.bankRefNo
+                                  })
+                                }
+                              >
+                                View Proof
+                              </button>
+                              <div className="d-flex gap-2">
+                                <button
+                                  type="button"
+                                  className="btn btn-sm bg-official rounded-3 px-3 py-1 fw-semibold"
+                                  onClick={async () => {
+                                    try {
+                                      await api.post(`/v2/hostel/fee-payments/${fp._id}/verify`, {}, { headers: { Authorization: `Bearer ${token}` } })
+                                      toast.success('Payment verified')
+                                      loadData()
+                                    } catch (err) {
+                                      toast.error(err.response?.data?.message || 'Failed to verify')
+                                    }
+                                  }}
+                                >
+                                  Verify
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-outline-danger rounded-3 px-2 py-1 fw-semibold"
+                                  onClick={() => setDeclineModal({ id: fp._id, studentName: fp.studentId?.name || 'Hosteller', reason: '' })}
+                                >
+                                  Decline
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
                     </div>
-                    <div className="col-12 pt-2">
-                      <button type="submit" className="btn bg-official w-100 py-2 fw-semibold rounded-3">Save Settings</button>
+                  )}
+                </div>
+
+                {feePayments.some((fp) => fp.status === 'paid') && (
+                  <div>
+                    <h5 className="fw-bold mb-1">Verified Payments</h5>
+                    <p className="text-muted small mb-3">Recently verified hosteller payments</p>
+                    <div className="d-grid gap-2">
+                      {feePayments
+                        .filter((fp) => fp.status === 'paid')
+                        .map((fp) => (
+                          <div key={fp._id} className="p-3 rounded-3 bg-light border d-flex align-items-center justify-content-between gap-2">
+                            <div className="min-w-0">
+                              <div className="fw-bold">
+                                <button
+                                  type="button"
+                                  className="btn btn-link p-0 fw-bold color-official text-decoration-none text-start"
+                                  onClick={() => {
+                                    const full = students.find((s) => s._id === (fp.studentId?._id || fp.studentId)) || fp.studentId
+                                    if (full) setDetailStudent({ ...full, readOnly: true })
+                                  }}
+                                >
+                                  {fp.studentId?.name || 'Hosteller'}
+                                </button>{' '}
+                                <span className="small text-muted fw-normal">(Room {fp.studentId?.roomNo || '—'})</span>
+                              </div>
+                              <div className="d-flex flex-wrap align-items-baseline gap-2 mt-1">
+                                <span className="fw-bold text-dark">₹{fp.paidAmount}</span>
+                                {Number(fp.paidAmount) < Number(fp.totalAmount) && (
+                                  <span className="small text-danger text-decoration-line-through">₹{fp.totalAmount}</span>
+                                )}
+                                {fp.items?.[0]?.term && (
+                                  <span className="small text-muted">
+                                    {fp.items[0].term.split(' to ').map((m) => {
+                                      const [y, mo] = m.split('-')
+                                      if (!y || !mo) return m
+                                      const d = new Date(Number(y), Number(mo) - 1)
+                                      return `${d.toLocaleString('en-US', { month: 'short' })},${y.slice(-2)}`
+                                    }).join(' to ')}
+                                  </span>
+                                )}
+                              </div>
+                              {fp.transactionDate && (
+                                <div className="small text-muted mt-1">
+                                  Payment Date: {(() => {
+                                    const [y, m, d] = fp.transactionDate.split('-')
+                                    if (!y || !m || !d) return fp.transactionDate
+                                    const dt = new Date(Number(y), Number(m) - 1, Number(d))
+                                    return `${d}-${dt.toLocaleString('en-US', { month: 'short' })}-${y}`
+                                  })()}
+                                </div>
+                              )}
+                              {fp.bankRefNo && (
+                                <div className="small text-muted mt-1">Ref. No.: {fp.bankRefNo}</div>
+                              )}
+                            </div>
+                            <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+                              <span className="badge rounded-pill px-2 py-1 text-uppercase bg-success" style={{ fontSize: '0.68rem' }}>
+                                paid
+                              </span>
+                              {fp.proofUrl && (
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-outline-official rounded-3 px-2 py-1 fw-semibold"
+                                  onClick={() =>
+                                    setPreviewProof({
+                                      url: fp.proofUrl,
+                                      name: `${fp.studentId?.name || 'Payment Proof'} · ₹${fp.paidAmount}`,
+                                      transactionDate: fp.transactionDate,
+                                      bankRefNo: fp.bankRefNo
+                                    })
+                                  }
+                                >
+                                  View Proof
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
                     </div>
                   </div>
-                </form>
+                )}
               </div>
+            )}
+
+            {activeTab === 'settings' && (
+              <>
+              <div className="card hl-card p-4 p-md-5">
+                <div className="mb-4">
+                  <h5 className="fw-bold mb-1">Hostel Settings</h5>
+                  <p className="text-muted small mb-0">Configure room number range for hostellers</p>
+                </div>
+                {!editingSettings ? (
+                  <div className="p-3 rounded-3 bg-light border d-flex flex-nowrap align-items-center justify-content-between gap-2">
+                    <div>
+                      <div className="small text-secondary fw-semibold">Room Number Range</div>
+                      <div className="fw-bold fs-5">
+                        {hostel.roomStart ?? settingsForm.roomStart ?? 1} – {hostel.roomEnd ?? settingsForm.roomEnd ?? 100}
+                      </div>
+                    </div>
+                    <div className="d-flex align-items-center gap-2 flex-shrink-0">
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-link text-secondary p-1 border-0 d-inline-flex align-items-center"
+                        title="Edit room range"
+                        aria-label="Edit room range"
+                        onClick={() => setEditingSettings(true)}
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                          <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <form
+                    className="p-3 rounded-3 bg-light border"
+                    onSubmit={async (e) => {
+                      e.preventDefault()
+                      try {
+                        const res = await api.put('/v2/hostel/settings', settingsForm, { headers: { Authorization: `Bearer ${token}` } })
+                        setHostel(res.data.hostel)
+                        setEditingSettings(false)
+                        toast.success(res.data.message)
+                      } catch (err) {
+                        toast.error(err.response?.data?.message || 'Failed to save settings')
+                      }
+                    }}
+                  >
+                    <div className="row g-3 align-items-end">
+                      <div className="col-6 col-sm-4">
+                        <label className="form-label small fw-semibold text-secondary">First Room No</label>
+                        <input type="number" min="1" className="form-control bg-white" required value={settingsForm.roomStart} onChange={(e) => setSettingsForm({ ...settingsForm, roomStart: e.target.value })} />
+                      </div>
+                      <div className="col-6 col-sm-4">
+                        <label className="form-label small fw-semibold text-secondary">Last Room No</label>
+                        <input type="number" min="1" className="form-control bg-white" required value={settingsForm.roomEnd} onChange={(e) => setSettingsForm({ ...settingsForm, roomEnd: e.target.value })} />
+                      </div>
+                      <div className="col-12 col-sm-4 d-flex gap-2">
+                        <button type="submit" className="btn bg-official flex-grow-1 py-2 fw-semibold rounded-3">Save</button>
+                        <button type="button" className="btn btn-light border flex-grow-1 py-2 rounded-3" onClick={() => setEditingSettings(false)}>Cancel</button>
+                      </div>
+                    </div>
+                  </form>
+                )}
+              </div>
+
+              <div className="card hl-card p-4 p-md-5 mt-4">
+                <div className="mb-4">
+                  <h5 className="fw-bold mb-1">Payment Settings</h5>
+                  <p className="text-muted small mb-0">Configure bank account and UPI details for fee payments</p>
+                </div>
+                {!editingPayment ? (
+                  <div className="p-3 rounded-3 bg-light border d-flex flex-nowrap align-items-start justify-content-between gap-2">
+                    {hostel.paymentSettings?.accountNumber ? (
+                      <div className="min-w-0">
+                        <div className="fw-bold">{hostel.paymentSettings.accountName}</div>
+                        <div className="small text-secondary mt-1">
+                          A/C: <span className="fw-semibold text-dark">{hostel.paymentSettings.accountNumber}</span> · IFSC: <span className="fw-semibold text-dark">{hostel.paymentSettings.ifsc}</span>
+                        </div>
+                        <div className="small text-secondary">
+                          {hostel.paymentSettings.bankName}{hostel.paymentSettings.branchName ? `, ${hostel.paymentSettings.branchName}` : ''}
+                        </div>
+                        {hostel.paymentSettings.upiId && (
+                          <div className="small text-secondary mt-1">UPI: <span className="fw-semibold text-dark">{hostel.paymentSettings.upiId}</span></div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="text-muted small">No payment details configured yet.</div>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-link text-secondary p-1 border-0 d-inline-flex align-items-center flex-shrink-0"
+                      title="Edit payment settings"
+                      aria-label="Edit payment settings"
+                      onClick={() => {
+                        const ps = hostel.paymentSettings || {}
+                        setPaymentForm({
+                          accountName: ps.accountName || '',
+                          accountNumber: ps.accountNumber || '',
+                          upiId: ps.upiId || '',
+                          ifsc: ps.ifsc || '',
+                          bankName: ps.bankName || '',
+                          branchName: ps.branchName || ''
+                        })
+                        setEditingPayment(true)
+                      }}
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
+                      </svg>
+                    </button>
+                  </div>
+                ) : (
+                  <form
+                    className="p-3 rounded-3 bg-light border"
+                    onSubmit={async (e) => {
+                      e.preventDefault()
+                      try {
+                        const res = await api.put('/v2/hostel/payment-settings', paymentForm, { headers: { Authorization: `Bearer ${token}` } })
+                        setHostel(res.data.hostel)
+                        setEditingPayment(false)
+                        toast.success(res.data.message)
+                      } catch (err) {
+                        toast.error(err.response?.data?.message || 'Failed to save payment settings')
+                      }
+                    }}
+                  >
+                    <div className="row g-3">
+                      <div className="col-sm-6">
+                        <label className="form-label small fw-semibold text-secondary">Account Name</label>
+                        <input className="form-control bg-white" required value={paymentForm.accountName} onChange={(e) => setPaymentForm({ ...paymentForm, accountName: e.target.value })} />
+                      </div>
+                      <div className="col-sm-6">
+                        <label className="form-label small fw-semibold text-secondary">Account Number</label>
+                        <input className="form-control bg-white" required value={paymentForm.accountNumber} onChange={(e) => setPaymentForm({ ...paymentForm, accountNumber: e.target.value })} />
+                      </div>
+                      <div className="col-sm-6">
+                        <label className="form-label small fw-semibold text-secondary">UPI ID <span className="text-muted fw-normal">(optional)</span></label>
+                        <input className="form-control bg-white" placeholder="e.g. hostel@upi" value={paymentForm.upiId} onChange={(e) => setPaymentForm({ ...paymentForm, upiId: e.target.value })} />
+                      </div>
+                      <div className="col-sm-6">
+                        <label className="form-label small fw-semibold text-secondary">IFSC Code</label>
+                        <input
+                          className="form-control bg-white text-uppercase"
+                          placeholder="e.g. SBIN0001234"
+                          maxLength={11}
+                          required
+                          value={paymentForm.ifsc}
+                          onChange={async (e) => {
+                            const val = e.target.value.toUpperCase()
+                            setPaymentForm((prev) => ({ ...prev, ifsc: val }))
+                            if (/^[A-Z]{4}0[A-Z0-9]{6}$/.test(val)) {
+                              try {
+                                const res = await fetch(`https://ifsc.razorpay.com/${val}`)
+                                if (res.ok) {
+                                  const data = await res.json()
+                                  setPaymentForm((prev) => ({
+                                    ...prev,
+                                    bankName: data.BANK || prev.bankName,
+                                    branchName: data.BRANCH || prev.branchName
+                                  }))
+                                }
+                              } catch {
+                                // keep editable if lookup fails
+                              }
+                            }
+                          }}
+                        />
+                      </div>
+                      <div className="col-sm-6">
+                        <label className="form-label small fw-semibold text-secondary">Bank Name</label>
+                        <input className="form-control bg-white" required value={paymentForm.bankName} onChange={(e) => setPaymentForm({ ...paymentForm, bankName: e.target.value })} />
+                      </div>
+                      <div className="col-sm-6">
+                        <label className="form-label small fw-semibold text-secondary">Branch Name</label>
+                        <input className="form-control bg-white" required value={paymentForm.branchName} onChange={(e) => setPaymentForm({ ...paymentForm, branchName: e.target.value })} />
+                      </div>
+                      <div className="col-12 d-flex gap-2 pt-1">
+                        <button type="submit" className="btn bg-official flex-grow-1 py-2 fw-semibold rounded-3">Save</button>
+                        <button type="button" className="btn btn-light border flex-grow-1 py-2 rounded-3" onClick={() => setEditingPayment(false)}>Cancel</button>
+                      </div>
+                    </div>
+                  </form>
+                )}
+              </div>
+
+              <div className="card hl-card p-4 p-md-5 mt-4">
+                <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+                  <div className="w-100">
+                    <h5 className="fw-bold mb-1">Fee Settings</h5>
+                    <p className="text-muted small mb-0">Set up month-to-month fee terms and additional charges</p>
+                  </div>
+                  <div className="d-flex flex-column flex-sm-row gap-2 w-100 w-sm-auto flex-shrink-0">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 py-sm-1 fw-semibold w-100 w-sm-auto text-nowrap"
+                      onClick={() => {
+                        setFeeTermForm({ fromMonth: '', toMonth: '', amount: '' })
+                        setAddingFeeTerm(true)
+                      }}
+                    >
+                      + Add Term
+                    </button>
+                    {(hostel.feeTerms || []).length > 0 && (
+                      <button
+                        type="button"
+                        className="btn btn-sm bg-official rounded-3 px-3 py-2 py-sm-1 fw-semibold w-100 w-sm-auto text-nowrap"
+                        onClick={() => {
+                          const latestTerm = [...(hostel.feeTerms || [])].reverse()[0]
+                          if (latestTerm) {
+                            setExtraFeeForms({ [latestTerm._id]: { title: '', amount: '', open: true, editIndex: null } })
+                          }
+                        }}
+                      >
+                        + Add Additional Fee
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {(hostel.feeTerms || []).length === 0 ? (
+                  <div className="text-muted small text-center py-3">No fee terms configured yet.</div>
+                ) : (
+                  <div className="d-grid gap-2">
+                    {[...(hostel.feeTerms || [])].reverse().flatMap((ft) => {
+                      const formattedTerm = (ft.term || '').split(' to ').map((m) => {
+                        const [y, mo] = m.split('-')
+                        if (!y || !mo) return m
+                        const d = new Date(Number(y), Number(mo) - 1)
+                        return `${d.toLocaleString('en-US', { month: 'short' })},${y.slice(-2)}`
+                      }).join(' to ')
+                      return [
+                        ...[...(ft.additionalAmounts || [])]
+                          .map((a, idx) => ({
+                            key: `${ft._id}-add-${idx}`,
+                            termId: ft._id,
+                            term: ft.term,
+                            formattedTerm,
+                            category: 'additional',
+                            addIndex: idx,
+                            amount: a.amount
+                          }))
+                          .reverse(),
+                        {
+                          key: `${ft._id}-initial`,
+                          termId: ft._id,
+                          term: ft.term,
+                          formattedTerm,
+                          category: 'initial',
+                          addIndex: null,
+                          amount: ft.amount
+                        }
+                      ]
+                    }).map((row) => {
+                      const isLocked = (hostel.lockedFeeKeys || []).includes(row.key)
+                      return (
+                        <div key={row.key} className="p-3 rounded-3 bg-light border d-flex flex-nowrap align-items-center justify-content-between gap-2">
+                          <div className="min-w-0">
+                            <div className="fw-bold">₹{row.amount}</div>
+                            <div className="d-flex flex-wrap align-items-center gap-2 mt-1">
+                              <span className="badge bg-white text-secondary border rounded-pill px-2 py-1 text-capitalize">
+                                {row.category}
+                              </span>
+                              <span className="small text-muted">{row.formattedTerm}</span>
+                            </div>
+                          </div>
+                          <div className="d-flex align-items-center gap-1 flex-shrink-0">
+                            <button
+                              type="button"
+                              className={`btn btn-sm btn-link text-secondary p-1 border-0 d-inline-flex align-items-center ${isLocked ? 'opacity-25' : ''}`}
+                              disabled={isLocked}
+                              title={isLocked ? 'Locked: payment proof submitted by hosteller' : 'Edit amount'}
+                              aria-label="Edit amount"
+                              onClick={() => {
+                                if (row.category === 'initial') {
+                                  const [fromMonth = '', toMonth = ''] = (row.term || '').split(' to ')
+                                  setFeeTermForm({ fromMonth, toMonth, amount: String(row.amount) })
+                                  setAddingFeeTerm(true)
+                                } else {
+                                  setExtraFeeForms((prev) => ({
+                                    ...prev,
+                                    [row.termId]: { title: '', amount: String(row.amount), open: true, editIndex: row.addIndex }
+                                  }))
+                                }
+                              }}
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
+                              </svg>
+                            </button>
+                            <button
+                              type="button"
+                              className={`btn btn-sm btn-link text-danger p-1 border-0 d-inline-flex align-items-center ${isLocked ? 'opacity-25' : ''}`}
+                              disabled={isLocked}
+                              title={isLocked ? 'Locked: payment proof submitted by hosteller' : 'Delete amount'}
+                              aria-label="Delete amount"
+                              onClick={async () => {
+                                try {
+                                  const url =
+                                    row.category === 'initial'
+                                      ? `/v2/hostel/fee-terms/${row.termId}`
+                                      : `/v2/hostel/fee-terms/${row.termId}/additional/${row.addIndex}`
+                                  const res = await api.delete(url, { headers: { Authorization: `Bearer ${token}` } })
+                                  setHostel((prev) => ({ ...res.data.hostel, lockedFeeKeys: prev?.lockedFeeKeys || [] }))
+                                  toast.success(res.data.message || 'Deleted')
+                                } catch (err) {
+                                  toast.error(err.response?.data?.message || 'Failed to delete')
+                                }
+                              }}
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+                                <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+                              </svg>
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+                  </>
+            )}
+            {addingFeeTerm && (
+              <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                <div className="modal-dialog modal-dialog-centered">
+                  <div className="modal-content border-0 shadow-lg rounded-4">
+                    <div className="modal-header border-0 pb-0">
+                      <h5 className="modal-title fw-bold">Fee Term</h5>
+                      <button type="button" className="btn-close" aria-label="Close" onClick={() => setAddingFeeTerm(false)} />
+                    </div>
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault()
+                        try {
+                          const res = await api.post('/v2/hostel/fee-terms', feeTermForm, { headers: { Authorization: `Bearer ${token}` } })
+                          setHostel(res.data.hostel)
+                          setFeeTermForm({ fromMonth: '', toMonth: '', amount: '' })
+                          setAddingFeeTerm(false)
+                          toast.success(res.data.message)
+                        } catch (err) {
+                          toast.error(err.response?.data?.message || 'Failed to save fee term')
+                        }
+                      }}
+                    >
+                      <div className="modal-body">
+                        <div className="row g-3">
+                          <div className="col-sm-6">
+                            <label className="form-label small fw-semibold text-secondary">From Month</label>
+                            <input type="month" className="form-control" required value={feeTermForm.fromMonth} onChange={(e) => setFeeTermForm({ ...feeTermForm, fromMonth: e.target.value })} />
+                          </div>
+                          <div className="col-sm-6">
+                            <label className="form-label small fw-semibold text-secondary">To Month</label>
+                            <input type="month" className="form-control" required value={feeTermForm.toMonth} onChange={(e) => setFeeTermForm({ ...feeTermForm, toMonth: e.target.value })} />
+                          </div>
+                          <div className="col-12">
+                            <label className="form-label small fw-semibold text-secondary">Amount</label>
+                            <input type="number" min="0" className="form-control" placeholder="e.g. 5000" required value={feeTermForm.amount} onChange={(e) => setFeeTermForm({ ...feeTermForm, amount: e.target.value })} />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="modal-footer border-0 pt-0">
+                        <button type="button" className="btn btn-light border rounded-3" onClick={() => setAddingFeeTerm(false)}>Cancel</button>
+                        <button type="submit" className="btn bg-official fw-semibold rounded-3 px-4">Save Term</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            )}
+            {(() => {
+              const openEntry = Object.entries(extraFeeForms).find(([, v]) => v?.open)
+              if (!openEntry) return null
+              const [termId, extra] = openEntry
+              const targetTerm = (hostel.feeTerms || []).find((t) => t._id === termId)
+              const formattedTerm = (targetTerm?.term || '').split(' to ').map((m) => {
+                const [y, mo] = m.split('-')
+                if (!y || !mo) return m
+                const d = new Date(Number(y), Number(mo) - 1)
+                return `${d.toLocaleString('en-US', { month: 'short' })},${y.slice(-2)}`
+              }).join(' to ')
+              return (
+                <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                  <div className="modal-dialog modal-dialog-centered">
+                    <div className="modal-content border-0 shadow-lg rounded-4">
+                      <div className="modal-header border-0 pb-0">
+                        <div>
+                          <h5 className="modal-title fw-bold">Add Additional Amount</h5>
+                          {formattedTerm && <div className="small text-muted">Term: {formattedTerm}</div>}
+                        </div>
+                        <button
+                          type="button"
+                          className="btn-close"
+                          aria-label="Close"
+                          onClick={() => setExtraFeeForms((prev) => ({ ...prev, [termId]: { ...extra, open: false } }))}
+                        />
+                      </div>
+                      <form
+                        onSubmit={async (e) => {
+                          e.preventDefault()
+                          try {
+                            const isEdit = extra.editIndex !== null && extra.editIndex !== undefined
+                            const res = isEdit
+                              ? await api.put(`/v2/hostel/fee-terms/${termId}/additional/${extra.editIndex}`, { amount: extra.amount }, { headers: { Authorization: `Bearer ${token}` } })
+                              : await api.post(`/v2/hostel/fee-terms/${termId}/additional`, extra, { headers: { Authorization: `Bearer ${token}` } })
+                            setHostel((prev) => ({ ...res.data.hostel, lockedFeeKeys: prev?.lockedFeeKeys || [] }))
+                            setExtraFeeForms((prev) => ({ ...prev, [termId]: { title: '', amount: '', open: false, editIndex: null } }))
+                            toast.success(res.data.message)
+                          } catch (err) {
+                            toast.error(err.response?.data?.message || 'Failed to save additional amount')
+                          }
+                        }}
+                      >
+                        <div className="modal-body">
+                          <div className="row g-3">
+                            {(extra.editIndex === null || extra.editIndex === undefined) && (
+                              <div className="col-12 position-relative">
+                                <label className="form-label small fw-semibold text-secondary">Select Term</label>
+                                <button
+                                  type="button"
+                                  className="form-control text-start d-flex align-items-center justify-content-between bg-white rounded-3"
+                                  onClick={() => setTermDropdownOpen((o) => !o)}
+                                >
+                                  <span className="fw-semibold">{formattedTerm || 'Select term'}</span>
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" className="text-secondary" viewBox="0 0 16 16">
+                                    <path fillRule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/>
+                                  </svg>
+                                </button>
+                                {termDropdownOpen && (
+                                  <div className="position-absolute start-0 end-0 mt-1 bg-white border rounded-4 shadow-lg p-1" style={{ zIndex: 1060, maxHeight: '200px', overflowY: 'auto' }}>
+                                    {[...(hostel.feeTerms || [])].reverse().map((t) => {
+                                      const label = (t.term || '').split(' to ').map((m) => {
+                                        const [y, mo] = m.split('-')
+                                        if (!y || !mo) return m
+                                        const d = new Date(Number(y), Number(mo) - 1)
+                                        return `${d.toLocaleString('en-US', { month: 'short' })},${y.slice(-2)}`
+                                      }).join(' to ')
+                                      const isSelected = t._id === termId
+                                      return (
+                                        <button
+                                          key={t._id}
+                                          type="button"
+                                          className={`btn btn-sm w-100 text-start rounded-3 px-3 py-2 d-flex align-items-center justify-content-between ${isSelected ? 'bg-official fw-semibold' : 'btn-light bg-transparent border-0'}`}
+                                          onClick={() => {
+                                            setExtraFeeForms({ [t._id]: { ...extra, open: true } })
+                                            setTermDropdownOpen(false)
+                                          }}
+                                        >
+                                          <span>{label}</span>
+                                          <span className={`small ${isSelected ? 'text-white-50' : 'text-muted'}`}>₹{t.amount}</span>
+                                        </button>
+                                      )
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                            <div className="col-12">
+                              <label className="form-label small fw-semibold text-secondary">Amount</label>
+                              <input
+                                type="number"
+                                min="0"
+                                className="form-control"
+                                placeholder="Amount"
+                                required
+                                value={extra.amount}
+                                onChange={(e) => setExtraFeeForms((prev) => ({ ...prev, [termId]: { ...extra, amount: e.target.value } }))}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <div className="modal-footer border-0 pt-0">
+                          <button
+                            type="button"
+                            className="btn btn-light border rounded-3"
+                            onClick={() => setExtraFeeForms((prev) => ({ ...prev, [termId]: { ...extra, open: false } }))}
+                          >
+                            Cancel
+                          </button>
+                          <button type="submit" className="btn bg-official fw-semibold rounded-3 px-4">Save</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              )
+            })()}
+            {addingFeeTerm && (
+              <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                <div className="modal-dialog modal-dialog-centered">
+                  <div className="modal-content border-0 shadow-lg rounded-4">
+                    <div className="modal-header border-0 pb-0">
+                      <h5 className="modal-title fw-bold">Fee Term</h5>
+                      <button type="button" className="btn-close" aria-label="Close" onClick={() => setAddingFeeTerm(false)} />
+                    </div>
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault()
+                        try {
+                          const res = await api.post('/v2/hostel/fee-terms', feeTermForm, { headers: { Authorization: `Bearer ${token}` } })
+                          setHostel(res.data.hostel)
+                          setFeeTermForm({ fromMonth: '', toMonth: '', amount: '' })
+                          setAddingFeeTerm(false)
+                          toast.success(res.data.message)
+                        } catch (err) {
+                          toast.error(err.response?.data?.message || 'Failed to save fee term')
+                        }
+                      }}
+                    >
+                      <div className="modal-body">
+                        <div className="row g-3">
+                          <div className="col-sm-6">
+                            <label className="form-label small fw-semibold text-secondary">From Month</label>
+                            <input type="month" className="form-control" required value={feeTermForm.fromMonth} onChange={(e) => setFeeTermForm({ ...feeTermForm, fromMonth: e.target.value })} />
+                          </div>
+                          <div className="col-sm-6">
+                            <label className="form-label small fw-semibold text-secondary">To Month</label>
+                            <input type="month" className="form-control" required value={feeTermForm.toMonth} onChange={(e) => setFeeTermForm({ ...feeTermForm, toMonth: e.target.value })} />
+                          </div>
+                          <div className="col-12">
+                            <label className="form-label small fw-semibold text-secondary">Amount</label>
+                            <input type="number" min="0" className="form-control" placeholder="e.g. 5000" required value={feeTermForm.amount} onChange={(e) => setFeeTermForm({ ...feeTermForm, amount: e.target.value })} />
+                          </div>
+                        </div>
+                      </div>
+                      <div className="modal-footer border-0 pt-0">
+                        <button type="button" className="btn btn-light border rounded-3" onClick={() => setAddingFeeTerm(false)}>Cancel</button>
+                        <button type="submit" className="btn bg-official fw-semibold rounded-3 px-4">Save Term</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            )}
+            {(() => {
+              const openEntry = Object.entries(extraFeeForms).find(([, v]) => v?.open)
+              if (!openEntry) return null
+              const [termId, extra] = openEntry
+              const targetTerm = (hostel.feeTerms || []).find((t) => t._id === termId)
+              const formattedTerm = (targetTerm?.term || '').split(' to ').map((m) => {
+                const [y, mo] = m.split('-')
+                if (!y || !mo) return m
+                const d = new Date(Number(y), Number(mo) - 1)
+                return `${d.toLocaleString('en-US', { month: 'short' })},${y.slice(-2)}`
+              }).join(' to ')
+              return (
+                <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                  <div className="modal-dialog modal-dialog-centered">
+                    <div className="modal-content border-0 shadow-lg rounded-4">
+                      <div className="modal-header border-0 pb-0">
+                        <div>
+                          <h5 className="modal-title fw-bold">Add Additional Amount</h5>
+                          {formattedTerm && <div className="small text-muted">Term: {formattedTerm}</div>}
+                        </div>
+                        <button
+                          type="button"
+                          className="btn-close"
+                          aria-label="Close"
+                          onClick={() => setExtraFeeForms((prev) => ({ ...prev, [termId]: { ...extra, open: false } }))}
+                        />
+                      </div>
+                      <form
+                        onSubmit={async (e) => {
+                          e.preventDefault()
+                          try {
+                            const isEdit = extra.editIndex !== null && extra.editIndex !== undefined
+                            const res = isEdit
+                              ? await api.put(`/v2/hostel/fee-terms/${termId}/additional/${extra.editIndex}`, { amount: extra.amount }, { headers: { Authorization: `Bearer ${token}` } })
+                              : await api.post(`/v2/hostel/fee-terms/${termId}/additional`, extra, { headers: { Authorization: `Bearer ${token}` } })
+                            setHostel((prev) => ({ ...res.data.hostel, lockedFeeKeys: prev?.lockedFeeKeys || [] }))
+                            setExtraFeeForms((prev) => ({ ...prev, [termId]: { title: '', amount: '', open: false, editIndex: null } }))
+                            toast.success(res.data.message)
+                          } catch (err) {
+                            toast.error(err.response?.data?.message || 'Failed to save additional amount')
+                          }
+                        }}
+                      >
+                        <div className="modal-body">
+                          <div className="row g-3">
+                            {(extra.editIndex === null || extra.editIndex === undefined) && (
+                              <div className="col-12 position-relative">
+                                <label className="form-label small fw-semibold text-secondary">Select Term</label>
+                                <button
+                                  type="button"
+                                  className="form-control text-start d-flex align-items-center justify-content-between bg-white rounded-3"
+                                  onClick={() => setTermDropdownOpen((o) => !o)}
+                                >
+                                  <span className="fw-semibold">{formattedTerm || 'Select term'}</span>
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" className="text-secondary" viewBox="0 0 16 16">
+                                    <path fillRule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/>
+                                  </svg>
+                                </button>
+                                {termDropdownOpen && (
+                                  <div className="position-absolute start-0 end-0 mt-1 bg-white border rounded-4 shadow-lg p-1" style={{ zIndex: 1060, maxHeight: '200px', overflowY: 'auto' }}>
+                                    {[...(hostel.feeTerms || [])].reverse().map((t) => {
+                                      const label = (t.term || '').split(' to ').map((m) => {
+                                        const [y, mo] = m.split('-')
+                                        if (!y || !mo) return m
+                                        const d = new Date(Number(y), Number(mo) - 1)
+                                        return `${d.toLocaleString('en-US', { month: 'short' })},${y.slice(-2)}`
+                                      }).join(' to ')
+                                      const isSelected = t._id === termId
+                                      return (
+                                        <button
+                                          key={t._id}
+                                          type="button"
+                                          className={`btn btn-sm w-100 text-start rounded-3 px-3 py-2 d-flex align-items-center justify-content-between ${isSelected ? 'bg-official fw-semibold' : 'btn-light bg-transparent border-0'}`}
+                                          onClick={() => {
+                                            setExtraFeeForms({ [t._id]: { ...extra, open: true } })
+                                            setTermDropdownOpen(false)
+                                          }}
+                                        >
+                                          <span>{label}</span>
+                                          <span className={`small ${isSelected ? 'text-white-50' : 'text-muted'}`}>₹{t.amount}</span>
+                                        </button>
+                                      )
+                                    })}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                            <div className="col-12">
+                              <label className="form-label small fw-semibold text-secondary">Amount</label>
+                              <input
+                                type="number"
+                                min="0"
+                                className="form-control"
+                                placeholder="Amount"
+                                required
+                                value={extra.amount}
+                                onChange={(e) => setExtraFeeForms((prev) => ({ ...prev, [termId]: { ...extra, amount: e.target.value } }))}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <div className="modal-footer border-0 pt-0">
+                          <button
+                            type="button"
+                            className="btn btn-light border rounded-3"
+                            onClick={() => setExtraFeeForms((prev) => ({ ...prev, [termId]: { ...extra, open: false } }))}
+                          >
+                            Cancel
+                          </button>
+                          <button type="submit" className="btn bg-official fw-semibold rounded-3 px-4">Save</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              )
+            })()}
               </>
             )}
           </main>
@@ -785,23 +1717,39 @@ export default function HostelDashboard() {
           {detailStudent && (
             <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.6)' }} onClick={() => setDetailStudent(null)}>
               <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
-                <div className="modal-content hl-card p-4">
-                  <div className="d-flex justify-content-between align-items-start mb-3">
-                    <div>
-                      <h5 className="fw-bold mb-0">{detailStudent.name}</h5>
-                      <small className="text-muted">{detailStudent.rollNo}</small>
+                <div className="modal-content hl-card p-4 rounded-4 border-0 shadow-lg">
+                  <div className="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                    <div className="d-flex align-items-center gap-3 min-w-0">
+                      <div
+                        className="rounded-circle bg-light border d-flex align-items-center justify-content-center text-secondary flex-shrink-0 overflow-hidden"
+                        style={{ width: '48px', height: '48px' }}
+                      >
+                        {detailStudent.profilePhoto ? (
+                          <img src={detailStudent.profilePhoto} alt={detailStudent.name} className="w-100 h-100 object-fit-cover" />
+                        ) : (
+                          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
+                            <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/>
+                          </svg>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <h5 className="fw-bold mb-0 text-truncate">{detailStudent.name}</h5>
+                        <small className="text-muted">{detailStudent.rollNo}</small>
+                      </div>
                     </div>
-                    <button type="button" className="btn-close" onClick={() => setDetailStudent(null)} />
+                    <button type="button" className="btn-close flex-shrink-0" onClick={() => setDetailStudent(null)} />
                   </div>
                   <div className="row g-2 small">
-                    <div className="col-6"><div className="p-2 bg-light rounded-3 border"><span className="text-muted d-block">Room</span><strong>{detailStudent.roomNo || '—'}</strong></div></div>
-                    <div className="col-6"><div className="p-2 bg-light rounded-3 border"><span className="text-muted d-block">Department</span><strong>{detailStudent.department || '—'}</strong></div></div>
-                    <div className="col-6"><div className="p-2 bg-light rounded-3 border"><span className="text-muted d-block">Mobile</span><strong>{detailStudent.mobile || '—'}</strong></div></div>
-                    <div className="col-6"><div className="p-2 bg-light rounded-3 border"><span className="text-muted d-block">Blood Group</span><strong>{detailStudent.bloodGroup || '—'}</strong></div></div>
-                    <div className="col-12"><div className="p-2 bg-light rounded-3 border"><span className="text-muted d-block">Email</span><strong className="text-break">{detailStudent.email || '—'}</strong></div></div>
-                    <div className="col-6"><div className="p-2 bg-light rounded-3 border"><span className="text-muted d-block">Food Preference</span><strong>{detailStudent.foodPreference || '—'}</strong></div></div>
-                    <div className="col-6"><div className="p-2 bg-light rounded-3 border"><span className="text-muted d-block">Don&apos;t Eat</span><strong>{detailStudent.dontEat?.length ? detailStudent.dontEat.join(', ') : '—'}</strong></div></div>
+                    <div className="col-6"><div className="p-2 px-3 bg-light rounded-4 border"><span className="text-muted text-uppercase d-block" style={{ fontSize: '0.66rem' }}>Room</span><strong>{detailStudent.roomNo || '—'}</strong></div></div>
+                    <div className="col-6"><div className="p-2 px-3 bg-light rounded-4 border"><span className="text-muted text-uppercase d-block" style={{ fontSize: '0.66rem' }}>Department</span><strong>{detailStudent.department || '—'}</strong></div></div>
+                    <div className="col-6"><div className="p-2 px-3 bg-light rounded-4 border"><span className="text-muted text-uppercase d-block" style={{ fontSize: '0.66rem' }}>Mobile</span><strong>{detailStudent.mobile || '—'}</strong></div></div>
+                    <div className="col-6"><div className="p-2 px-3 bg-light rounded-4 border"><span className="text-muted text-uppercase d-block" style={{ fontSize: '0.66rem' }}>Blood Group</span><strong>{detailStudent.bloodGroup || '—'}</strong></div></div>
+                    <div className="col-12"><div className="p-2 px-3 bg-light rounded-4 border"><span className="text-muted text-uppercase d-block" style={{ fontSize: '0.66rem' }}>Email</span><strong className="text-break">{detailStudent.email || '—'}</strong></div></div>
+                    <div className="col-6"><div className="p-2 px-3 bg-light rounded-4 border"><span className="text-muted text-uppercase d-block" style={{ fontSize: '0.66rem' }}>Food Preference</span><strong>{detailStudent.foodPreference || '—'}</strong></div></div>
+                    <div className="col-6"><div className="p-2 px-3 bg-light rounded-4 border"><span className="text-muted text-uppercase d-block" style={{ fontSize: '0.66rem' }}>Don&apos;t Eat</span><strong>{detailStudent.dontEat?.length ? detailStudent.dontEat.join(', ') : '—'}</strong></div></div>
                   </div>
+                  {!detailStudent.readOnly && (
                   <div className="d-flex flex-nowrap gap-2 mt-3 pt-3 border-top">
                     <button
                       type="button"
@@ -848,6 +1796,7 @@ export default function HostelDashboard() {
                       Delete
                     </button>
                   </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -858,7 +1807,7 @@ export default function HostelDashboard() {
             <div className="d-flex justify-content-around w-100">
             <button
               type="button"
-              className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-3 ${activeTab === 'overview' ? 'color-official fw-semibold' : 'text-secondary'}`}
+              className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-2 flex-fill ${activeTab === 'overview' ? 'color-official fw-semibold' : 'text-secondary'}`}
               onClick={() => setActiveTab('overview')}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
@@ -868,7 +1817,23 @@ export default function HostelDashboard() {
             </button>
             <button
               type="button"
-              className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-3 ${activeTab === 'hostellers' ? 'color-official fw-semibold' : 'text-secondary'}`}
+              className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-2 flex-fill position-relative ${activeTab === 'requests' ? 'color-official fw-semibold' : 'text-secondary'}`}
+              onClick={() => setActiveTab('requests')}
+            >
+              <span className="position-relative d-inline-flex">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m.5-5v1h1a.5.5 0 0 1 0 1h-1v1a.5.5 0 0 1-1 0v-1h-1a.5.5 0 0 1 0-1h1v-1a.5.5 0 0 1 1 0m-2-6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
+                  <path d="M2 13c0 1 1 1 1 1h5.256A4.5 4.5 0 0 1 8 12.5a4.5 4.5 0 0 1 1.544-3.393Q8.844 9.002 8 9c-5 0-6 3-6 4"/>
+                </svg>
+                {pendingStudents.length > 0 && (
+                  <span className="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle" />
+                )}
+              </span>
+              <span style={{ fontSize: '0.72rem' }}>Requests</span>
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-2 flex-fill ${activeTab === 'hostellers' ? 'color-official fw-semibold' : 'text-secondary'}`}
               onClick={() => setActiveTab('hostellers')}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
@@ -878,7 +1843,23 @@ export default function HostelDashboard() {
             </button>
             <button
               type="button"
-              className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-3 ${activeTab === 'settings' ? 'color-official fw-semibold' : 'text-secondary'}`}
+              className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-2 flex-fill position-relative ${activeTab === 'fees' ? 'color-official fw-semibold' : 'text-secondary'}`}
+              onClick={() => setActiveTab('fees')}
+            >
+              <span className="position-relative d-inline-flex">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M1.5 2A1.5 1.5 0 0 0 0 3.5v2h6a.5.5 0 0 1 .5.5c0 .253.08.644.306.958.207.288.557.542 1.194.542s.987-.254 1.194-.542C9.42 6.644 9.5 6.253 9.5 6a.5.5 0 0 1 .5-.5h6v-2A1.5 1.5 0 0 0 14.5 2z"/>
+                  <path d="M16 6.5h-5.551a2.7 2.7 0 0 1-.443 1.042C9.613 8.088 8.963 8.5 8 8.5s-1.613-.412-2.006-.958A2.7 2.7 0 0 1 5.551 6.5H0v6A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5z"/>
+                </svg>
+                {feePayments.some((fp) => fp.status === 'pending') && (
+                  <span className="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle" />
+                )}
+              </span>
+              <span style={{ fontSize: '0.72rem' }}>Fees</span>
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-2 flex-fill ${activeTab === 'settings' ? 'color-official fw-semibold' : 'text-secondary'}`}
               onClick={() => setActiveTab('settings')}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
@@ -1026,6 +2007,204 @@ export default function HostelDashboard() {
               ) : (
                 <div className="text-center small fw-semibold text-muted">
                   Status: {profileReqModal.status.toUpperCase()}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+      {studentPaymentsModal && (() => {
+        const studentPaid = feePayments.filter(
+          (fp) => fp.status === 'paid' && String(fp.studentId?._id || fp.studentId) === String(studentPaymentsModal._id)
+        )
+        return (
+          <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 1055 }} onClick={() => setStudentPaymentsModal(null)}>
+            <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
+              <div className="modal-content hl-card p-4">
+                <div className="d-flex justify-content-between align-items-start mb-3">
+                  <div>
+                    <h5 className="fw-bold mb-0">Verified Payments</h5>
+                    <small className="text-muted">{studentPaymentsModal.name} (Room {studentPaymentsModal.roomNo || '—'})</small>
+                  </div>
+                  <button type="button" className="btn-close" onClick={() => setStudentPaymentsModal(null)} />
+                </div>
+                {studentPaid.length === 0 ? (
+                  <div className="text-muted small text-center py-3">No verified payments yet.</div>
+                ) : (
+                  <div className="d-grid gap-2">
+                    {studentPaid.map((fp) => (
+                      <div key={fp._id} className="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center gap-2">
+                        <div className="min-w-0">
+                          <div className="d-flex flex-wrap align-items-baseline gap-2">
+                            <span className="fw-bold text-dark">₹{fp.paidAmount}</span>
+                            {Number(fp.paidAmount) < Number(fp.totalAmount) && (
+                              <span className="small text-danger text-decoration-line-through">₹{fp.totalAmount}</span>
+                            )}
+                            {fp.items?.[0]?.term && (
+                              <span className="small text-muted">
+                                {fp.items[0].term.split(' to ').map((m) => {
+                                  const [y, mo] = m.split('-')
+                                  if (!y || !mo) return m
+                                  const d = new Date(Number(y), Number(mo) - 1)
+                                  return `${d.toLocaleString('en-US', { month: 'short' })},${y.slice(-2)}`
+                                }).join(' to ')}
+                              </span>
+                            )}
+                          </div>
+                          {fp.transactionDate && (
+                            <div className="small text-muted mt-1">
+                              Payment Date: {(() => {
+                                const [y, m, d] = fp.transactionDate.split('-')
+                                if (!y || !m || !d) return fp.transactionDate
+                                const dt = new Date(Number(y), Number(m) - 1, Number(d))
+                                return `${d}-${dt.toLocaleString('en-US', { month: 'short' })}-${y}`
+                              })()}
+                            </div>
+                          )}
+                          {fp.bankRefNo && (
+                            <div className="small text-muted mt-1">Ref. No.: {fp.bankRefNo}</div>
+                          )}
+                        </div>
+                        <span className="badge rounded-pill px-2 py-1 text-uppercase bg-success flex-shrink-0" style={{ fontSize: '0.68rem' }}>
+                          paid
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )
+      })()}
+      {declineModal && (
+        <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 1055 }} onClick={() => setDeclineModal(null)}>
+          <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-content hl-card p-4">
+              <div className="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                  <h5 className="fw-bold mb-0">Decline Payment</h5>
+                  <small className="text-muted">{declineModal.studentName}</small>
+                </div>
+                <button type="button" className="btn-close" onClick={() => setDeclineModal(null)} />
+              </div>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault()
+                  try {
+                    await api.post(
+                      `/v2/hostel/fee-payments/${declineModal.id}/decline`,
+                      { reason: declineModal.reason },
+                      { headers: { Authorization: `Bearer ${token}` } }
+                    )
+                    toast.success('Payment declined')
+                    setDeclineModal(null)
+                    loadData()
+                  } catch (err) {
+                    toast.error(err.response?.data?.message || 'Failed to decline')
+                  }
+                }}
+              >
+                <div className="mb-3">
+                  <label className="form-label small fw-semibold text-secondary">Reason for declining</label>
+                  <textarea
+                    className="form-control"
+                    rows="3"
+                    placeholder="e.g. Invalid reference number or unclear proof"
+                    required
+                    value={declineModal.reason}
+                    onChange={(e) => setDeclineModal((prev) => ({ ...prev, reason: e.target.value }))}
+                  />
+                </div>
+                <div className="d-flex gap-2">
+                  <button type="submit" className="btn btn-danger flex-grow-1 py-2 fw-semibold rounded-3">Decline</button>
+                  <button type="button" className="btn btn-light border flex-grow-1 py-2 rounded-3" onClick={() => setDeclineModal(null)}>Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+      {previewProof && (
+        <div
+          className="modal d-block"
+          style={{ backgroundColor: 'rgba(0,0,0,0.82)', zIndex: 1070 }}
+          onClick={() => setPreviewProof(null)}
+        >
+          <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-transparent border-0 text-center w-100">
+              <img
+                src={previewProof.url}
+                alt={previewProof.name}
+                className="img-fluid rounded-4 shadow-lg"
+                style={{ maxHeight: '80vh', objectFit: 'contain' }}
+              />
+              <div className="text-white small fw-semibold mt-2">{previewProof.name}</div>
+              {(previewProof.transactionDate || previewProof.bankRefNo) && (
+                <div className="text-white-50 small mt-1">
+                  {previewProof.transactionDate && <span>Date: {previewProof.transactionDate.split('-').reverse().join('-')}</span>}
+                  {previewProof.transactionDate && previewProof.bankRefNo && <span> · </span>}
+                  {previewProof.bankRefNo && <span>Ref No: {previewProof.bankRefNo}</span>}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+      {showPaymentModal && hostel?.paymentSettings?.accountNumber && (
+        <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 1055 }} onClick={() => setShowPaymentModal(false)}>
+          <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-content hl-card p-4">
+              <div className="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                  <h5 className="fw-bold mb-0">Payment Account Info</h5>
+                  <small className="text-muted">{hostel.name}</small>
+                </div>
+                <button type="button" className="btn-close" onClick={() => setShowPaymentModal(false)} />
+              </div>
+              <div className="p-3 rounded-3 bg-light border d-grid gap-2">
+                {[
+                  ['Account Name', hostel.paymentSettings.accountName],
+                  ['Account Number', hostel.paymentSettings.accountNumber],
+                  ['IFSC Code', hostel.paymentSettings.ifsc],
+                  ['Bank Name', hostel.paymentSettings.bankName],
+                  ['Branch Name', hostel.paymentSettings.branchName],
+                  ...(hostel.paymentSettings.upiId ? [['UPI ID', hostel.paymentSettings.upiId]] : [])
+                ].map(([label, val]) => (
+                  <div key={label} className="d-flex justify-content-between align-items-center py-1 border-bottom">
+                    <span className="text-muted small">{label}</span>
+                    <span className="fw-semibold text-end text-break ms-3 d-inline-flex align-items-center gap-2">
+                      <span>{val}</span>
+                      {(label === 'Account Number' || label === 'UPI ID') && (
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-link color-official p-0 border-0 d-inline-flex align-items-center"
+                          title={`Copy ${label}`}
+                          aria-label={`Copy ${label}`}
+                          onClick={() => {
+                            navigator.clipboard.writeText(val)
+                            toast.success(`${label} copied`)
+                          }}
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                            <path fillRule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/>
+                          </svg>
+                        </button>
+                      )}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              {hostel.paymentSettings.upiId && (
+                <div className="text-center mt-3 pt-3 border-top">
+                  <div className="small text-muted mb-2">Scan to pay via UPI</div>
+                  <img
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(`upi://pay?pa=${hostel.paymentSettings.upiId}&pn=${hostel.paymentSettings.accountName || hostel.name || 'Hostel'}`)}`}
+                    alt="UPI Payment QR"
+                    className="rounded-3 border p-2 bg-white"
+                    width="180"
+                    height="180"
+                  />
                 </div>
               )}
             </div>

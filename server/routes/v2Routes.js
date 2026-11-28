@@ -10,6 +10,7 @@ import UserPending from "../models/UserPending.js"
 import SiteSetting from "../models/SiteSetting.js"
 import ProfileUpdateRequest from "../models/ProfileUpdateRequest.js"
 import Notification from "../models/Notification.js"
+import FeePayment from "../models/FeePayment.js"
 import { sendNotification } from "../utils/notify.js"
 
 const router = express.Router()
@@ -130,16 +131,6 @@ router.post("/auth/register-hosteller", async (req, res) => {
       name, email: cleanEmail, rollNo: rollNo.trim(), hostelLogId: hostel.hostelLogId, hostelId: hostel._id, password: hashedPassword, status: "inactive"
     })
 
-    await sendNotification({
-      recipientType: "hostel",
-      recipientId: hostel._id,
-      email: hostel.email,
-      title: `Join Request: ${name}`,
-      message: `${name} (${rollNo.trim()}) requested to join your hostel. Click to review.`,
-      type: "info",
-      meta: { joinRequestId: pending._id }
-    })
-
     const token = jwt.sign({ role: "student", id: pending._id, isPending: true }, process.env.JWT_SECRET, { expiresIn: "7d" })
     res.status(201).json({ token, status: "inactive" })
   } catch (err) {
@@ -226,7 +217,16 @@ router.post("/auth/forgot-password", async (req, res) => {
 router.get("/hostel/me", authGuard, async (req, res) => {
   const hostel = (await Hostel.findById(req.auth.hostelId).select("-password")) || (await HostelPending.findById(req.auth.hostelId).select("-password"))
   if (!hostel) return res.status(404).json({ message: "Hostel not found" })
-  res.json(hostel)
+  const payments = await FeePayment.find({ hostelId: req.auth.hostelId }).select("items")
+  const lockedSet = new Set()
+  for (const p of payments) {
+    for (const it of p.items || []) {
+      if (it.feeTermId) {
+        lockedSet.add(it.type === "initial" ? `${it.feeTermId}-initial` : `${it.feeTermId}-add-${it.additionalIndex}`)
+      }
+    }
+  }
+  res.json({ ...hostel.toObject(), lockedFeeKeys: Array.from(lockedSet) })
 })
 
 router.get("/hostel/check-id", authGuard, async (req, res) => {
@@ -245,6 +245,161 @@ router.put("/hostel/settings", authGuard, async (req, res) => {
   const hostel = await Hostel.findByIdAndUpdate(req.auth.hostelId, { roomStart: start, roomEnd: end }, { new: true }).select("-password")
   if (!hostel) return res.status(404).json({ message: "Hostel not found" })
   res.json({ message: "Settings updated", hostel })
+})
+
+router.put("/hostel/payment-settings", authGuard, async (req, res) => {
+  const { accountName = "", accountNumber = "", upiId = "", ifsc = "", bankName = "", branchName = "" } = req.body
+  if (!accountName.trim() || !accountNumber.trim() || !ifsc.trim() || !bankName.trim() || !branchName.trim()) {
+    return res.status(400).json({ message: "Account Name, Account Number, IFSC, Bank Name, and Branch Name are required" })
+  }
+  const hostel = await Hostel.findByIdAndUpdate(
+    req.auth.hostelId,
+    {
+      paymentSettings: {
+        accountName: accountName.trim(),
+        accountNumber: accountNumber.trim(),
+        upiId: upiId.trim(),
+        ifsc: ifsc.trim().toUpperCase(),
+        bankName: bankName.trim(),
+        branchName: branchName.trim()
+      }
+    },
+    { new: true }
+  ).select("-password")
+  if (!hostel) return res.status(404).json({ message: "Hostel not found" })
+  res.json({ message: "Payment settings updated", hostel })
+})
+
+router.post("/hostel/fee-terms", authGuard, async (req, res) => {
+  const { fromMonth, toMonth, amount } = req.body
+  const numAmount = Number(amount)
+  if (!fromMonth || !toMonth || !Number.isFinite(numAmount) || numAmount < 0) {
+    return res.status(400).json({ message: "Valid term months and amount are required" })
+  }
+  const term = `${fromMonth} to ${toMonth}`
+  const hostel = await Hostel.findByIdAndUpdate(
+    req.auth.hostelId,
+    { $push: { feeTerms: { term, amount: numAmount, additionalAmounts: [] } } },
+    { new: true }
+  ).select("-password")
+  if (!hostel) return res.status(404).json({ message: "Hostel not found" })
+  res.json({ message: "Fee term added", hostel })
+})
+
+router.delete("/hostel/fee-terms/:termId", authGuard, async (req, res) => {
+  const locked = await FeePayment.exists({ hostelId: req.auth.hostelId, "items.feeTermId": req.params.termId })
+  if (locked) {
+    return res.status(400).json({ message: "Cannot delete: payment proof already submitted by a hosteller" })
+  }
+  const hostel = await Hostel.findByIdAndUpdate(
+    req.auth.hostelId,
+    { $pull: { feeTerms: { _id: req.params.termId } } },
+    { new: true }
+  ).select("-password")
+  if (!hostel) return res.status(404).json({ message: "Hostel not found" })
+  res.json({ message: "Fee term deleted", hostel })
+})
+
+router.post("/hostel/fee-terms/:termId/additional", authGuard, async (req, res) => {
+  const { title = "", amount } = req.body
+  const numAmount = Number(amount)
+  if (!Number.isFinite(numAmount) || numAmount < 0) {
+    return res.status(400).json({ message: "Valid amount is required" })
+  }
+  const cleanTitle = title.trim() || "Additional"
+  const hostel = await Hostel.findOneAndUpdate(
+    { _id: req.auth.hostelId, "feeTerms._id": req.params.termId },
+    { $push: { "feeTerms.$.additionalAmounts": { title: cleanTitle, amount: numAmount } } },
+    { new: true }
+  ).select("-password")
+  if (!hostel) return res.status(404).json({ message: "Fee term not found" })
+  res.json({ message: "Additional amount added", hostel })
+})
+
+router.put("/hostel/fee-terms/:termId/additional/:addIndex", authGuard, async (req, res) => {
+  const addIndex = Number(req.params.addIndex)
+  const numAmount = Number(req.body.amount)
+  if (!Number.isInteger(addIndex) || addIndex < 0 || !Number.isFinite(numAmount) || numAmount < 0) {
+    return res.status(400).json({ message: "Valid index and amount are required" })
+  }
+  const locked = await FeePayment.exists({
+    hostelId: req.auth.hostelId,
+    items: { $elemMatch: { feeTermId: req.params.termId, type: "additional", additionalIndex: addIndex } }
+  })
+  if (locked) {
+    return res.status(400).json({ message: "Cannot edit: payment proof already submitted by a hosteller" })
+  }
+  const hostel = await Hostel.findById(req.auth.hostelId).select("-password")
+  if (!hostel) return res.status(404).json({ message: "Hostel not found" })
+  const term = hostel.feeTerms.id(req.params.termId)
+  if (!term || !term.additionalAmounts[addIndex]) return res.status(404).json({ message: "Additional amount not found" })
+  term.additionalAmounts[addIndex].amount = numAmount
+  await hostel.save()
+  res.json({ message: "Additional amount updated", hostel })
+})
+
+router.delete("/hostel/fee-terms/:termId/additional/:addIndex", authGuard, async (req, res) => {
+  const addIndex = Number(req.params.addIndex)
+  if (!Number.isInteger(addIndex) || addIndex < 0) {
+    return res.status(400).json({ message: "Valid index is required" })
+  }
+  const locked = await FeePayment.exists({
+    hostelId: req.auth.hostelId,
+    items: { $elemMatch: { feeTermId: req.params.termId, type: "additional", additionalIndex: addIndex } }
+  })
+  if (locked) {
+    return res.status(400).json({ message: "Cannot delete: payment proof already submitted by a hosteller" })
+  }
+  const hostel = await Hostel.findById(req.auth.hostelId).select("-password")
+  if (!hostel) return res.status(404).json({ message: "Hostel not found" })
+  const term = hostel.feeTerms.id(req.params.termId)
+  if (!term || !term.additionalAmounts[addIndex]) return res.status(404).json({ message: "Additional amount not found" })
+  term.additionalAmounts.splice(addIndex, 1)
+  await hostel.save()
+  res.json({ message: "Additional amount deleted", hostel })
+})
+
+router.get("/hostel/fee-payments", authGuard, async (req, res) => {
+  const payments = await FeePayment.find({ hostelId: req.auth.hostelId })
+    .populate("studentId", "name rollNo roomNo")
+    .sort({ createdAt: -1 })
+  res.json(payments)
+})
+
+router.post("/hostel/fee-payments/:id/verify", authGuard, async (req, res) => {
+  const fp = await FeePayment.findOne({ _id: req.params.id, hostelId: req.auth.hostelId })
+  if (!fp) return res.status(404).json({ message: "Payment record not found" })
+  if (fp.proofId) {
+    await deleteImageKitFile(fp.proofId)
+  }
+  fp.proofUrl = ""
+  fp.proofId = ""
+  fp.status = "paid"
+  await fp.save()
+  res.json({ message: "Payment verified", feePayment: fp })
+})
+
+router.post("/hostel/fee-payments/:id/decline", authGuard, async (req, res) => {
+  const reason = (req.body?.reason || "").trim()
+  if (!reason) return res.status(400).json({ message: "Decline reason is required" })
+  const fp = await FeePayment.findOneAndUpdate(
+    { _id: req.params.id, hostelId: req.auth.hostelId },
+    { status: "declined", declineReason: reason },
+    { new: true }
+  )
+  if (!fp) return res.status(404).json({ message: "Payment record not found" })
+  const student = await User.findById(fp.studentId)
+  if (student) {
+    await sendNotification({
+      recipientType: "student",
+      recipientId: student._id,
+      email: student.email,
+      title: "Payment Proof Declined",
+      message: `Your payment proof of ₹${fp.paidAmount} was declined. Reason: ${reason}`,
+      type: "declined"
+    })
+  }
+  res.json({ message: "Payment declined", feePayment: fp })
 })
 
 router.put("/hostel/profile", authGuard, async (req, res) => {
@@ -303,7 +458,7 @@ router.delete("/hostel/delete-pending", authGuard, async (req, res) => {
 })
 
 router.get("/hostel/pending-students", authGuard, async (req, res) => {
-  const list = await UserPending.find({ hostelId: req.auth.hostelId }).select("-password").sort({ createdAt: -1 })
+  const list = await UserPending.find({ hostelId: req.auth.hostelId, status: { $ne: "declined" } }).select("-password").sort({ createdAt: -1 })
   res.json(list)
 })
 
@@ -532,7 +687,7 @@ router.get("/student/me", authGuard, async (req, res) => {
   let student = await User.findById(req.auth.id).select("-password")
   if (!student) student = await UserPending.findById(req.auth.id).select("-password")
   if (!student) return res.status(404).json({ message: "Student not found" })
-  const hostel = await Hostel.findById(student.hostelId).select("name email hostelLogId roomStart roomEnd")
+  const hostel = await Hostel.findById(student.hostelId).select("name email phone address hostelLogId roomStart roomEnd feeTerms paymentSettings")
   const allStudents = await User.find({ hostelId: student.hostelId, status: "active" })
     .select("name rollNo roomNo department mobile email hostelStatus foodPreference dontEat lastStatusChange isManager profilePhoto")
     .sort({ lastStatusChange: -1, name: 1 })
@@ -555,7 +710,38 @@ router.get("/student/me", authGuard, async (req, res) => {
     total: summarize(allStudents)
   }
 
-  res.json({ student, hostel, stats, hostellers: allStudents })
+  const feePayments = await FeePayment.find({ studentId: student._id }).sort({ createdAt: -1 })
+  const hostelFeePayments = student.isManager
+    ? await FeePayment.find({ hostelId: student.hostelId, status: "paid" }).select("studentId items paidAmount totalAmount")
+    : []
+
+  res.json({ student, hostel, stats, hostellers: allStudents, feePayments, hostelFeePayments })
+})
+
+router.post("/student/fee-payments", authGuard, async (req, res) => {
+  const { items, totalAmount, paidAmount, transactionDate = "", bankRefNo = "", proofUrl, proofId = "" } = req.body
+  const numTotal = Number(totalAmount)
+  const numPaid = Number(paidAmount)
+  if (!Array.isArray(items) || items.length === 0 || !proofUrl || !transactionDate.trim() || !bankRefNo.trim() || !Number.isFinite(numTotal) || !Number.isFinite(numPaid) || numPaid <= 0 || numPaid > numTotal) {
+    return res.status(400).json({ message: "Valid payment items, transaction date, bank ref no, paid amount, and proof are required" })
+  }
+  const student = await User.findById(req.auth.id)
+  if (!student) return res.status(404).json({ message: "Student not found" })
+  const dueAmount = Math.max(0, numTotal - numPaid)
+  const feePayment = await FeePayment.create({
+    hostelId: student.hostelId,
+    studentId: student._id,
+    items,
+    totalAmount: numTotal,
+    paidAmount: numPaid,
+    dueAmount,
+    transactionDate: transactionDate.trim(),
+    bankRefNo: bankRefNo.trim(),
+    proofUrl,
+    proofId,
+    status: "pending"
+  })
+  res.json({ message: "Payment proof uploaded", feePayment })
 })
 
 router.post("/student/resend-request", authGuard, async (req, res) => {

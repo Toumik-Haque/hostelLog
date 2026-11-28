@@ -44,7 +44,27 @@ const hostelSchema = new mongoose.Schema(
     roomEnd: {
       type: Number,
       default: 130
-    }
+    },
+    paymentSettings: {
+      accountName: { type: String, default: "" },
+      accountNumber: { type: String, default: "" },
+      upiId: { type: String, default: "" },
+      ifsc: { type: String, default: "" },
+      bankName: { type: String, default: "" },
+      branchName: { type: String, default: "" }
+    },
+    feeTerms: [
+      {
+        term: { type: String, required: true },
+        amount: { type: Number, required: true },
+        additionalAmounts: [
+          {
+            title: { type: String, required: true },
+            amount: { type: Number, required: true }
+          }
+        ]
+      }
+    ]
   },
   {
     timestamps: true

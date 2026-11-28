@@ -19,6 +19,10 @@ export default function StudentDashboard() {
   const [profileReqModal, setProfileReqModal] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [editingProfile, setEditingProfile] = useState(false)
+  const [showPaymentModal, setShowPaymentModal] = useState(false)
+  const [selectedFeeKeys, setSelectedFeeKeys] = useState([])
+  const [uploadingProof, setUploadingProof] = useState(false)
+  const [verifyProofModal, setVerifyProofModal] = useState(null)
   const [profileForm, setProfileForm] = useState({ name: '', email: '', emailOtp: '', mobile: '', department: '', roomNo: '', bloodGroup: '', foodPreference: '', dontEat: '' })
   const [emailOtpSent, setEmailOtpSent] = useState(false)
   const [sendingReq, setSendingReq] = useState(false)
@@ -97,6 +101,8 @@ export default function StudentDashboard() {
     loadMe()
   }
   const [statusFilter, setStatusFilter] = useState('all')
+  const [foodFilter, setFoodFilter] = useState('all')
+  const [paymentFilter, setPaymentFilter] = useState('all')
   const navigate = useNavigate()
   const token = localStorage.getItem('studentToken')
 
@@ -262,6 +268,14 @@ export default function StudentDashboard() {
               <button
                 type="button"
                 className={`btn text-start rounded-3 px-3 py-2 fw-semibold ${activeTab === 'profile' ? 'bg-official' : 'btn-light border-0 text-secondary'}`}
+                onClick={() => setActiveTab('fees')}
+              >
+                Fees
+              </button>
+              <button
+                type="button"
+                className={`btn text-start rounded-3 px-3 py-2 fw-semibold border-0 ${activeTab === 'profile' ? 'color-official' : 'btn-light bg-transparent text-secondary'}`}
+                style={activeTab === 'profile' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
                 onClick={() => setActiveTab('profile')}
               >
                 Profile
@@ -393,11 +407,91 @@ export default function StudentDashboard() {
                   onChange={(e) => setSearch(e.target.value)}
                 />
               </div>
+              <div className="d-flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pb-2 mb-2 w-100">
+                {student.isManager && (
+                  <select
+                    className="form-select form-select-sm rounded-pill border shadow-sm w-auto flex-shrink-0 fw-semibold ps-3 py-1"
+                    style={{
+                      paddingRight: '2.25rem',
+                      backgroundColor: paymentFilter !== 'all' ? 'var(--hl-primary-soft)' : '#ffffff',
+                      borderColor: paymentFilter !== 'all' ? 'var(--hl-primary)' : 'rgba(0,0,0,0.1)',
+                      cursor: 'pointer',
+                      fontSize: '0.82rem'
+                    }}
+                    value={paymentFilter}
+                    onChange={(e) => setPaymentFilter(e.target.value)}
+                  >
+                    <option value="all">Payments: All</option>
+                    <option value="full_paid">Full paid</option>
+                    <option value="some_due">Some due</option>
+                    <option value="nothing_paid">Nothing paid</option>
+                  </select>
+                )}
+                <select
+                  className="form-select form-select-sm rounded-pill border shadow-sm w-auto flex-shrink-0 fw-semibold ps-3 py-1"
+                  style={{
+                    paddingRight: '2.25rem',
+                    backgroundColor: statusFilter !== 'all' ? 'var(--hl-primary-soft)' : '#ffffff',
+                    borderColor: statusFilter !== 'all' ? 'var(--hl-primary)' : 'rgba(0,0,0,0.1)',
+                    cursor: 'pointer',
+                    fontSize: '0.82rem'
+                  }}
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                >
+                  <option value="all">Status: All</option>
+                  <option value="IN">Present</option>
+                  <option value="OUT">Absent</option>
+                </select>
+                <select
+                  className="form-select form-select-sm rounded-pill border shadow-sm w-auto flex-shrink-0 fw-semibold ps-3 py-1"
+                  style={{
+                    paddingRight: '2.25rem',
+                    backgroundColor: foodFilter !== 'all' ? 'var(--hl-primary-soft)' : '#ffffff',
+                    borderColor: foodFilter !== 'all' ? 'var(--hl-primary)' : 'rgba(0,0,0,0.1)',
+                    cursor: 'pointer',
+                    fontSize: '0.82rem'
+                  }}
+                  value={foodFilter}
+                  onChange={(e) => setFoodFilter(e.target.value)}
+                >
+                  <option value="all">Food: All</option>
+                  <option value="veg">Veg</option>
+                  <option value="no_chicken">No Chicken</option>
+                  <option value="no_fish">No Fish</option>
+                  <option value="no_egg">No Egg</option>
+                  <option value="non_veg">Non-Veg</option>
+                </select>
+              </div>
               <div className="d-grid gap-2">
                 {hostellers
                   .filter((h) => {
                     const q = search.toLowerCase()
-                    return !q || h.name?.toLowerCase().includes(q) || h.roomNo?.toLowerCase().includes(q) || h.rollNo?.toLowerCase().includes(q)
+                    const matchesSearch = !q || h.name?.toLowerCase().includes(q) || h.roomNo?.toLowerCase().includes(q) || h.rollNo?.toLowerCase().includes(q)
+                    const matchesStatus = statusFilter === 'all' || h.hostelStatus === statusFilter
+                    const pref = (h.foodPreference || '').toLowerCase()
+                    const dont = (h.dontEat || []).map((d) => d.toLowerCase())
+                    const matchesFood =
+                      foodFilter === 'all' ||
+                      (foodFilter === 'veg' && pref.includes('veg') && !pref.includes('non')) ||
+                      (foodFilter === 'non_veg' && pref.includes('non')) ||
+                      (foodFilter === 'no_chicken' && dont.some((d) => d.includes('chicken'))) ||
+                      (foodFilter === 'no_fish' && dont.some((d) => d.includes('fish'))) ||
+                      (foodFilter === 'no_egg' && dont.some((d) => d.includes('egg')))
+                    let matchesPayment = true
+                    if (student.isManager && paymentFilter !== 'all') {
+                      const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
+                      let payStatus = 'full_paid'
+                      if (lastTerm) {
+                        const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
+                        const paidForTerm = (data.hostelFeePayments || [])
+                          .filter((fp) => String(fp.studentId) === String(h._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
+                          .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
+                        payStatus = paidForTerm >= termTotal ? 'full_paid' : paidForTerm > 0 ? 'some_due' : 'nothing_paid'
+                      }
+                      matchesPayment = payStatus === paymentFilter
+                    }
+                    return matchesSearch && matchesStatus && matchesFood && matchesPayment
                   })
                   .map((h) => {
                     const isSelected = student.isManager && selectedIds.includes(h._id)
@@ -445,8 +539,23 @@ export default function StudentDashboard() {
                           ) : null}
                         </div>
                         <div
-                          className="rounded-circle bg-light border d-flex align-items-center justify-content-center text-secondary flex-shrink-0 overflow-hidden"
-                          style={{ width: '42px', height: '42px', cursor: h.profilePhoto ? 'pointer' : 'default' }}
+                          className="rounded-circle bg-light d-flex align-items-center justify-content-center text-secondary flex-shrink-0 overflow-hidden"
+                          style={{
+                            width: '42px',
+                            height: '42px',
+                            cursor: h.profilePhoto ? 'pointer' : 'default',
+                            border: student.isManager
+                              ? `3px solid ${(() => {
+                                  const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
+                                  if (!lastTerm) return '#198754'
+                                  const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
+                                  const paidForTerm = (data.hostelFeePayments || [])
+                                    .filter((fp) => String(fp.studentId) === String(h._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
+                                    .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
+                                  return paidForTerm >= termTotal ? '#198754' : paidForTerm > 0 ? '#0d6efd' : '#dc3545'
+                                })()}`
+                              : '1px solid #dee2e6'
+                          }}
                           onClick={() => h.profilePhoto && setPreviewPhoto({ url: h.profilePhoto, name: h.name })}
                         >
                           {h.profilePhoto ? (
@@ -504,6 +613,364 @@ export default function StudentDashboard() {
                     </div>
                     )
                   })}
+              </div>
+            </div>
+          ) : effectiveTab === 'fees' ? (
+            <div className="d-grid gap-4 mx-auto" style={{ maxWidth: '680px' }}>
+              {hostel?.paymentSettings?.accountNumber && (
+                <div
+                  className="card hl-card p-3 p-md-4 d-flex flex-row align-items-center justify-content-between gap-2"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => setShowPaymentModal(true)}
+                >
+                  <div>
+                    <div className="fw-bold">Payment Account Info</div>
+                    <div className="small text-muted">
+                      {hostel.paymentSettings.bankName} · {hostel.paymentSettings.upiId ? 'Bank & UPI QR available' : 'View bank account details'}
+                    </div>
+                  </div>
+                  <button type="button" className="btn btn-sm btn-outline-official rounded-3 px-3 fw-semibold flex-shrink-0">
+                    View
+                  </button>
+                </div>
+              )}
+
+              <div>
+                <h5 className="fw-bold mb-1">My Payment Status</h5>
+                <p className="text-muted small mb-3">Select one or more due amounts and upload payment proof</p>
+                {(() => {
+                  const feePayments = data.feePayments || []
+                  const paidKeys = new Set()
+                  const pendingKeys = new Set()
+                  for (const fp of feePayments) {
+                    const targetSet = fp.status === 'paid' ? paidKeys : fp.status === 'pending' ? pendingKeys : null
+                    if (!targetSet) continue
+                    for (const it of fp.items || []) {
+                      if (it.type === 'balance') {
+                        targetSet.add(`balance-${it.balancePaymentId}`)
+                      } else if (it.type === 'initial') {
+                        targetSet.add(`${it.feeTermId}-initial`)
+                      } else {
+                        targetSet.add(`${it.feeTermId}-add-${it.additionalIndex}`)
+                      }
+                    }
+                  }
+                  const getRowStatus = (key) => (paidKeys.has(key) ? 'paid' : pendingKeys.has(key) ? 'pending' : 'due')
+                  const formatTerm = (t) =>
+                    (t || '').split(' to ').map((m) => {
+                      const [y, mo] = m.split('-')
+                      if (!y || !mo) return m
+                      const d = new Date(Number(y), Number(mo) - 1)
+                      return `${d.toLocaleString('en-US', { month: 'short' })},${y.slice(-2)}`
+                    }).join(' to ')
+
+                  const feeRows = [...(hostel?.feeTerms || [])].reverse().flatMap((ft) => {
+                    const formattedTerm = formatTerm(ft.term)
+                    const initialKey = `${ft._id}-initial`
+                    return [
+                      ...[...(ft.additionalAmounts || [])]
+                        .map((a, idx) => {
+                          const addKey = `${ft._id}-add-${idx}`
+                          return {
+                            key: addKey,
+                            feeTermId: ft._id,
+                            additionalIndex: idx,
+                            balancePaymentId: null,
+                            term: ft.term,
+                            formattedTerm,
+                            type: 'additional',
+                            title: a.title,
+                            amount: a.amount,
+                            status: getRowStatus(addKey)
+                          }
+                        })
+                        .reverse(),
+                      {
+                        key: initialKey,
+                        feeTermId: ft._id,
+                        additionalIndex: null,
+                        balancePaymentId: null,
+                        term: ft.term,
+                        formattedTerm,
+                        type: 'initial',
+                        title: 'Hostel Fee',
+                        amount: ft.amount,
+                        status: getRowStatus(initialKey)
+                      }
+                    ]
+                  })
+
+                  for (const fp of [...feePayments].reverse()) {
+                    if (fp.status === 'paid' && Number(fp.dueAmount) > 0) {
+                      const firstItem = fp.items?.[0]
+                      const firstKey = firstItem
+                        ? firstItem.type === 'balance'
+                          ? `balance-${firstItem.balancePaymentId}`
+                          : firstItem.type === 'initial'
+                            ? `${firstItem.feeTermId}-initial`
+                            : `${firstItem.feeTermId}-add-${firstItem.additionalIndex}`
+                        : null
+                      const insertIdx = firstKey ? feeRows.findIndex((r) => r.key === firstKey) : 0
+                      const balKey = `balance-${fp._id}`
+                      const balRow = {
+                        key: balKey,
+                        feeTermId: firstItem?.feeTermId || null,
+                        additionalIndex: null,
+                        balancePaymentId: fp._id,
+                        term: firstItem?.term || '',
+                        formattedTerm: formatTerm(firstItem?.term || ''),
+                        type: 'balance',
+                        title: 'Remaining Due',
+                        amount: fp.dueAmount,
+                        status: getRowStatus(balKey)
+                      }
+                      feeRows.splice(insertIdx >= 0 ? insertIdx : 0, 0, balRow)
+                    }
+                  }
+
+                  const selectedRows = feeRows.filter((r) => selectedFeeKeys.includes(r.key) && r.status === 'due')
+                  const selectedTotal = selectedRows.reduce((sum, r) => sum + Number(r.amount || 0), 0)
+
+                  if (feeRows.length === 0) {
+                    return <div className="text-muted small text-center py-3">No fee terms configured yet.</div>
+                  }
+
+                  return (
+                    <>
+                      <div
+                        className="p-3 rounded-4 border d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 shadow-sm"
+                        style={{ backgroundColor: selectedRows.length > 0 ? 'var(--hl-primary-soft)' : '#fff' }}
+                      >
+                        <div className="small fw-semibold">
+                          {selectedRows.length > 0 ? (
+                            <span className="color-official">
+                              {selectedRows.length} selected · Total: ₹{selectedTotal}
+                            </span>
+                          ) : (
+                            <span className="text-muted">Select due row(s) to verify payment proof</span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          className={`btn btn-sm rounded-3 fw-semibold px-3 py-2 d-inline-flex align-items-center gap-2 ${selectedRows.length === 0 ? 'btn-light border text-muted' : 'bg-official shadow-sm'}`}
+                          disabled={selectedRows.length === 0}
+                          onClick={() =>
+                            setVerifyProofModal({
+                              rows: selectedRows,
+                              totalAmount: selectedTotal,
+                              transactionDate: new Date().toISOString().slice(0, 10),
+                              bankRefNo: '',
+                              paidAmount: String(selectedTotal),
+                              file: null
+                            })
+                          }
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/>
+                            <path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
+                          </svg>
+                          <span>Verify Payment Proof</span>
+                        </button>
+                      </div>
+
+                      <div className="d-grid gap-2">
+                        {feeRows.filter((r) => r.status === 'due').map((row) => {
+                          const checked = selectedFeeKeys.includes(row.key)
+                          return (
+                            <label
+                              key={row.key}
+                              className={`p-3 rounded-3 border d-flex align-items-center justify-content-between gap-2 m-0 ${checked ? 'bg-white border-primary' : 'bg-light'}`}
+                              style={{ cursor: 'pointer' }}
+                            >
+                              <div className="d-flex align-items-center gap-3 min-w-0">
+                                <input
+                                  type="checkbox"
+                                  className="form-check-input m-0 flex-shrink-0"
+                                  checked={checked}
+                                  onChange={() =>
+                                    setSelectedFeeKeys((prev) =>
+                                      prev.includes(row.key) ? prev.filter((k) => k !== row.key) : [...prev, row.key]
+                                    )
+                                  }
+                                />
+                                <div className="min-w-0">
+                                  <div className="fw-bold">₹{row.amount}</div>
+                                  <div className="d-flex flex-wrap align-items-center gap-2 mt-1">
+                                    <span className="badge bg-white text-secondary border rounded-pill px-2 py-1 text-capitalize">
+                                      {row.type}
+                                    </span>
+                                    <span className="small text-muted">{row.formattedTerm}</span>
+                                  </div>
+                                </div>
+                              </div>
+                              <span className="badge rounded-pill px-2 py-1 text-uppercase flex-shrink-0 bg-warning text-dark" style={{ fontSize: '0.68rem' }}>
+                                due
+                              </span>
+                            </label>
+                          )
+                        })}
+                      </div>
+
+                      {feeRows.some((r) => r.status === 'pending') && (
+                        <div className="mt-4">
+                          <h6 className="fw-bold text-secondary mb-2">Under Verification</h6>
+                          <div className="d-grid gap-2">
+                            {feeRows
+                              .filter((r) => r.status === 'pending')
+                              .map((row) => {
+                                const matchingFp = feePayments.find(
+                                  (fp) =>
+                                    fp.status === 'pending' &&
+                                    (fp.items || []).some((it) =>
+                                      row.type === 'balance'
+                                        ? it.type === 'balance' && String(it.balancePaymentId) === String(row.balancePaymentId)
+                                        : row.type === 'initial'
+                                          ? it.type === 'initial' && String(it.feeTermId) === String(row.feeTermId)
+                                          : it.type === 'additional' &&
+                                            String(it.feeTermId) === String(row.feeTermId) &&
+                                            it.additionalIndex === row.additionalIndex
+                                    )
+                                )
+                                return (
+                                  <div
+                                    key={row.key}
+                                    className="p-3 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2"
+                                  >
+                                    <div className="min-w-0">
+                                      <div className="d-flex flex-wrap align-items-baseline gap-2">
+                                        {matchingFp && Number(matchingFp.paidAmount) < Number(matchingFp.totalAmount) ? (
+                                          <>
+                                            <span className="fw-bold text-dark">₹{matchingFp.paidAmount}</span>
+                                            <span className="small text-danger text-decoration-line-through">₹{row.amount}</span>
+                                          </>
+                                        ) : (
+                                          <span className="fw-bold">₹{row.amount}</span>
+                                        )}
+                                        <span className="small text-muted">{row.formattedTerm}</span>
+                                      </div>
+                                      {matchingFp?.transactionDate && (
+                                        <div className="small text-muted mt-1">
+                                          Payment Date: {(() => {
+                                            const [y, m, d] = matchingFp.transactionDate.split('-')
+                                            if (!y || !m || !d) return matchingFp.transactionDate
+                                            const dt = new Date(Number(y), Number(m) - 1, Number(d))
+                                            return `${d}-${dt.toLocaleString('en-US', { month: 'short' })}-${y}`
+                                          })()}
+                                        </div>
+                                      )}
+                                      {matchingFp?.bankRefNo && (
+                                        <div className="small text-muted mt-1">Ref. No.: {matchingFp.bankRefNo}</div>
+                                      )}
+                                    </div>
+                                    <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+                                      <span className="badge rounded-pill px-2 py-1 text-uppercase bg-info text-dark" style={{ fontSize: '0.68rem' }}>
+                                        pending
+                                      </span>
+                                      {matchingFp?.proofUrl && (
+                                        <button
+                                          type="button"
+                                          className="btn btn-sm btn-outline-official rounded-3 px-2 py-1 fw-semibold"
+                                          onClick={() =>
+                                            setPreviewPhoto({
+                                              url: matchingFp.proofUrl,
+                                              name: `Payment Proof · ₹${matchingFp.paidAmount || row.amount}`,
+                                              transactionDate: matchingFp.transactionDate,
+                                              bankRefNo: matchingFp.bankRefNo
+                                            })
+                                          }
+                                        >
+                                          View Proof
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                )
+                              })}
+                          </div>
+                        </div>
+                      )}
+
+                      {feeRows.some((r) => r.status === 'paid') && (
+                        <div className="mt-4">
+                          <h6 className="fw-bold text-secondary mb-2">Verified Payments</h6>
+                          <div className="d-grid gap-2">
+                            {feeRows
+                              .filter((r) => r.status === 'paid')
+                              .map((row) => {
+                                const matchingFp = feePayments.find(
+                                  (fp) =>
+                                    fp.status === 'paid' &&
+                                    (fp.items || []).some((it) =>
+                                      row.type === 'balance'
+                                        ? it.type === 'balance' && String(it.balancePaymentId) === String(row.balancePaymentId)
+                                        : row.type === 'initial'
+                                          ? it.type === 'initial' && String(it.feeTermId) === String(row.feeTermId)
+                                          : it.type === 'additional' &&
+                                            String(it.feeTermId) === String(row.feeTermId) &&
+                                            it.additionalIndex === row.additionalIndex
+                                    )
+                                )
+                                return (
+                                  <div
+                                    key={row.key}
+                                    className="p-3 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2"
+                                  >
+                                    <div className="min-w-0">
+                                      <div className="d-flex flex-wrap align-items-baseline gap-2">
+                                        {matchingFp && Number(matchingFp.paidAmount) < Number(matchingFp.totalAmount) ? (
+                                          <>
+                                            <span className="fw-bold text-dark">₹{matchingFp.paidAmount}</span>
+                                            <span className="small text-danger text-decoration-line-through">₹{row.amount}</span>
+                                          </>
+                                        ) : (
+                                          <span className="fw-bold">₹{row.amount}</span>
+                                        )}
+                                        <span className="small text-muted">{row.formattedTerm}</span>
+                                      </div>
+                                      {matchingFp?.transactionDate && (
+                                        <div className="small text-muted mt-1">
+                                          Payment Date: {(() => {
+                                            const [y, m, d] = matchingFp.transactionDate.split('-')
+                                            if (!y || !m || !d) return matchingFp.transactionDate
+                                            const dt = new Date(Number(y), Number(m) - 1, Number(d))
+                                            return `${d}-${dt.toLocaleString('en-US', { month: 'short' })}-${y}`
+                                          })()}
+                                        </div>
+                                      )}
+                                      {matchingFp?.bankRefNo && (
+                                        <div className="small text-muted mt-1">Ref. No.: {matchingFp.bankRefNo}</div>
+                                      )}
+                                    </div>
+                                    <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+                                      <span className="badge rounded-pill px-2 py-1 text-uppercase bg-success" style={{ fontSize: '0.68rem' }}>
+                                        paid
+                                      </span>
+                                      {matchingFp?.proofUrl && (
+                                        <button
+                                          type="button"
+                                          className="btn btn-sm btn-outline-official rounded-3 px-2 py-1 fw-semibold"
+                                          onClick={() =>
+                                            setPreviewPhoto({
+                                              url: matchingFp.proofUrl,
+                                              name: `Payment Proof · ₹${matchingFp.paidAmount || row.amount}`,
+                                              transactionDate: matchingFp.transactionDate,
+                                              bankRefNo: matchingFp.bankRefNo
+                                            })
+                                          }
+                                        >
+                                          View Proof
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                )
+                              })}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )
+                })()}
               </div>
             </div>
           ) : (
@@ -724,7 +1191,9 @@ export default function StudentDashboard() {
                 {[
                   ['Hostel Name', hostel?.name || '—'],
                   ['Hostel ID', student.hostelLogId || '—'],
-                  ['Hostel Contact Email', hostel?.email || '—']
+                  ['Hostel Contact Email', hostel?.email || '—'],
+                  ['Phone', hostel?.phone || '—'],
+                  ['Address', hostel?.address || '—']
                 ].map(([label, val]) => (
                   <div key={label} className="d-flex justify-content-between align-items-center py-2 border-bottom">
                     <span className="text-muted small">{label}</span>
@@ -836,6 +1305,17 @@ export default function StudentDashboard() {
             </button>
             <button
               type="button"
+              className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-3 ${activeTab === 'fees' ? 'color-official fw-semibold' : 'text-secondary'}`}
+              onClick={() => setActiveTab('fees')}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                <path d="M1.5 2A1.5 1.5 0 0 0 0 3.5v2h6a.5.5 0 0 1 .5.5c0 .253.08.644.306.958.207.288.557.542 1.194.542s.987-.254 1.194-.542C9.42 6.644 9.5 6.253 9.5 6a.5.5 0 0 1 .5-.5h6v-2A1.5 1.5 0 0 0 14.5 2z"/>
+                <path d="M16 6.5h-5.551a2.7 2.7 0 0 1-.443 1.042C9.613 8.088 8.963 8.5 8 8.5s-1.613-.412-2.006-.958A2.7 2.7 0 0 1 5.551 6.5H0v6A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5z"/>
+              </svg>
+              <span style={{ fontSize: '0.72rem' }}>Fees</span>
+            </button>
+            <button
+              type="button"
               className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-4 ${activeTab === 'profile' ? 'color-official fw-semibold' : 'text-secondary'}`}
               onClick={() => setActiveTab('profile')}
             >
@@ -870,6 +1350,221 @@ export default function StudentDashboard() {
                 style={{ maxHeight: '80vh', objectFit: 'contain' }}
               />
               <div className="text-white small fw-semibold mt-2">{previewPhoto.name}</div>
+              {(previewPhoto.transactionDate || previewPhoto.bankRefNo) && (
+                <div className="text-white-50 small mt-1">
+                  {previewPhoto.transactionDate && <span>Date: {previewPhoto.transactionDate.split('-').reverse().join('-')}</span>}
+                  {previewPhoto.transactionDate && previewPhoto.bankRefNo && <span> · </span>}
+                  {previewPhoto.bankRefNo && <span>Ref No: {previewPhoto.bankRefNo}</span>}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Verify Payment Proof Modal */}
+      {verifyProofModal && (
+        <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 1055 }} onClick={() => !uploadingProof && setVerifyProofModal(null)}>
+          <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-content hl-card p-4">
+              <div className="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                  <h5 className="fw-bold mb-0">Verify Payment Proof</h5>
+                  <small className="text-muted">Selected Total: ₹{verifyProofModal.totalAmount}</small>
+                </div>
+                <button type="button" className="btn-close" disabled={uploadingProof} onClick={() => setVerifyProofModal(null)} />
+              </div>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault()
+                  const numPaid = Number(verifyProofModal.paidAmount)
+                  if (!verifyProofModal.file || !Number.isFinite(numPaid) || numPaid <= 0 || numPaid > verifyProofModal.totalAmount) {
+                    return toast.error('Enter a valid paid amount and select payment proof')
+                  }
+                  setUploadingProof(true)
+                  try {
+                    const authRes = await api.get('/v2/imagekit-auth', { headers: { Authorization: `Bearer ${token}` } })
+                    const publicKey = import.meta.env.VITE_IMAGEKIT_PUBLIC_KEY
+                    if (!publicKey) throw new Error('ImageKit public key missing')
+                    const formData = new FormData()
+                    formData.append('file', verifyProofModal.file)
+                    formData.append('fileName', `payment_proof_${Date.now()}_${verifyProofModal.file.name}`)
+                    formData.append('publicKey', publicKey)
+                    formData.append('signature', authRes.data.signature)
+                    formData.append('expire', authRes.data.expire)
+                    formData.append('token', authRes.data.token)
+                    formData.append('folder', '/hostellog/payment-proofs')
+
+                    const ikRes = await fetch('https://upload.imagekit.io/api/v1/files/upload', { method: 'POST', body: formData })
+                    const ikData = await ikRes.json()
+                    if (!ikRes.ok) throw new Error(ikData.message || 'Upload failed')
+
+                    await api.post(
+                      '/v2/student/fee-payments',
+                      {
+                        items: verifyProofModal.rows.map((r) => ({
+                          feeTermId: r.feeTermId,
+                          additionalIndex: r.additionalIndex,
+                          balancePaymentId: r.balancePaymentId,
+                          term: r.term,
+                          type: r.type,
+                          title: r.title,
+                          amount: r.amount
+                        })),
+                        totalAmount: verifyProofModal.totalAmount,
+                        paidAmount: numPaid,
+                        transactionDate: verifyProofModal.transactionDate,
+                        bankRefNo: verifyProofModal.bankRefNo,
+                        proofUrl: ikData.url,
+                        proofId: ikData.fileId
+                      },
+                      { headers: { Authorization: `Bearer ${token}` } }
+                    )
+                    toast.success('Payment proof submitted')
+                    setVerifyProofModal(null)
+                    setSelectedFeeKeys([])
+                    loadMe()
+                  } catch (err) {
+                    toast.error(err.response?.data?.message || err.message || 'Failed to submit proof')
+                  } finally {
+                    setUploadingProof(false)
+                  }
+                }}
+              >
+                <div className="d-grid gap-3">
+                  <div className="row g-3">
+                    <div className="col-sm-6">
+                      <label className="form-label small fw-semibold text-secondary">Transaction Date</label>
+                      <input
+                        type="date"
+                        className="form-control"
+                        required
+                        value={verifyProofModal.transactionDate}
+                        onChange={(e) => setVerifyProofModal((prev) => ({ ...prev, transactionDate: e.target.value }))}
+                      />
+                    </div>
+                    <div className="col-sm-6">
+                      <label className="form-label small fw-semibold text-secondary">Bank Ref. No.</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder="e.g. UTR / Ref No"
+                        required
+                        value={verifyProofModal.bankRefNo}
+                        onChange={(e) => setVerifyProofModal((prev) => ({ ...prev, bankRefNo: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="form-label small fw-semibold text-secondary">Transaction Amount (Paid Amount ₹)</label>
+                    <input
+                      type="number"
+                      min="1"
+                      max={verifyProofModal.totalAmount}
+                      className="form-control"
+                      required
+                      value={verifyProofModal.paidAmount}
+                      onChange={(e) => setVerifyProofModal((prev) => ({ ...prev, paidAmount: e.target.value }))}
+                    />
+                    <div className="small text-warning fw-semibold mt-1">
+                      You can pay a partial amount of the total fee; the remaining balance will stay as due.
+                    </div>
+                    {Number(verifyProofModal.paidAmount) > 0 && Number(verifyProofModal.paidAmount) < verifyProofModal.totalAmount && (
+                      <div className="small text-warning mt-1 fw-semibold">
+                        Remaining ₹{verifyProofModal.totalAmount - Number(verifyProofModal.paidAmount)} will be added as a new due.
+                      </div>
+                    )}
+                  </div>
+                  <div>
+                    <label className="form-label small fw-semibold text-secondary">Payment Proof (up to 300KB)</label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="form-control"
+                      required
+                      onChange={(e) => {
+                        const file = e.target.files?.[0] || null
+                        if (file && file.size > 300 * 1024) {
+                          e.target.value = ''
+                          toast.error('Payment proof image must be 300KB or less')
+                          return setVerifyProofModal((prev) => ({ ...prev, file: null }))
+                        }
+                        setVerifyProofModal((prev) => ({ ...prev, file }))
+                      }}
+                    />
+                  </div>
+                  <div className="d-flex gap-2 pt-2">
+                    <button type="submit" className="btn bg-official flex-grow-1 py-2 fw-semibold rounded-3" disabled={uploadingProof}>
+                      {uploadingProof ? 'Submitting...' : 'Submit Proof'}
+                    </button>
+                    <button type="button" className="btn btn-light border flex-grow-1 py-2 rounded-3" disabled={uploadingProof} onClick={() => setVerifyProofModal(null)}>
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Payment Account Info Modal */}
+      {showPaymentModal && hostel?.paymentSettings?.accountNumber && (
+        <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 1055 }} onClick={() => setShowPaymentModal(false)}>
+          <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-content hl-card p-4">
+              <div className="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                  <h5 className="fw-bold mb-0">Payment Account Info</h5>
+                  <small className="text-muted">{hostel.name}</small>
+                </div>
+                <button type="button" className="btn-close" onClick={() => setShowPaymentModal(false)} />
+              </div>
+              <div className="p-3 rounded-3 bg-light border d-grid gap-2">
+                {[
+                  ['Account Name', hostel.paymentSettings.accountName],
+                  ['Account Number', hostel.paymentSettings.accountNumber],
+                  ['IFSC Code', hostel.paymentSettings.ifsc],
+                  ['Bank Name', hostel.paymentSettings.bankName],
+                  ['Branch Name', hostel.paymentSettings.branchName],
+                  ...(hostel.paymentSettings.upiId ? [['UPI ID', hostel.paymentSettings.upiId]] : [])
+                ].map(([label, val]) => (
+                  <div key={label} className="d-flex justify-content-between align-items-center py-1 border-bottom">
+                    <span className="text-muted small">{label}</span>
+                    <span className="fw-semibold text-end text-break ms-3 d-inline-flex align-items-center gap-2">
+                      <span>{val}</span>
+                      {(label === 'Account Number' || label === 'UPI ID') && (
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-link color-official p-0 border-0 d-inline-flex align-items-center"
+                          title={`Copy ${label}`}
+                          aria-label={`Copy ${label}`}
+                          onClick={() => {
+                            navigator.clipboard.writeText(val)
+                            toast.success(`${label} copied`)
+                          }}
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                            <path fillRule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/>
+                          </svg>
+                        </button>
+                      )}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              {hostel.paymentSettings.upiId && (
+                <div className="text-center mt-3 pt-3 border-top">
+                  <div className="small text-muted mb-2">Scan to pay via UPI</div>
+                  <img
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(`upi://pay?pa=${hostel.paymentSettings.upiId}&pn=${hostel.paymentSettings.accountName || hostel.name || 'Hostel'}`)}`}
+                    alt="UPI Payment QR"
+                    className="rounded-3 border p-2 bg-white"
+                    width="180"
+                    height="180"
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>

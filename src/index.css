@@ -7,6 +7,22 @@
   --hl-shadow: 0 10px 30px rgba(33, 0, 100, 0.08);
 }
 
+html, body {
+  overflow-x: hidden;
+}
+
+.modal-content {
+  max-height: 75vh;
+  overflow-y: auto;
+}
+
+select.form-select option {
+  padding: 8px 12px;
+  font-weight: 500;
+  background-color: #ffffff;
+  color: #1e1b2e;
+}
+
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--hl-bg);
