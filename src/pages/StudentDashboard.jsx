@@ -103,6 +103,7 @@ export default function StudentDashboard() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [foodFilter, setFoodFilter] = useState('all')
   const [paymentFilter, setPaymentFilter] = useState('all')
+  const [openFilter, setOpenFilter] = useState(null)
   const navigate = useNavigate()
   const token = localStorage.getItem('studentToken')
 
@@ -286,7 +287,7 @@ export default function StudentDashboard() {
             </button>
           </aside>
 
-          <main className="flex-grow-1 p-3 p-md-4 pb-5 mb-5 mb-lg-0">
+          <main className="flex-grow-1 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0">
 
           {activeTab === 'overview' ? (
             <>
@@ -397,7 +398,7 @@ export default function StudentDashboard() {
               </div>
             </>
           ) : effectiveTab === 'hostellers' ? (
-            <div className="mx-auto" style={{ maxWidth: '720px' }}>
+            <div className="mx-auto w-100" style={{ maxWidth: '680px' }}>
               <div className="mb-3">
                 <input
                   type="search"
@@ -408,60 +409,99 @@ export default function StudentDashboard() {
                 />
               </div>
               <div className="d-flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pb-2 mb-2 w-100">
-                {student.isManager && (
-                  <select
-                    className="form-select form-select-sm rounded-pill border shadow-sm w-auto flex-shrink-0 fw-semibold ps-3 py-1"
-                    style={{
-                      paddingRight: '2.25rem',
-                      backgroundColor: paymentFilter !== 'all' ? 'var(--hl-primary-soft)' : '#ffffff',
-                      borderColor: paymentFilter !== 'all' ? 'var(--hl-primary)' : 'rgba(0,0,0,0.1)',
-                      cursor: 'pointer',
-                      fontSize: '0.82rem'
-                    }}
-                    value={paymentFilter}
-                    onChange={(e) => setPaymentFilter(e.target.value)}
-                  >
-                    <option value="all">Payments: All</option>
-                    <option value="full_paid">Full paid</option>
-                    <option value="some_due">Some due</option>
-                    <option value="nothing_paid">Nothing paid</option>
-                  </select>
-                )}
-                <select
-                  className="form-select form-select-sm rounded-pill border shadow-sm w-auto flex-shrink-0 fw-semibold ps-3 py-1"
-                  style={{
-                    paddingRight: '2.25rem',
-                    backgroundColor: statusFilter !== 'all' ? 'var(--hl-primary-soft)' : '#ffffff',
-                    borderColor: statusFilter !== 'all' ? 'var(--hl-primary)' : 'rgba(0,0,0,0.1)',
-                    cursor: 'pointer',
-                    fontSize: '0.82rem'
-                  }}
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                >
-                  <option value="all">Status: All</option>
-                  <option value="IN">Present</option>
-                  <option value="OUT">Absent</option>
-                </select>
-                <select
-                  className="form-select form-select-sm rounded-pill border shadow-sm w-auto flex-shrink-0 fw-semibold ps-3 py-1"
-                  style={{
-                    paddingRight: '2.25rem',
-                    backgroundColor: foodFilter !== 'all' ? 'var(--hl-primary-soft)' : '#ffffff',
-                    borderColor: foodFilter !== 'all' ? 'var(--hl-primary)' : 'rgba(0,0,0,0.1)',
-                    cursor: 'pointer',
-                    fontSize: '0.82rem'
-                  }}
-                  value={foodFilter}
-                  onChange={(e) => setFoodFilter(e.target.value)}
-                >
-                  <option value="all">Food: All</option>
-                  <option value="veg">Veg</option>
-                  <option value="no_chicken">No Chicken</option>
-                  <option value="no_fish">No Fish</option>
-                  <option value="no_egg">No Egg</option>
-                  <option value="non_veg">Non-Veg</option>
-                </select>
+                {[
+                  ...(student.isManager
+                    ? [
+                        {
+                          label: 'Payments',
+                          val: paymentFilter,
+                          set: setPaymentFilter,
+                          options: [
+                            { value: 'full_paid', text: 'Full paid' },
+                            { value: 'some_due', text: 'Some due' },
+                            { value: 'nothing_paid', text: 'Nothing paid' }
+                          ]
+                        }
+                      ]
+                    : []),
+                  {
+                    label: 'Status',
+                    val: statusFilter,
+                    set: setStatusFilter,
+                    options: [
+                      { value: 'IN', text: 'Present' },
+                      { value: 'OUT', text: 'Absent' }
+                    ]
+                  },
+                  {
+                    label: 'Food',
+                    val: foodFilter,
+                    set: setFoodFilter,
+                    options: [
+                      { value: 'veg', text: 'Veg' },
+                      { value: 'no_chicken', text: 'No Chicken' },
+                      { value: 'no_fish', text: 'No Fish' },
+                      { value: 'no_egg', text: 'No Egg' },
+                      { value: 'non_veg', text: 'Non-Veg' }
+                    ]
+                  }
+                ].map((f) => {
+                  const isActive = f.val !== 'all'
+                  return (
+                    <div key={f.label} className="flex-shrink-0">
+                      <button
+                        type="button"
+                        className="btn btn-sm rounded-pill border shadow-sm d-inline-flex align-items-center gap-2 px-3 py-1 fw-semibold"
+                        style={{
+                          backgroundColor: isActive ? 'var(--hl-primary-soft)' : '#ffffff',
+                          borderColor: isActive ? 'var(--hl-primary)' : 'rgba(0,0,0,0.1)',
+                          color: isActive ? 'var(--hl-primary)' : '#4a4458',
+                          fontSize: '0.82rem'
+                        }}
+                        onClick={(e) => {
+                          const rect = e.currentTarget.getBoundingClientRect()
+                          setOpenFilter(
+                            openFilter?.label === f.label
+                              ? null
+                              : { label: f.label, top: rect.bottom + 6, left: Math.max(8, Math.min(rect.left, window.innerWidth - 180)) }
+                          )
+                        }}
+                      >
+                        <span>{isActive ? f.options.find((o) => o.value === f.val)?.text : `${f.label}: All`}</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16">
+                          <path fillRule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/>
+                        </svg>
+                      </button>
+                      {openFilter?.label === f.label && (
+                        <>
+                          <div className="position-fixed top-0 start-0 w-100 h-100" style={{ zIndex: 1059 }} onClick={() => setOpenFilter(null)} />
+                          <div
+                            className="position-fixed bg-white border rounded-4 shadow-lg p-1 d-grid gap-1"
+                            style={{ top: openFilter.top, left: openFilter.left, minWidth: '165px', zIndex: 1060 }}
+                          >
+                            <button
+                              type="button"
+                              className={`btn btn-sm text-start rounded-3 px-3 py-2 fw-semibold ${!isActive ? 'bg-official' : 'btn-light bg-transparent border-0 text-secondary'}`}
+                              onClick={() => { f.set('all'); setOpenFilter(null) }}
+                            >
+                              All
+                            </button>
+                            {f.options.map((o) => (
+                              <button
+                                key={o.value}
+                                type="button"
+                                className={`btn btn-sm text-start rounded-3 px-3 py-2 fw-semibold ${f.val === o.value ? 'bg-official' : 'btn-light bg-transparent border-0 text-secondary'}`}
+                                onClick={() => { f.set(o.value); setOpenFilter(null) }}
+                              >
+                                {o.text}
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  )
+                })}
               </div>
               <div className="d-grid gap-2">
                 {hostellers
