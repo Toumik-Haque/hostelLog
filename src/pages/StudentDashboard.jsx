@@ -103,6 +103,7 @@ export default function StudentDashboard() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [foodFilter, setFoodFilter] = useState('all')
   const [paymentFilter, setPaymentFilter] = useState('all')
+  const [selectFilter, setSelectFilter] = useState('all')
   const [openFilter, setOpenFilter] = useState(null)
   const navigate = useNavigate()
   const token = localStorage.getItem('studentToken')
@@ -444,7 +445,20 @@ export default function StudentDashboard() {
                       { value: 'no_egg', text: 'No Egg' },
                       { value: 'non_veg', text: 'Non-Veg' }
                     ]
-                  }
+                  },
+                  ...(student.isManager
+                    ? [
+                        {
+                          label: 'Selection',
+                          val: selectFilter,
+                          set: setSelectFilter,
+                          options: [
+                            { value: 'selected', text: 'Selected' },
+                            { value: 'non_selected', text: 'Non-Selected' }
+                          ]
+                        }
+                      ]
+                    : [])
                 ].map((f) => {
                   const isActive = f.val !== 'all'
                   return (
@@ -531,7 +545,11 @@ export default function StudentDashboard() {
                       }
                       matchesPayment = payStatus === paymentFilter
                     }
-                    return matchesSearch && matchesStatus && matchesFood && matchesPayment
+                    const matchesSelection =
+                      !student.isManager ||
+                      selectFilter === 'all' ||
+                      (selectFilter === 'selected' ? selectedIds.includes(h._id) : !selectedIds.includes(h._id))
+                    return matchesSearch && matchesStatus && matchesFood && matchesPayment && matchesSelection
                   })
                   .map((h) => {
                     const isSelected = student.isManager && selectedIds.includes(h._id)
