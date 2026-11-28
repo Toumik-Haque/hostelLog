@@ -411,20 +411,16 @@ export default function StudentDashboard() {
               </div>
               <div className="d-flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pb-2 mb-2 w-100">
                 {[
-                  ...(student.isManager
-                    ? [
-                        {
-                          label: 'Payments',
-                          val: paymentFilter,
-                          set: setPaymentFilter,
-                          options: [
-                            { value: 'full_paid', text: 'Full paid' },
-                            { value: 'some_due', text: 'Some due' },
-                            { value: 'nothing_paid', text: 'Nothing paid' }
-                          ]
-                        }
-                      ]
-                    : []),
+                  {
+                    label: 'Payments',
+                    val: paymentFilter,
+                    set: setPaymentFilter,
+                    options: [
+                      { value: 'full_paid', text: 'Full paid' },
+                      { value: 'some_due', text: 'Having due' },
+                      { value: 'nothing_paid', text: 'Nothing paid' }
+                    ]
+                  },
                   {
                     label: 'Status',
                     val: statusFilter,
@@ -533,7 +529,7 @@ export default function StudentDashboard() {
                       (foodFilter === 'no_fish' && dont.some((d) => d.includes('fish'))) ||
                       (foodFilter === 'no_egg' && dont.some((d) => d.includes('egg')))
                     let matchesPayment = true
-                    if (student.isManager && paymentFilter !== 'all') {
+                    if (paymentFilter !== 'all') {
                       const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
                       let payStatus = 'full_paid'
                       if (lastTerm) {
@@ -602,17 +598,15 @@ export default function StudentDashboard() {
                             width: '42px',
                             height: '42px',
                             cursor: h.profilePhoto ? 'pointer' : 'default',
-                            border: student.isManager
-                              ? `3px solid ${(() => {
-                                  const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
-                                  if (!lastTerm) return '#198754'
-                                  const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
-                                  const paidForTerm = (data.hostelFeePayments || [])
-                                    .filter((fp) => String(fp.studentId) === String(h._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
-                                    .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
-                                  return paidForTerm >= termTotal ? '#198754' : paidForTerm > 0 ? '#0d6efd' : '#dc3545'
-                                })()}`
-                              : '1px solid #dee2e6'
+                            border: `3px solid ${(() => {
+                              const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
+                              if (!lastTerm) return '#198754'
+                              const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
+                              const paidForTerm = (data.hostelFeePayments || [])
+                                .filter((fp) => String(fp.studentId) === String(h._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
+                                .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
+                              return paidForTerm >= termTotal ? '#198754' : paidForTerm > 0 ? '#0d6efd' : '#dc3545'
+                            })()}`
                           }}
                           onClick={() => h.profilePhoto && setPreviewPhoto({ url: h.profilePhoto, name: h.name })}
                         >

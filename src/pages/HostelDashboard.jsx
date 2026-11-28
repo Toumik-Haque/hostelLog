@@ -496,7 +496,7 @@ export default function HostelDashboard() {
                       label: 'Payments',
                       options: [
                         { value: 'full_paid', text: 'Full paid' },
-                        { value: 'some_due', text: 'Some due' },
+                        { value: 'some_due', text: 'Having due' },
                         { value: 'nothing_paid', text: 'Nothing paid' }
                       ]
                     },

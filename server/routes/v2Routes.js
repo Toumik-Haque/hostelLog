@@ -711,9 +711,7 @@ router.get("/student/me", authGuard, async (req, res) => {
   }
 
   const feePayments = await FeePayment.find({ studentId: student._id }).sort({ createdAt: -1 })
-  const hostelFeePayments = student.isManager
-    ? await FeePayment.find({ hostelId: student.hostelId, status: "paid" }).select("studentId items paidAmount totalAmount")
-    : []
+  const hostelFeePayments = await FeePayment.find({ hostelId: student.hostelId, status: "paid" }).select("studentId items paidAmount totalAmount")
 
   res.json({ student, hostel, stats, hostellers: allStudents, feePayments, hostelFeePayments })
 })
