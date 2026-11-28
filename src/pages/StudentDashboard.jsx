@@ -1186,10 +1186,33 @@ export default function StudentDashboard() {
                         ]}
                       />
                     </div>
+                    {profileForm.foodPreference === 'Non-Veg' && (
                     <div className="col-12">
-                      <label className="form-label small fw-semibold text-secondary">Don&apos;t Eat (comma separated)</label>
-                      <input className="form-control" placeholder="e.g. Chicken, Fish" value={profileForm.dontEat} onChange={(e) => setProfileForm({ ...profileForm, dontEat: e.target.value })} />
+                      <label className="form-label small fw-semibold text-secondary">Don&apos;t Eat <span className="text-muted fw-normal">(optional)</span></label>
+                      <div className="d-flex flex-wrap gap-3 pt-1">
+                        {['Chicken', 'Fish', 'Egg'].map((item) => {
+                          const list = (profileForm.dontEat || '').split(',').map((s) => s.trim()).filter(Boolean)
+                          const checked = list.some((x) => x.toLowerCase() === item.toLowerCase())
+                          return (
+                            <label key={item} className="form-check d-inline-flex align-items-center gap-2 m-0" style={{ cursor: 'pointer' }}>
+                              <input
+                                type="checkbox"
+                                className="form-check-input m-0"
+                                checked={checked}
+                                onChange={() => {
+                                  const next = checked
+                                    ? list.filter((x) => x.toLowerCase() !== item.toLowerCase())
+                                    : [...list, item]
+                                  setProfileForm({ ...profileForm, dontEat: next.join(', ') })
+                                }}
+                              />
+                              <span className="small fw-semibold">{item}</span>
+                            </label>
+                          )
+                        })}
+                      </div>
                     </div>
+                    )}
                     <div className="col-12 d-flex flex-column flex-sm-row gap-2 pt-2">
                       <button
                         type="submit"
