@@ -412,7 +412,7 @@ export default function StudentDashboard() {
               <div className="d-flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pb-2 mb-2 w-100">
                 {[
                   {
-                    label: 'Payments',
+                    label: 'Fees',
                     val: paymentFilter,
                     set: setPaymentFilter,
                     options: [
@@ -676,7 +676,7 @@ export default function StudentDashboard() {
                   onClick={() => setShowPaymentModal(true)}
                 >
                   <div>
-                    <div className="fw-bold">Payment Account Info</div>
+                    <div className="fw-bold">Bank Account Info</div>
                     <div className="small text-muted">
                       {hostel.paymentSettings.bankName} · {hostel.paymentSettings.upiId ? 'Bank & UPI QR available' : 'View bank account details'}
                     </div>
@@ -688,7 +688,7 @@ export default function StudentDashboard() {
               )}
 
               <div>
-                <h5 className="fw-bold mb-1">My Payment Status</h5>
+                <h5 className="fw-bold mb-1">My Fee Status</h5>
                 <p className="text-muted small mb-3">Select one or more due amounts and upload payment proof</p>
                 {(() => {
                   const feePayments = data.feePayments || []
@@ -944,7 +944,7 @@ export default function StudentDashboard() {
 
                       {feeRows.some((r) => r.status === 'paid') && (
                         <div className="mt-4">
-                          <h6 className="fw-bold text-secondary mb-2">Verified Payments</h6>
+                          <h6 className="fw-bold text-secondary mb-2">Verified Fees</h6>
                           <div className="d-grid gap-2">
                             {feeRows
                               .filter((r) => r.status === 'paid')
@@ -1583,14 +1583,14 @@ export default function StudentDashboard() {
         </div>
       )}
 
-      {/* Payment Account Info Modal */}
+      {/* Bank Account Info Modal */}
       {showPaymentModal && hostel?.paymentSettings?.accountNumber && (
         <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 1055 }} onClick={() => setShowPaymentModal(false)}>
           <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
             <div className="modal-content hl-card p-4">
               <div className="d-flex justify-content-between align-items-start mb-3">
                 <div>
-                  <h5 className="fw-bold mb-0">Payment Account Info</h5>
+                  <h5 className="fw-bold mb-0">Bank Account Info</h5>
                   <small className="text-muted">{hostel.name}</small>
                 </div>
                 <button type="button" className="btn-close" onClick={() => setShowPaymentModal(false)} />

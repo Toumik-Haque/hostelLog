@@ -493,7 +493,7 @@ export default function HostelDashboard() {
                     {
                       val: paymentFilter,
                       set: setPaymentFilter,
-                      label: 'Payments',
+                      label: 'Fees',
                       options: [
                         { value: 'full_paid', text: 'Full paid' },
                         { value: 'some_due', text: 'Having due' },
@@ -728,15 +728,15 @@ export default function HostelDashboard() {
                             <button
                               type="button"
                               className="btn btn-sm btn-light border rounded-3 d-inline-flex align-items-center gap-1 color-official px-2"
-                              title="Verified Payments"
-                              aria-label="Verified Payments"
+                              title="Verified Fees"
+                              aria-label="Verified Fees"
                               onClick={() => setStudentPaymentsModal(s)}
                             >
                               <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
                                 <path d="M1.5 2A1.5 1.5 0 0 0 0 3.5v2h6a.5.5 0 0 1 .5.5c0 .253.08.644.306.958.207.288.557.542 1.194.542s.987-.254 1.194-.542C9.42 6.644 9.5 6.253 9.5 6a.5.5 0 0 1 .5-.5h6v-2A1.5 1.5 0 0 0 14.5 2z"/>
                                 <path d="M16 6.5h-5.551a2.7 2.7 0 0 1-.443 1.042C9.613 8.088 8.963 8.5 8 8.5s-1.613-.412-2.006-.958A2.7 2.7 0 0 1 5.551 6.5H0v6A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5z"/>
                               </svg>
-                              <span style={{ fontSize: '0.75rem' }}>Payments</span>
+                              <span style={{ fontSize: '0.75rem' }}>Fees</span>
                             </button>
                           </div>
                         )}
@@ -842,7 +842,7 @@ export default function HostelDashboard() {
                     onClick={() => setShowPaymentModal(true)}
                   >
                     <div>
-                      <div className="fw-bold">Payment Account Info</div>
+                      <div className="fw-bold">Bank Account Info</div>
                       <div className="small text-muted">
                         {hostel.paymentSettings.bankName} · {hostel.paymentSettings.upiId ? 'Bank & UPI QR available' : 'View bank account details'}
                       </div>
@@ -853,7 +853,7 @@ export default function HostelDashboard() {
                   </div>
                 )}
                 <div>
-                  <h5 className="fw-bold mb-1">Pending Payment Verifications</h5>
+                  <h5 className="fw-bold mb-1">Pending Fee Verifications</h5>
                   <p className="text-muted small mb-3">Review and verify payment proofs submitted by hostellers</p>
                   {feePayments.filter((fp) => fp.status === 'pending').length === 0 ? (
                     <div className="text-muted small text-center py-3">No pending payment proofs to verify.</div>
@@ -945,7 +945,7 @@ export default function HostelDashboard() {
 
                 {feePayments.some((fp) => fp.status === 'paid') && (
                   <div>
-                    <h5 className="fw-bold mb-1">Verified Payments</h5>
+                    <h5 className="fw-bold mb-1">Verified Fees</h5>
                     <p className="text-muted small mb-3">Recently verified hosteller payments</p>
                     <div className="d-grid gap-2">
                       {feePayments
@@ -2023,7 +2023,7 @@ export default function HostelDashboard() {
               <div className="modal-content hl-card p-4">
                 <div className="d-flex justify-content-between align-items-start mb-3">
                   <div>
-                    <h5 className="fw-bold mb-0">Verified Payments</h5>
+                    <h5 className="fw-bold mb-0">Verified Fees</h5>
                     <small className="text-muted">{studentPaymentsModal.name} (Room {studentPaymentsModal.roomNo || '—'})</small>
                   </div>
                   <button type="button" className="btn-close" onClick={() => setStudentPaymentsModal(null)} />
@@ -2157,7 +2157,7 @@ export default function HostelDashboard() {
             <div className="modal-content hl-card p-4">
               <div className="d-flex justify-content-between align-items-start mb-3">
                 <div>
-                  <h5 className="fw-bold mb-0">Payment Account Info</h5>
+                  <h5 className="fw-bold mb-0">Bank Account Info</h5>
                   <small className="text-muted">{hostel.name}</small>
                 </div>
                 <button type="button" className="btn-close" onClick={() => setShowPaymentModal(false)} />
