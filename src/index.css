@@ -85,3 +85,118 @@ h1, h2, h3, h4, h5, h6, .fw-bold {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+html {
+  scroll-behavior: smooth;
+}
+
+.hl-nav-blur {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(33, 0, 100, 0.08);
+}
+
+.hl-feature-card {
+  background: #ffffff;
+  border: 1px solid rgba(33, 0, 100, 0.08);
+  border-radius: 18px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.hl-feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px rgba(33, 0, 100, 0.08);
+  border-color: rgba(140, 82, 255, 0.28);
+}
+
+.hl-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--hl-primary-soft);
+  color: var(--hl-primary);
+}
+
+.hl-step-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #8c52ff 0%, #5e24d6 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  box-shadow: 0 6px 16px rgba(140, 82, 255, 0.25);
+}
+
+.hl-cta-banner {
+  background: linear-gradient(135deg, #210064 0%, #4b1bb8 55%, #8c52ff 100%);
+  border-radius: 24px;
+  box-shadow: 0 20px 44px rgba(33, 0, 100, 0.18);
+}
+
+.hl-portal-btn {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.hl-portal-btn:hover {
+  transform: translateX(4px);
+  border-color: rgba(140, 82, 255, 0.35) !important;
+  background-color: #faf7ff !important;
+}
+
+@keyframes hlFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hlPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.45;
+  }
+}
+
+.hl-animate-up {
+  animation: hlFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hl-delay-1 { animation-delay: 0.08s; }
+.hl-delay-2 { animation-delay: 0.16s; }
+.hl-delay-3 { animation-delay: 0.24s; }
+
+.hl-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #00a854;
+  display: inline-block;
+  animation: hlPulse 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-animate-up,
+  .hl-live-dot {
+    animation: none !important;
+  }
+  .hl-feature-card,
+  .hl-portal-btn {
+    transition: none !important;
+  }
+}
