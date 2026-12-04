@@ -50,8 +50,39 @@ export default function HostelDashboard() {
   const [emailOtpSent, setEmailOtpSent] = useState(false)
   const [savingProfile, setSavingProfile] = useState(false)
   const [idStatus, setIdStatus] = useState(null) // null | 'checking' | 'available' | 'taken'
+  const [showPasswordModal, setShowPasswordModal] = useState(false)
+  const [changingPassword, setChangingPassword] = useState(false)
+  const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' })
   const navigate = useNavigate()
   const token = localStorage.getItem('hostelToken')
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault()
+    if (!passwordForm.currentPassword || !passwordForm.newPassword) {
+      return toast.error('Please fill in all password fields')
+    }
+    if (passwordForm.newPassword.length < 6) {
+      return toast.error('New password must be at least 6 characters')
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      return toast.error('New passwords do not match')
+    }
+    try {
+      setChangingPassword(true)
+      const res = await api.put(
+        '/auth/change-password',
+        { currentPassword: passwordForm.currentPassword, newPassword: passwordForm.newPassword },
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+      toast.success(res.data?.message || 'Password updated successfully')
+      setShowPasswordModal(false)
+      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' })
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update password')
+    } finally {
+      setChangingPassword(false)
+    }
+  }
 
   const loadData = async () => {
     try {
@@ -344,7 +375,7 @@ export default function HostelDashboard() {
                 >
                   <span className="d-flex align-items-center gap-2">
                     <span className="position-relative d-inline-flex">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M1.5 2A1.5 1.5 0 0 0 0 3.5v2h6a.5.5 0 0 1 .5.5c0 .253.08.644.306.958.207.288.557.542 1.194.542s.987-.254 1.194-.542C9.42 6.644 9.5 6.253 9.5 6a.5.5 0 0 1 .5-.5h6v-2A1.5 1.5 0 0 0 14.5 2z"/><path d="M16 6.5h-5.551a2.7 2.7 0 0 1-.443 1.042C9.613 8.088 8.963 8.5 8 8.5s-1.613-.412-2.006-.958A2.7 2.7 0 0 1 5.551 6.5H0v6A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5z"/></svg>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M1.92.506a.5.5 0 0 1 .434.14L3 1.293l.646-.647a.5.5 0 0 1 .708 0L5 1.293l.646-.647a.5.5 0 0 1 .708 0L7 1.293l.646-.647a.5.5 0 0 1 .708 0L9 1.293l.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .801.13l.5 1A.5.5 0 0 1 15 2v12a.5.5 0 0 1-.053.224l-.5 1a.5.5 0 0 1-.8.13L13 14.707l-.646.647a.5.5 0 0 1-.708 0L11 14.707l-.646.647a.5.5 0 0 1-.708 0L9 14.707l-.646.647a.5.5 0 0 1-.708 0L7 14.707l-.646.647a.5.5 0 0 1-.708 0L5 14.707l-.646.647a.5.5 0 0 1-.708 0L3 14.707l-.646.647a.5.5 0 0 1-.801-.13l-.5-1A.5.5 0 0 1 1 14V2a.5.5 0 0 1 .053-.224l.5-1a.5.5 0 0 1 .367-.27m.217 1.338L2 2.118v11.764l.137.274.51-.51a.5.5 0 0 1 .707 0l.646.647.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.509.509.137-.274V2.118l-.137-.274-.51.51a.5.5 0 0 1-.707 0L12 1.707l-.646.647a.5.5 0 0 1-.708 0L10 1.707l-.646.647a.5.5 0 0 1-.708 0L8 1.707l-.646.647a.5.5 0 0 1-.708 0L6 1.707l-.646.647a.5.5 0 0 1-.708 0L4 1.707l-.646.647a.5.5 0 0 1-.708 0l-.509-.51z"/><path d="M3 4.5a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5m8-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5"/></svg>
                       {feePayments.some((fp) => fp.status === 'pending') && (
                         <span className="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle" />
                       )}
@@ -355,55 +386,35 @@ export default function HostelDashboard() {
                     <span className="badge bg-warning text-dark rounded-pill">{feePayments.filter((fp) => fp.status === 'pending').length}</span>
                   )}
                 </button>
-                <button
-                  type="button"
-                  className={`btn text-start rounded-3 px-3 py-2 fw-semibold d-flex align-items-center gap-2 border-0 ${activeTab === 'settings' ? 'color-official' : 'btn-light bg-transparent text-secondary'}`}
-                  style={activeTab === 'settings' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
-                  onClick={() => setActiveTab('settings')}
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52z"/></svg>
-                  <span>Settings</span>
-                </button>
               </div>
             </div>
-            <div className="pt-3 mt-3 border-top d-flex align-items-center justify-content-between gap-2">
-              <div
-                className="d-flex align-items-center gap-2 min-w-0"
-                style={{ cursor: 'pointer' }}
-                onClick={() => setActiveTab('settings')}
-                title="Hostel Settings"
-              >
-                <div
-                  className="rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
-                  style={{ width: '36px', height: '36px', backgroundColor: 'var(--hl-primary-soft)', color: 'var(--hl-primary)', fontSize: '0.85rem' }}
-                >
-                  {(hostel.name || 'H').charAt(0).toUpperCase()}
+            <div
+              className="pt-3 mt-3 border-top d-flex align-items-center justify-content-between gap-2"
+              style={{ cursor: 'pointer' }}
+              onClick={() => setActiveTab('settings')}
+              title="Hostel Settings"
+            >
+              <div className="min-w-0">
+                <div className="fw-semibold small text-truncate" style={{ color: '#1e1b2e', lineHeight: 1.2 }}>
+                  {hostel.name || 'Hostel'}
                 </div>
-                <div className="min-w-0">
-                  <div className="fw-semibold small text-truncate" style={{ color: '#1e1b2e', lineHeight: 1.2 }}>
-                    {hostel.name || 'Hostel'}
-                  </div>
-                  <small className="text-muted d-block text-truncate" style={{ fontSize: '0.72rem' }}>
-                    {hostel.hostelLogId || 'Hostel Admin'}
-                  </small>
-                </div>
+                <small className="text-muted d-block text-truncate" style={{ fontSize: '0.72rem' }}>
+                  {hostel.hostelLogId || 'Hostel Admin'}
+                </small>
               </div>
-              <button
-                type="button"
-                className="btn btn-light border-0 text-danger p-2 rounded-3 flex-shrink-0"
-                onClick={logout}
-                title="Logout"
-                aria-label="Logout"
+              <span
+                className="text-secondary p-2 rounded-3 flex-shrink-0 d-inline-flex align-items-center"
+                aria-label="Hostel Settings"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                  <path fillRule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z"/>
-                  <path fillRule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/>
+                  <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0" />
+                  <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z" />
                 </svg>
-              </button>
+              </span>
             </div>
           </aside>
 
-          <main className="flex-grow-1 w-100 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0 hl-dashboard-main">
+          <main className={`flex-grow-1 w-100 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0 hl-dashboard-main ${activeTab === 'settings' ? 'hl-settings-grid' : ''}`}>
             {activeTab === 'overview' ? (
               <>
                 <div className="card hl-card p-4 mb-4" style={{ background: 'linear-gradient(135deg, #210064 0%, #8c52ff 100%)', color: '#fff' }}>
@@ -418,7 +429,7 @@ export default function HostelDashboard() {
                   </div>
                 </div>
 
-                <div className="row g-3 mx-auto" style={{ maxWidth: '640px' }}>
+                <div className="row g-3">
                   <div className="col-sm-6">
                     <div className="card hl-card p-3 h-100" style={{ background: 'linear-gradient(135deg, #ebfff5 0%, #dcfaeb 100%)' }}>
                       <div className="d-flex justify-content-between align-items-center mb-2">
@@ -451,6 +462,49 @@ export default function HostelDashboard() {
                           </div>
                         ))}
                       </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="row g-3 mt-1">
+                  <div className="col-4">
+                    <div
+                      className="card hl-card p-3 h-100 text-center"
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => setActiveTab('requests')}
+                    >
+                      <small className="text-muted fw-semibold text-uppercase d-block mb-1" style={{ fontSize: '0.7rem' }}>
+                        Join Requests
+                      </small>
+                      <h4 className="fw-bold mb-0 color-official">{pendingStudents.length}</h4>
+                    </div>
+                  </div>
+                  <div className="col-4">
+                    <div
+                      className="card hl-card p-3 h-100 text-center"
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => setActiveTab('fees')}
+                    >
+                      <small className="text-muted fw-semibold text-uppercase d-block mb-1" style={{ fontSize: '0.7rem' }}>
+                        Fee Proofs
+                      </small>
+                      <h4 className="fw-bold mb-0 text-warning">
+                        {feePayments.filter((fp) => fp.status === 'pending').length}
+                      </h4>
+                    </div>
+                  </div>
+                  <div className="col-4">
+                    <div
+                      className="card hl-card p-3 h-100 text-center"
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => setActiveTab('hostellers')}
+                    >
+                      <small className="text-muted fw-semibold text-uppercase d-block mb-1" style={{ fontSize: '0.7rem' }}>
+                        Away / Out
+                      </small>
+                      <h4 className="fw-bold mb-0 text-secondary">
+                        {Math.max(0, students.length - presentStudents.length)}
+                      </h4>
                     </div>
                   </div>
                 </div>
@@ -780,7 +834,8 @@ export default function HostelDashboard() {
             ) : (
               <>
             {activeTab === 'settings' && (
-              <div className="card hl-card p-4 p-md-5 mx-auto mb-4" style={{ maxWidth: '680px' }}>
+              <div className="d-grid gap-4">
+              <div className="card hl-card p-4 p-md-5 w-100">
                 <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
                   <div className="w-100">
                     <h5 className="fw-bold mb-1">Hostel Profile</h5>
@@ -864,28 +919,160 @@ export default function HostelDashboard() {
                   </div>
                 )}
               </div>
-            )}
-            {activeTab === 'fees' && (
-              <div className="d-grid gap-4 mx-auto" style={{ maxWidth: '680px' }}>
-                {hostel?.paymentSettings?.accountNumber && (
-                  <div
-                    className="card hl-card p-3 p-md-4 d-flex flex-row align-items-center justify-content-between gap-2"
-                    style={{ cursor: 'pointer' }}
-                    onClick={() => setShowPaymentModal(true)}
+
+              <div className="card hl-card p-4 p-md-5">
+                <div className="d-flex flex-column gap-3">
+                  <div>
+                    <h6 className="fw-bold mb-1" style={{ color: '#1e1b2e' }}>Account Security</h6>
+                    <p className="text-muted small mb-0">Update your login password anytime</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 fw-semibold w-100"
+                    onClick={() => setShowPasswordModal(true)}
                   >
+                    Change Password
+                  </button>
+                </div>
+              </div>
+              <div className="card hl-card p-4 p-md-5">
+                <div className="mb-4">
+                  <h5 className="fw-bold mb-1">Hostel Settings</h5>
+                  <p className="text-muted small mb-0">Configure room number range for hostellers</p>
+                </div>
+                {!editingSettings ? (
+                  <div className="p-3 rounded-3 bg-light border d-flex flex-nowrap align-items-center justify-content-between gap-2">
                     <div>
-                      <div className="fw-bold">Bank Account Info</div>
-                      <div className="small text-muted">
-                        {hostel.paymentSettings.bankName} · {hostel.paymentSettings.upiId ? 'Bank & UPI QR available' : 'View bank account details'}
+                      <div className="small text-secondary fw-semibold">Room Number Range</div>
+                      <div className="fw-bold fs-5">
+                        {hostel.roomStart ?? settingsForm.roomStart ?? 1} – {hostel.roomEnd ?? settingsForm.roomEnd ?? 100}
                       </div>
                     </div>
-                    <button type="button" className="btn btn-sm btn-outline-official rounded-3 px-3 fw-semibold flex-shrink-0">
-                      View
-                    </button>
+                    <div className="d-flex align-items-center gap-2 flex-shrink-0">
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-link text-secondary p-1 border-0 d-inline-flex align-items-center"
+                        title="Edit room range"
+                        aria-label="Edit room range"
+                        onClick={() => setEditingSettings(true)}
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                          <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
+                        </svg>
+                      </button>
+                    </div>
                   </div>
+                ) : (
+                  <form
+                    className="p-3 rounded-3 bg-light border"
+                    onSubmit={async (e) => {
+                      e.preventDefault()
+                      try {
+                        const res = await api.put('/v2/hostel/settings', settingsForm, { headers: { Authorization: `Bearer ${token}` } })
+                        setHostel(res.data.hostel)
+                        setEditingSettings(false)
+                        toast.success(res.data.message)
+                      } catch (err) {
+                        toast.error(err.response?.data?.message || 'Failed to save settings')
+                      }
+                    }}
+                  >
+                    <div className="row g-3 align-items-end">
+                      <div className="col-6 col-sm-4">
+                        <label className="form-label small fw-semibold text-secondary">First Room No</label>
+                        <input type="number" min="1" className="form-control bg-white" required value={settingsForm.roomStart} onChange={(e) => setSettingsForm({ ...settingsForm, roomStart: e.target.value })} />
+                      </div>
+                      <div className="col-6 col-sm-4">
+                        <label className="form-label small fw-semibold text-secondary">Last Room No</label>
+                        <input type="number" min="1" className="form-control bg-white" required value={settingsForm.roomEnd} onChange={(e) => setSettingsForm({ ...settingsForm, roomEnd: e.target.value })} />
+                      </div>
+                      <div className="col-12 col-sm-4 d-flex gap-2">
+                        <button type="submit" className="btn bg-official flex-grow-1 py-2 fw-semibold rounded-3">Save</button>
+                        <button type="button" className="btn btn-light border flex-grow-1 py-2 rounded-3" onClick={() => setEditingSettings(false)}>Cancel</button>
+                      </div>
+                    </div>
+                  </form>
                 )}
-                <div>
-                  <h5 className="fw-bold mb-1">Pending Fee Verifications</h5>
+              </div>
+              </div>
+            )}
+            {activeTab === 'fees' && (
+              <div className="d-grid gap-4 mx-auto hl-fees-grid" style={{ maxWidth: '680px' }}>
+                {hostel?.paymentSettings?.accountNumber && (
+                  <>
+                    {/* Mobile/Tablet: Modal Opener */}
+                    <div
+                      className="card hl-card p-3 p-md-4 d-flex d-lg-none flex-row align-items-center justify-content-between gap-2"
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => setShowPaymentModal(true)}
+                    >
+                      <div>
+                        <div className="fw-bold">Bank Account Info</div>
+                        <div className="small text-muted">
+                          {hostel.paymentSettings.bankName} · {hostel.paymentSettings.upiId ? 'Bank & UPI QR available' : 'View bank account details'}
+                        </div>
+                      </div>
+                      <button type="button" className="btn btn-sm btn-outline-official rounded-3 px-3 fw-semibold flex-shrink-0">
+                        View
+                      </button>
+                    </div>
+
+                    {/* Large Screen: Inline Bank Account Info */}
+                    <div className="card hl-card p-4 d-none d-lg-block">
+                      <div className="mb-3">
+                        <h5 className="fw-bold mb-0">Bank Account Info</h5>
+                        <small className="text-muted">{hostel.name}</small>
+                      </div>
+                      <div className="p-3 rounded-3 bg-light border d-grid gap-2">
+                        {[
+                          ['Account Name', hostel.paymentSettings.accountName],
+                          ['Account Number', hostel.paymentSettings.accountNumber],
+                          ['IFSC Code', hostel.paymentSettings.ifsc],
+                          ['Bank Name', hostel.paymentSettings.bankName],
+                          ['Branch Name', hostel.paymentSettings.branchName],
+                          ...(hostel.paymentSettings.upiId ? [['UPI ID', hostel.paymentSettings.upiId]] : [])
+                        ].map(([label, val]) => (
+                          <div key={label} className="d-flex justify-content-between align-items-center py-1 border-bottom">
+                            <span className="text-muted small">{label}</span>
+                            <span className="fw-semibold text-end text-break ms-3 d-inline-flex align-items-center gap-2">
+                              <span>{val}</span>
+                              {(label === 'Account Number' || label === 'UPI ID') && (
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-link color-official p-0 border-0 d-inline-flex align-items-center"
+                                  title={`Copy ${label}`}
+                                  aria-label={`Copy ${label}`}
+                                  onClick={() => {
+                                    navigator.clipboard.writeText(val)
+                                    toast.success(`${label} copied`)
+                                  }}
+                                >
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                                    <path fillRule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z" />
+                                  </svg>
+                                </button>
+                              )}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      {hostel.paymentSettings.upiId && (
+                        <div className="text-center p-3 mt-3 rounded-3 bg-light border">
+                          <img
+                            src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(`upi://pay?pa=${hostel.paymentSettings.upiId}&pn=${hostel.paymentSettings.accountName || hostel.name}&cu=INR`)}`}
+                            alt="UPI QR Code"
+                            className="img-fluid rounded-2 bg-white p-2 border"
+                            style={{ maxWidth: '180px' }}
+                          />
+                          <div className="small text-muted mt-2">Scan with any UPI app to pay</div>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+                <div className="d-grid gap-4">
+                  <div>
+                    <h5 className="fw-bold mb-1">Pending Fee Verifications</h5>
                   <p className="text-muted small mb-3">Review and verify payment proofs submitted by hostellers</p>
                   {feePayments.filter((fp) => fp.status === 'pending').length === 0 ? (
                     <div className="text-muted small text-center py-3">No pending payment proofs to verify.</div>
@@ -1054,72 +1241,13 @@ export default function HostelDashboard() {
                     </div>
                   </div>
                 )}
+                </div>
               </div>
             )}
 
             {activeTab === 'settings' && (
-              <>
+              <div className="d-grid gap-4">
               <div className="card hl-card p-4 p-md-5">
-                <div className="mb-4">
-                  <h5 className="fw-bold mb-1">Hostel Settings</h5>
-                  <p className="text-muted small mb-0">Configure room number range for hostellers</p>
-                </div>
-                {!editingSettings ? (
-                  <div className="p-3 rounded-3 bg-light border d-flex flex-nowrap align-items-center justify-content-between gap-2">
-                    <div>
-                      <div className="small text-secondary fw-semibold">Room Number Range</div>
-                      <div className="fw-bold fs-5">
-                        {hostel.roomStart ?? settingsForm.roomStart ?? 1} – {hostel.roomEnd ?? settingsForm.roomEnd ?? 100}
-                      </div>
-                    </div>
-                    <div className="d-flex align-items-center gap-2 flex-shrink-0">
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-link text-secondary p-1 border-0 d-inline-flex align-items-center"
-                        title="Edit room range"
-                        aria-label="Edit room range"
-                        onClick={() => setEditingSettings(true)}
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
-                          <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <form
-                    className="p-3 rounded-3 bg-light border"
-                    onSubmit={async (e) => {
-                      e.preventDefault()
-                      try {
-                        const res = await api.put('/v2/hostel/settings', settingsForm, { headers: { Authorization: `Bearer ${token}` } })
-                        setHostel(res.data.hostel)
-                        setEditingSettings(false)
-                        toast.success(res.data.message)
-                      } catch (err) {
-                        toast.error(err.response?.data?.message || 'Failed to save settings')
-                      }
-                    }}
-                  >
-                    <div className="row g-3 align-items-end">
-                      <div className="col-6 col-sm-4">
-                        <label className="form-label small fw-semibold text-secondary">First Room No</label>
-                        <input type="number" min="1" className="form-control bg-white" required value={settingsForm.roomStart} onChange={(e) => setSettingsForm({ ...settingsForm, roomStart: e.target.value })} />
-                      </div>
-                      <div className="col-6 col-sm-4">
-                        <label className="form-label small fw-semibold text-secondary">Last Room No</label>
-                        <input type="number" min="1" className="form-control bg-white" required value={settingsForm.roomEnd} onChange={(e) => setSettingsForm({ ...settingsForm, roomEnd: e.target.value })} />
-                      </div>
-                      <div className="col-12 col-sm-4 d-flex gap-2">
-                        <button type="submit" className="btn bg-official flex-grow-1 py-2 fw-semibold rounded-3">Save</button>
-                        <button type="button" className="btn btn-light border flex-grow-1 py-2 rounded-3" onClick={() => setEditingSettings(false)}>Cancel</button>
-                      </div>
-                    </div>
-                  </form>
-                )}
-              </div>
-
-              <div className="card hl-card p-4 p-md-5 mt-4">
                 <div className="mb-4">
                   <h5 className="fw-bold mb-1">Payment Settings</h5>
                   <p className="text-muted small mb-0">Configure bank account and UPI details for fee payments</p>
@@ -1240,15 +1368,15 @@ export default function HostelDashboard() {
               </div>
 
               <div className="card hl-card p-4 p-md-5 mt-4">
-                <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+                <div className="d-flex flex-column gap-3 mb-4">
                   <div className="w-100">
                     <h5 className="fw-bold mb-1">Fee Settings</h5>
                     <p className="text-muted small mb-0">Set up month-to-month fee terms and additional charges</p>
                   </div>
-                  <div className="d-flex flex-column flex-sm-row gap-2 w-100 w-sm-auto flex-shrink-0">
+                  <div className="d-flex flex-column flex-sm-row gap-2 w-100">
                     <button
                       type="button"
-                      className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 py-sm-1 fw-semibold w-100 w-sm-auto text-nowrap"
+                      className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 fw-semibold w-100 text-nowrap"
                       onClick={() => {
                         setFeeTermForm({ fromMonth: '', toMonth: '', amount: '' })
                         setAddingFeeTerm(true)
@@ -1259,7 +1387,7 @@ export default function HostelDashboard() {
                     {(hostel.feeTerms || []).length > 0 && (
                       <button
                         type="button"
-                        className="btn btn-sm bg-official rounded-3 px-3 py-2 py-sm-1 fw-semibold w-100 w-sm-auto text-nowrap"
+                        className="btn btn-sm bg-official rounded-3 px-3 py-2 fw-semibold w-100 text-nowrap"
                         onClick={() => {
                           const latestTerm = [...(hostel.feeTerms || [])].reverse()[0]
                           if (latestTerm) {
@@ -1375,7 +1503,7 @@ export default function HostelDashboard() {
                   </div>
                 )}
               </div>
-                  </>
+              </div>
             )}
             {addingFeeTerm && (
               <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
@@ -1880,8 +2008,8 @@ export default function HostelDashboard() {
             >
               <span className="position-relative d-inline-flex">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
-                  <path d="M1.5 2A1.5 1.5 0 0 0 0 3.5v2h6a.5.5 0 0 1 .5.5c0 .253.08.644.306.958.207.288.557.542 1.194.542s.987-.254 1.194-.542C9.42 6.644 9.5 6.253 9.5 6a.5.5 0 0 1 .5-.5h6v-2A1.5 1.5 0 0 0 14.5 2z"/>
-                  <path d="M16 6.5h-5.551a2.7 2.7 0 0 1-.443 1.042C9.613 8.088 8.963 8.5 8 8.5s-1.613-.412-2.006-.958A2.7 2.7 0 0 1 5.551 6.5H0v6A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5z"/>
+                  <path d="M1.92.506a.5.5 0 0 1 .434.14L3 1.293l.646-.647a.5.5 0 0 1 .708 0L5 1.293l.646-.647a.5.5 0 0 1 .708 0L7 1.293l.646-.647a.5.5 0 0 1 .708 0L9 1.293l.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .801.13l.5 1A.5.5 0 0 1 15 2v12a.5.5 0 0 1-.053.224l-.5 1a.5.5 0 0 1-.8.13L13 14.707l-.646.647a.5.5 0 0 1-.708 0L11 14.707l-.646.647a.5.5 0 0 1-.708 0L9 14.707l-.646.647a.5.5 0 0 1-.708 0L7 14.707l-.646.647a.5.5 0 0 1-.708 0L5 14.707l-.646.647a.5.5 0 0 1-.708 0L3 14.707l-.646.647a.5.5 0 0 1-.801-.13l-.5-1A.5.5 0 0 1 1 14V2a.5.5 0 0 1 .053-.224l.5-1a.5.5 0 0 1 .367-.27m.217 1.338L2 2.118v11.764l.137.274.51-.51a.5.5 0 0 1 .707 0l.646.647.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.509.509.137-.274V2.118l-.137-.274-.51.51a.5.5 0 0 1-.707 0L12 1.707l-.646.647a.5.5 0 0 1-.708 0L10 1.707l-.646.647a.5.5 0 0 1-.708 0L8 1.707l-.646.647a.5.5 0 0 1-.708 0L6 1.707l-.646.647a.5.5 0 0 1-.708 0L4 1.707l-.646.647a.5.5 0 0 1-.708 0l-.509-.51z"/>
+                  <path d="M3 4.5a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5m8-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5"/>
                 </svg>
                 {feePayments.some((fp) => fp.status === 'pending') && (
                   <span className="position-absolute top-0 start-100 translate-middle p-1 bg-danger rounded-circle" />
@@ -2240,6 +2368,85 @@ export default function HostelDashboard() {
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      )}
+      {showPasswordModal && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3 overflow-auto"
+          style={{ backgroundColor: 'rgba(18, 12, 36, 0.65)', zIndex: 1080 }}
+          onClick={() => !changingPassword && setShowPasswordModal(false)}
+        >
+          <div
+            className="card hl-card p-3 p-sm-4 w-100 my-auto"
+            style={{ maxWidth: '420px', maxHeight: '90vh', overflowY: 'auto' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+              <div>
+                <h6 className="fw-bold mb-0" style={{ color: '#1e1b2e' }}>Change Password</h6>
+                <small className="text-muted">Keep your hostel account secure</small>
+              </div>
+              <button
+                type="button"
+                className="btn-close"
+                disabled={changingPassword}
+                onClick={() => setShowPasswordModal(false)}
+              />
+            </div>
+
+            <form onSubmit={handleChangePassword} className="d-grid gap-3">
+              <div>
+                <label className="form-label small fw-semibold text-secondary">Current Password</label>
+                <input
+                  type="password"
+                  className="form-control"
+                  placeholder="Enter current password"
+                  required
+                  value={passwordForm.currentPassword}
+                  onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="form-label small fw-semibold text-secondary">New Password</label>
+                <input
+                  type="password"
+                  className="form-control"
+                  placeholder="Minimum 6 characters"
+                  required
+                  value={passwordForm.newPassword}
+                  onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="form-label small fw-semibold text-secondary">Confirm New Password</label>
+                <input
+                  type="password"
+                  className="form-control"
+                  placeholder="Re-enter new password"
+                  required
+                  value={passwordForm.confirmPassword}
+                  onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+                />
+              </div>
+              <div className="d-flex flex-column-reverse flex-sm-row gap-2 pt-1">
+                <button
+                  type="button"
+                  className="btn btn-light border flex-fill rounded-3 fw-semibold"
+                  disabled={changingPassword}
+                  onClick={() => setShowPasswordModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn bg-official flex-fill rounded-3 fw-semibold"
+                  disabled={changingPassword}
+                >
+                  {changingPassword ? 'Updating...' : 'Update Password'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

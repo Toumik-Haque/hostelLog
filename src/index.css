@@ -319,4 +319,11 @@ html {
   .hl-fees-grid > * {
     direction: ltr;
   }
+
+  .hl-dashboard-main.hl-settings-grid {
+    display: grid !important;
+    grid-template-columns: 7fr 5fr;
+    gap: 1.5rem !important;
+    align-items: start;
+  }
 }
