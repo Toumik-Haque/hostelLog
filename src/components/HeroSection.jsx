@@ -14,21 +14,6 @@ export default function HeroSection() {
       <div className="container py-3 py-lg-5">
         <div className="row align-items-center g-4 g-lg-5">
           <div className="col-lg-6 text-center text-lg-start">
-            <div
-              className="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3 border"
-              style={{
-                backgroundColor: 'var(--hl-primary-soft)',
-                color: 'var(--hl-primary)',
-                borderColor: 'rgba(140, 82, 255, 0.22)'
-              }}
-            >
-              <span
-                className="rounded-circle"
-                style={{ width: '7px', height: '7px', backgroundColor: 'var(--hl-primary)' }}
-              />
-              <span className="fw-bold small">hostelLog Platform</span>
-            </div>
-
             <h1
               className="fw-bold mb-3 hl-animate-up"
               style={{
@@ -124,8 +109,11 @@ export default function HeroSection() {
                   </div>
                 </div>
                 <div className="col-12 col-sm-4">
-                  <div className="p-2.5 p-sm-3 rounded-3 h-100" style={{ backgroundColor: '#210064' }}>
-                    <small className="text-white-50 d-block mb-1" style={{ fontSize: '0.72rem' }}>
+                  <div
+                    className="p-3 rounded-3 h-100 d-flex d-sm-block justify-content-between align-items-center"
+                    style={{ backgroundColor: '#210064' }}
+                  >
+                    <small className="text-white-50 d-block mb-0 mb-sm-1" style={{ fontSize: '0.72rem' }}>
                       Hostel ID
                     </small>
                     <div className="fw-bold fs-6 text-white">Verified</div>

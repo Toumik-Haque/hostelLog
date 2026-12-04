@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import HeroSection from '../components/HeroSection'
 import ContactSection from '../components/ContactSection'
@@ -103,6 +103,24 @@ export default function Landing() {
   const navigate = useNavigate()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
+  useEffect(() => {
+    const els = document.querySelectorAll('.hl-reveal')
+    if (!els.length) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible')
+            observer.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+    )
+    els.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <div className="min-vh-100 hl-auth-bg d-flex flex-column overflow-x-hidden">
       <nav className="hl-nav-blur py-3 sticky-top">
@@ -168,7 +186,7 @@ export default function Landing() {
         {/* Platform Capabilities */}
         <section id="features" className="py-4 py-md-5 bg-white border-top border-bottom" style={{ borderColor: 'rgba(140, 82, 255, 0.1)' }}>
           <div className="container py-3 py-lg-4">
-            <div className="text-center mx-auto mb-4 mb-md-5" style={{ maxWidth: '620px' }}>
+            <div className="text-center mx-auto mb-4 mb-md-5 hl-reveal" style={{ maxWidth: '620px' }}>
               <p className="text-uppercase fw-bold small mb-2 color-official" style={{ letterSpacing: '0.08em' }}>
                 Platform Capabilities
               </p>
@@ -181,8 +199,12 @@ export default function Landing() {
             </div>
 
             <div className="row g-3 g-md-4">
-              {FEATURES.map((item) => (
-                <div className="col-12 col-sm-6 col-lg-4" key={item.title}>
+              {FEATURES.map((item, idx) => (
+                <div
+                  className="col-12 col-sm-6 col-lg-4 hl-reveal"
+                  style={{ transitionDelay: `${(idx % 3) * 70}ms` }}
+                  key={item.title}
+                >
                   <div className="hl-feature-card p-4 h-100">
                     <div className="d-flex align-items-center justify-content-between mb-3">
                       <div className="hl-icon-box">{item.icon}</div>
@@ -209,7 +231,7 @@ export default function Landing() {
         {/* How It Works */}
         <section id="how-it-works" className="py-4 py-md-5">
           <div className="container py-3 py-lg-4">
-            <div className="text-center mx-auto mb-4 mb-md-5" style={{ maxWidth: '560px' }}>
+            <div className="text-center mx-auto mb-4 mb-md-5 hl-reveal" style={{ maxWidth: '560px' }}>
               <p className="text-uppercase fw-bold small mb-2 color-official" style={{ letterSpacing: '0.08em' }}>
                 How It Works
               </p>
@@ -222,8 +244,12 @@ export default function Landing() {
             </div>
 
             <div className="row g-3 g-md-4 mb-4 mb-md-5">
-              {STEPS.map((item) => (
-                <div className="col-12 col-md-4" key={item.step}>
+              {STEPS.map((item, idx) => (
+                <div
+                  className="col-12 col-md-4 hl-reveal"
+                  style={{ transitionDelay: `${idx * 80}ms` }}
+                  key={item.step}
+                >
                   <div className="card hl-card p-4 h-100">
                     <div className="hl-step-badge mb-3">{item.step}</div>
                     <h5 className="fw-bold mb-2" style={{ color: '#1e1b2e' }}>
@@ -239,7 +265,7 @@ export default function Landing() {
 
             {/* CTA Card */}
             <div
-              className="card hl-card p-4 p-md-5"
+              className="card hl-card p-4 p-md-5 hl-reveal"
               style={{ borderLeft: '4px solid var(--hl-primary)' }}
             >
               <div className="row align-items-center g-3 g-md-4">
@@ -270,7 +296,9 @@ export default function Landing() {
           </div>
         </section>
 
-        <ContactSection />
+        <div className="hl-reveal">
+          <ContactSection />
+        </div>
       </main>
 
       <footer className="bg-white border-top pt-5 pb-4 mt-auto">
