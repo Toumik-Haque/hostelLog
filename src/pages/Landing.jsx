@@ -316,8 +316,8 @@ export default function Landing() {
                   <span className="color-official">Log</span>
                 </span>
               </div>
-              <p className="text-muted small mb-0" style={{ maxWidth: '330px', lineHeight: 1.6 }}>
-                Modern hostel attendance, fee tracking, verified onboarding, and student management built for campuses.
+              <p className="text-muted small mb-0" style={{ maxWidth: '340px', lineHeight: 1.6 }}>
+                Hostel attendance, fee tracking, and student management built for the 3 hostels of Alipurduar Govt. Engineering and Management College.
               </p>
             </div>
 

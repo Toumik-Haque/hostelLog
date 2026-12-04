@@ -30,7 +30,7 @@ export default function HeroSection() {
               className="text-secondary mb-4 mx-auto mx-lg-0 hl-animate-up hl-delay-1"
               style={{ fontSize: 'clamp(0.95rem, 1.4vw, 1.06rem)', lineHeight: 1.65, maxWidth: '530px' }}
             >
-              Built for modern campus hostels. Onboard hostellers with verified Hostel IDs, track live IN/OUT attendance, manage fee records, and handle approvals in real time.
+              Built for the 3 hostels of Alipurduar Govt. Engineering and Management College. Onboard hostellers with verified Hostel IDs, track live IN/OUT attendance, manage fee records, and handle approvals in real time.
             </p>
 
             <div className="d-flex flex-column flex-sm-row gap-2 gap-sm-3 justify-content-center justify-content-lg-start mb-4 hl-animate-up hl-delay-2">
@@ -59,7 +59,7 @@ export default function HeroSection() {
                 <span className="color-official fw-bold">&#10003;</span> Fee Tracking
               </span>
               <span className="d-inline-flex align-items-center gap-1">
-                <span className="color-official fw-bold">&#10003;</span> Multi-Hostel Ready
+                <span className="color-official fw-bold">&#10003;</span> 3 AGEMC Hostels
               </span>
             </div>
           </div>
@@ -74,7 +74,7 @@ export default function HeroSection() {
                       Live Hostel Overview
                     </div>
                     <small className="text-muted d-block text-truncate" style={{ fontSize: '0.72rem' }}>
-                      Real-time campus dashboard
+                      Alipurduar Govt. Engg. &amp; Mgmt. College
                     </small>
                   </div>
                 </div>
