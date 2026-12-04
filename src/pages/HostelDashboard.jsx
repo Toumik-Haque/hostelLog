@@ -300,7 +300,7 @@ export default function HostelDashboard() {
       {hostel.status === 'active' && (
         <div className="d-flex flex-grow-1">
           {/* Desktop Aside Nav */}
-          <aside className="d-none d-lg-flex flex-column justify-content-between bg-white border-end p-3" style={{ width: '240px', position: 'sticky', top: '55px', height: 'calc(100vh - 55px)' }}>
+          <aside className="d-none d-lg-flex flex-column justify-content-between bg-white border-end p-3 hl-desktop-sidebar" style={{ width: '240px', position: 'sticky', top: '55px', height: 'calc(100vh - 55px)' }}>
             <div>
               <small className="text-uppercase text-muted fw-bold d-block px-3 mb-2" style={{ fontSize: '0.68rem', letterSpacing: '0.08em' }}>Menu</small>
               <div className="d-grid gap-1">
@@ -371,7 +371,7 @@ export default function HostelDashboard() {
             </button>
           </aside>
 
-          <main className="flex-grow-1 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0">
+          <main className="flex-grow-1 w-100 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0">
             {activeTab === 'overview' ? (
               <>
                 <div className="card hl-card p-4 mb-4" style={{ background: 'linear-gradient(135deg, #210064 0%, #8c52ff 100%)', color: '#fff' }}>

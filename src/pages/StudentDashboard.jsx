@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
 import NotificationBell from '../components/NotificationBell'
+import PhotoCropModal from '../components/PhotoCropModal'
 import ConfirmModal from '../components/ConfirmModal'
 import ModernSelect from '../components/ModernSelect'
 
@@ -37,9 +38,15 @@ export default function StudentDashboard() {
     }
   }
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const [cropFile, setCropFile] = useState(null)
 
-  const handlePhotoUpload = async (e) => {
+  const handleFileSelect = (e) => {
     const file = e.target.files?.[0]
+    if (file) setCropFile(file)
+    e.target.value = ''
+  }
+
+  const handlePhotoUpload = async (file) => {
     if (!file) return
     const publicKey = import.meta.env.VITE_IMAGEKIT_PUBLIC_KEY
     if (!publicKey) return toast.error('VITE_IMAGEKIT_PUBLIC_KEY is not configured')
@@ -61,6 +68,7 @@ export default function StudentDashboard() {
 
       await api.post('/v2/student/profile-photo', { profilePhoto: ikData.url, profilePhotoId: ikData.fileId }, { headers: { Authorization: `Bearer ${token}` } })
       toast.success('Profile photo updated')
+      setCropFile(null)
       loadMe()
     } catch (err) {
       toast.error(err.message || 'Failed to upload photo')
@@ -174,7 +182,7 @@ export default function StudentDashboard() {
   return (
     <div className="min-vh-100 hl-auth-bg d-flex flex-column">
       <nav className="sticky-top bg-white bg-opacity-75 border-bottom py-3" style={{ backdropFilter: 'blur(12px)', borderTopLeftRadius: '20px', borderTopRightRadius: '20px' }}>
-        <div className="container d-flex justify-content-between align-items-center">
+        <div className="container-fluid px-3 px-lg-4 d-flex justify-content-between align-items-center">
           <div className="d-inline-flex align-items-center gap-2" style={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
             <img src="/favicon.png" alt="hostelLog" style={{ height: '26px', width: '26px', borderRadius: '6px' }} />
             <span className="fw-bold fs-5">
@@ -251,7 +259,7 @@ export default function StudentDashboard() {
       {student.status === 'active' && (
         <div className="d-flex flex-grow-1">
           {/* Desktop Aside Nav */}
-          <aside className="d-none d-lg-flex flex-column justify-content-between bg-white border-end p-3" style={{ width: '240px', minHeight: 'calc(100vh - 65px)' }}>
+          <aside className="d-none d-lg-flex flex-column justify-content-between bg-white border-end p-3 hl-desktop-sidebar" style={{ width: '240px', position: 'sticky', top: '55px', height: 'calc(100vh - 55px)' }}>
             <div className="d-grid gap-2">
               <button
                 type="button"
@@ -288,7 +296,7 @@ export default function StudentDashboard() {
             </button>
           </aside>
 
-          <main className="flex-grow-1 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0">
+          <main className="flex-grow-1 w-100 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0">
 
           {activeTab === 'overview' ? (
             <>
@@ -315,7 +323,7 @@ export default function StudentDashboard() {
                     style={{ width: '64px', height: '64px', backgroundColor: 'rgba(255,255,255,0.16)', border: '2px solid rgba(255,255,255,0.35)', cursor: 'pointer' }}
                     title={uploadingPhoto ? 'Uploading...' : 'Click to update profile photo'}
                   >
-                    <input type="file" accept="image/*" className="d-none" onChange={handlePhotoUpload} disabled={uploadingPhoto} />
+                    <input type="file" accept="image/*" className="d-none" onChange={handleFileSelect} disabled={uploadingPhoto} />
                     {student.profilePhoto ? (
                       <img src={student.profilePhoto} alt={student.name} className="w-100 h-100 object-fit-cover" />
                     ) : (
@@ -1034,7 +1042,7 @@ export default function StudentDashboard() {
                   style={{ width: '96px', height: '96px', backgroundColor: '#f6f3fe', border: '3px solid var(--hl-primary)', cursor: 'pointer' }}
                   title={uploadingPhoto ? 'Uploading...' : 'Change profile photo'}
                 >
-                  <input type="file" accept="image/*" className="d-none" onChange={handlePhotoUpload} disabled={uploadingPhoto} />
+                  <input type="file" accept="image/*" className="d-none" onChange={handleFileSelect} disabled={uploadingPhoto} />
                   {student.profilePhoto ? (
                     <img src={student.profilePhoto} alt={student.name} className="w-100 h-100 rounded-circle object-fit-cover" />
                   ) : (
@@ -1422,7 +1430,11 @@ export default function StudentDashboard() {
                 src={previewPhoto.url}
                 alt={previewPhoto.name}
                 className="img-fluid rounded-4 shadow-lg"
-                style={{ maxHeight: '80vh', objectFit: 'contain' }}
+                style={
+                  !previewPhoto.transactionDate && !previewPhoto.bankRefNo
+                    ? { width: '100%', maxWidth: '360px', aspectRatio: '1 / 1', objectFit: 'cover' }
+                    : { maxHeight: '80vh', objectFit: 'contain' }
+                }
               />
               <div className="text-white small fw-semibold mt-2">{previewPhoto.name}</div>
               {(previewPhoto.transactionDate || previewPhoto.bankRefNo) && (
@@ -1436,6 +1448,12 @@ export default function StudentDashboard() {
           </div>
         </div>
       )}
+      <PhotoCropModal
+        file={cropFile}
+        uploading={uploadingPhoto}
+        onCancel={() => setCropFile(null)}
+        onConfirm={handlePhotoUpload}
+      />
 
       {/* Verify Payment Proof Modal */}
       {verifyProofModal && (
