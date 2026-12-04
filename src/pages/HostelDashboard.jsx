@@ -218,7 +218,7 @@ export default function HostelDashboard() {
 
   return (
     <div className="min-vh-100 hl-auth-bg d-flex flex-column">
-      <nav className="sticky-top bg-white bg-opacity-75 border-bottom py-2" style={{ backdropFilter: 'blur(12px)' }}>
+      <nav className="sticky-top bg-white bg-opacity-75 border-bottom py-2 hl-desktop-topbar" style={{ backdropFilter: 'blur(12px)' }}>
         <div className="container-fluid px-3 px-lg-4 d-flex justify-content-between align-items-center">
           <div className="d-inline-flex align-items-center gap-2" style={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
             <img src="/favicon.png" alt="hostelLog" style={{ height: '26px', width: '26px', borderRadius: '6px' }} />
@@ -366,12 +366,44 @@ export default function HostelDashboard() {
                 </button>
               </div>
             </div>
-            <button type="button" className="btn btn-outline-danger btn-sm rounded-3 py-2 fw-semibold" onClick={logout}>
-              Logout
-            </button>
+            <div className="pt-3 mt-3 border-top d-flex align-items-center justify-content-between gap-2">
+              <div
+                className="d-flex align-items-center gap-2 min-w-0"
+                style={{ cursor: 'pointer' }}
+                onClick={() => setActiveTab('settings')}
+                title="Hostel Settings"
+              >
+                <div
+                  className="rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+                  style={{ width: '36px', height: '36px', backgroundColor: 'var(--hl-primary-soft)', color: 'var(--hl-primary)', fontSize: '0.85rem' }}
+                >
+                  {(hostel.name || 'H').charAt(0).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <div className="fw-semibold small text-truncate" style={{ color: '#1e1b2e', lineHeight: 1.2 }}>
+                    {hostel.name || 'Hostel'}
+                  </div>
+                  <small className="text-muted d-block text-truncate" style={{ fontSize: '0.72rem' }}>
+                    {hostel.hostelLogId || 'Hostel Admin'}
+                  </small>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-light border-0 text-danger p-2 rounded-3 flex-shrink-0"
+                onClick={logout}
+                title="Logout"
+                aria-label="Logout"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                  <path fillRule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z"/>
+                  <path fillRule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/>
+                </svg>
+              </button>
+            </div>
           </aside>
 
-          <main className="flex-grow-1 w-100 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0">
+          <main className="flex-grow-1 w-100 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0 hl-dashboard-main">
             {activeTab === 'overview' ? (
               <>
                 <div className="card hl-card p-4 mb-4" style={{ background: 'linear-gradient(135deg, #210064 0%, #8c52ff 100%)', color: '#fff' }}>

@@ -39,6 +39,37 @@ export default function StudentDashboard() {
   }
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
   const [cropFile, setCropFile] = useState(null)
+  const [showPasswordModal, setShowPasswordModal] = useState(false)
+  const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' })
+  const [changingPassword, setChangingPassword] = useState(false)
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault()
+    if (!passwordForm.currentPassword || !passwordForm.newPassword) {
+      return toast.error('Please fill in all password fields')
+    }
+    if (passwordForm.newPassword.length < 6) {
+      return toast.error('New password must be at least 6 characters')
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      return toast.error('New passwords do not match')
+    }
+    try {
+      setChangingPassword(true)
+      const res = await api.put(
+        '/auth/change-password',
+        { currentPassword: passwordForm.currentPassword, newPassword: passwordForm.newPassword },
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+      toast.success(res.data?.message || 'Password updated successfully')
+      setShowPasswordModal(false)
+      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' })
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update password')
+    } finally {
+      setChangingPassword(false)
+    }
+  }
 
   const handleFileSelect = (e) => {
     const file = e.target.files?.[0]
@@ -181,7 +212,7 @@ export default function StudentDashboard() {
 
   return (
     <div className="min-vh-100 hl-auth-bg d-flex flex-column">
-      <nav className="sticky-top bg-white bg-opacity-75 border-bottom py-3" style={{ backdropFilter: 'blur(12px)', borderTopLeftRadius: '20px', borderTopRightRadius: '20px' }}>
+      <nav className="sticky-top bg-white bg-opacity-75 border-bottom py-3 hl-desktop-topbar" style={{ backdropFilter: 'blur(12px)', borderTopLeftRadius: '20px', borderTopRightRadius: '20px' }}>
         <div className="container-fluid px-3 px-lg-4 d-flex justify-content-between align-items-center">
           <div className="d-inline-flex align-items-center gap-2" style={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
             <img src="/favicon.png" alt="hostelLog" style={{ height: '26px', width: '26px', borderRadius: '6px' }} />
@@ -207,8 +238,8 @@ export default function StudentDashboard() {
             />
             <button className="btn btn-link text-danger border-0 p-1 text-decoration-none fw-semibold d-inline-flex align-items-center justify-content-center gap-1" style={{ height: '38px' }} onClick={logout} aria-label="Logout">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
-                <path fillRule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z"/>
-                <path fillRule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/>
+                <path fillRule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z" />
+                <path fillRule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z" />
               </svg>
               <span className="d-none d-sm-inline">Logout</span>
             </button>
@@ -260,198 +291,235 @@ export default function StudentDashboard() {
         <div className="d-flex flex-grow-1">
           {/* Desktop Aside Nav */}
           <aside className="d-none d-lg-flex flex-column justify-content-between bg-white border-end p-3 hl-desktop-sidebar" style={{ width: '240px', position: 'sticky', top: '55px', height: 'calc(100vh - 55px)' }}>
-            <div className="d-grid gap-2">
-              <button
-                type="button"
-                className={`btn text-start rounded-3 px-3 py-2 fw-semibold ${activeTab === 'overview' ? 'bg-official' : 'btn-light border-0 text-secondary'}`}
-                onClick={() => setActiveTab('overview')}
-              >
-                Overview
-              </button>
-              <button
-                type="button"
-                className={`btn text-start rounded-3 px-3 py-2 fw-semibold ${activeTab === 'hostellers' ? 'bg-official' : 'btn-light border-0 text-secondary'}`}
-                onClick={() => setActiveTab('hostellers')}
-              >
-                Hostellers
-              </button>
-              <button
-                type="button"
-                className={`btn text-start rounded-3 px-3 py-2 fw-semibold ${activeTab === 'profile' ? 'bg-official' : 'btn-light border-0 text-secondary'}`}
-                onClick={() => setActiveTab('fees')}
-              >
-                Fees
-              </button>
-              <button
-                type="button"
-                className={`btn text-start rounded-3 px-3 py-2 fw-semibold border-0 ${activeTab === 'profile' ? 'color-official' : 'btn-light bg-transparent text-secondary'}`}
-                style={activeTab === 'profile' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
-                onClick={() => setActiveTab('profile')}
-              >
-                Profile
-              </button>
-            </div>
-            <button type="button" className="btn btn-outline-danger btn-sm rounded-3 fw-semibold" onClick={logout}>
-              Logout
-            </button>
-          </aside>
-
-          <main className="flex-grow-1 w-100 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0">
-
-          {activeTab === 'overview' ? (
-            <>
-              {/* Welcome Banner */}
-              <div className="card hl-card p-4 mb-4" style={{ background: 'linear-gradient(135deg, #210064 0%, #8c52ff 100%)', color: '#fff' }}>
-                <div className="d-flex align-items-center justify-content-between gap-3">
-                  <div>
-                    <span className="badge bg-white text-dark rounded-pill px-3 py-2 mb-2 d-inline-block fw-semibold">
-                      Hosteller ID: {student.rollNo}
-                    </span>
-                    <h3 className="fw-bold mb-1 mt-1">
-                      Welcome, {(() => {
-                        const parts = (student.name || '').trim().split(/\s+/)
-                        return parts[0]?.length === 2 && parts[1] ? parts[1] : parts[0]
-                      })()}
-                    </h3>
-                    <div className="text-white-50 small">
-                      <div>{hostel?.name || 'Hostel'}</div>
-                      <div>Hostel ID: <strong className="text-white">{student.hostelLogId}</strong></div>
-                    </div>
-                  </div>
-                  <label
-                    className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden m-0"
-                    style={{ width: '64px', height: '64px', backgroundColor: 'rgba(255,255,255,0.16)', border: '2px solid rgba(255,255,255,0.35)', cursor: 'pointer' }}
-                    title={uploadingPhoto ? 'Uploading...' : 'Click to update profile photo'}
-                  >
-                    <input type="file" accept="image/*" className="d-none" onChange={handleFileSelect} disabled={uploadingPhoto} />
-                    {student.profilePhoto ? (
-                      <img src={student.profilePhoto} alt={student.name} className="w-100 h-100 object-fit-cover" />
-                    ) : (
-                      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" viewBox="0 0 16 16">
-                        <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
-                        <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/>
-                      </svg>
-                    )}
-                  </label>
-                </div>
-              </div>
-
-              {/* Attendance Control */}
-              <div className="card hl-card p-4 mx-auto" style={{ maxWidth: '520px' }}>
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                  <h6 className="fw-bold mb-0">Attendance Status</h6>
-                  <span className={`badge rounded-pill px-3 py-1 ${isPresent ? 'bg-official' : 'bg-danger'}`}>
-                    {isPresent ? 'IN HOSTEL' : 'OUT'}
-                  </span>
-                </div>
-                <div className="p-4 rounded-4 text-center mb-3" style={{ backgroundColor: isPresent ? '#f6edff' : '#fff5f5', border: '1px solid rgba(0,0,0,0.06)' }}>
-                  <div className={`display-6 fw-bold mb-1 ${isPresent ? 'color-official' : 'text-danger'}`}>
-                    {isPresent ? 'Present' : 'Absent'}
-                  </div>
-                  <small className="text-muted d-block">
-                    {student.lastStatusChange
-                      ? `From ${new Date(student.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`
-                      : 'Tap below to update your status'}
-                  </small>
-                  {student.lastUpdatedBy && (
-                    <small className="text-muted d-block mt-1" style={{ fontSize: '0.75rem' }}>
-                      (updated by {student.lastUpdatedBy})
-                    </small>
-                  )}
-                </div>
+            <div>
+              <small className="text-uppercase text-muted fw-bold d-block px-3 mb-2" style={{ fontSize: '0.68rem', letterSpacing: '0.08em' }}>Menu</small>
+              <div className="d-grid gap-1">
                 <button
-                  disabled={toggling}
-                  className={`btn w-100 py-2.5 fw-semibold rounded-3 ${isPresent ? 'btn-outline-danger' : 'bg-official'}`}
-                  onClick={toggleAttendance}
+                  type="button"
+                  className={`btn text-start rounded-3 px-3 py-2 fw-semibold d-flex align-items-center gap-2 border-0 ${activeTab === 'overview' ? 'color-official' : 'btn-light bg-transparent text-secondary'}`}
+                  style={activeTab === 'overview' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
+                  onClick={() => setActiveTab('overview')}
                 >
-                  {toggling ? 'Updating...' : isPresent ? 'Mark Absent (OUT)' : 'Mark Present (IN)'}
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5" /></svg>
+                  <span>Overview</span>
+                </button>
+                <button
+                  type="button"
+                  className={`btn text-start rounded-3 px-3 py-2 fw-semibold d-flex align-items-center gap-2 border-0 ${activeTab === 'hostellers' ? 'color-official' : 'btn-light bg-transparent text-secondary'}`}
+                  style={activeTab === 'hostellers' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
+                  onClick={() => setActiveTab('hostellers')}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5" /></svg>
+                  <span>Hostellers</span>
+                </button>
+                <button
+                  type="button"
+                  className={`btn text-start rounded-3 px-3 py-2 fw-semibold d-flex align-items-center gap-2 border-0 ${activeTab === 'fees' ? 'color-official' : 'btn-light bg-transparent text-secondary'}`}
+                  style={activeTab === 'fees' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
+                  onClick={() => setActiveTab('fees')}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v1h14V4a1 1 0 0 0-1-1zm13 4H1v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1z" /></svg>
+                  <span>Fees</span>
                 </button>
               </div>
+            </div>
+            <div
+              className="pt-3 mt-3 border-top d-flex align-items-center justify-content-between gap-2"
+              style={{ cursor: 'pointer' }}
+              onClick={() => setActiveTab('profile')}
+              title="Open My Profile"
+            >
+              <div className="d-flex align-items-center gap-2 min-w-0">
+                <div
+                  className="rounded-circle overflow-hidden d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+                  style={{ width: '36px', height: '36px', backgroundColor: 'var(--hl-primary-soft)', color: 'var(--hl-primary)', fontSize: '0.85rem' }}
+                >
+                  {student.profilePhoto ? (
+                    <img src={student.profilePhoto} alt={student.name} className="w-100 h-100 object-fit-cover" />
+                  ) : (
+                    (student.name || 'S').charAt(0).toUpperCase()
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="fw-semibold small text-truncate" style={{ color: '#1e1b2e', lineHeight: 1.2 }}>
+                    {student.name || 'Hosteller'}
+                  </div>
+                  <small className="text-muted d-block text-truncate" style={{ fontSize: '0.72rem' }}>
+                    {student.roomNumber ? `Room ${student.roomNumber}` : 'Hosteller'}
+                  </small>
+                </div>
+              </div>
+              <span className="text-secondary p-2 rounded-3 flex-shrink-0 d-inline-flex align-items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0" />
+                  <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z" />
+                </svg>
+              </span>
+            </div>
+          </aside>
 
-              {/* Live Present & Total Hostellers Cards */}
-              <div className="row g-3 mt-3 mx-auto" style={{ maxWidth: '520px' }}>
-                <div className="col-sm-6">
-                  <div className="card hl-card p-3 h-100" style={{ background: 'linear-gradient(135deg, #ebfff5 0%, #dcfaeb 100%)' }}>
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <small className="fw-semibold text-success text-uppercase">Present (Live)</small>
-                      <span className="badge bg-success rounded-pill">IN</span>
+          <main className="flex-grow-1 w-100 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0 hl-dashboard-main">
+
+            {activeTab === 'overview' ? (
+              <>
+                {/* Welcome Banner */}
+                <div className="card hl-card p-4 mb-4" style={{ background: 'linear-gradient(135deg, #210064 0%, #8c52ff 100%)', color: '#fff' }}>
+                  <div className="d-flex align-items-center justify-content-between gap-3">
+                    <div>
+                      <span className="badge bg-white text-dark rounded-pill px-3 py-2 mb-2 d-inline-block fw-semibold">
+                        Hosteller ID: {student.rollNo}
+                      </span>
+                      <h3 className="fw-bold mb-1 mt-1">
+                        Welcome, {(() => {
+                          const parts = (student.name || '').trim().split(/\s+/)
+                          return parts[0]?.length === 2 && parts[1] ? parts[1] : parts[0]
+                        })()}
+                      </h3>
+                      <div className="text-white-50 small">
+                        <div>{hostel?.name || 'Hostel'}</div>
+                        <div>Hostel ID: <strong className="text-white">{student.hostelLogId}</strong></div>
+                      </div>
                     </div>
-                    <h2 className="fw-bold mb-2 text-success">{stats?.present?.count ?? 0}</h2>
-                    <div className="small text-secondary d-grid gap-1">
-                      {Object.entries(stats?.present?.byFood || {}).map(([k, v]) => (
-                        <div key={k} className="d-flex justify-content-between">
-                          <span>{k}</span>
-                          <strong>{v}</strong>
-                        </div>
-                      ))}
+                    <label
+                      className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden m-0"
+                      style={{ width: '64px', height: '64px', backgroundColor: 'rgba(255,255,255,0.16)', border: '2px solid rgba(255,255,255,0.35)', cursor: 'pointer' }}
+                      title={uploadingPhoto ? 'Uploading...' : 'Click to update profile photo'}
+                    >
+                      <input type="file" accept="image/*" className="d-none" onChange={handleFileSelect} disabled={uploadingPhoto} />
+                      {student.profilePhoto ? (
+                        <img src={student.profilePhoto} alt={student.name} className="w-100 h-100 object-fit-cover" />
+                      ) : (
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" viewBox="0 0 16 16">
+                          <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                          <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
+                        </svg>
+                      )}
+                    </label>
+                  </div>
+                </div>
+
+                <div className="row g-4 align-items-start">
+                  <div className="col-12 col-lg-7">
+                    {/* Attendance Control */}
+                    <div className="card hl-card p-4 w-100">
+                  <div className="d-flex justify-content-between align-items-center mb-3">
+                    <h6 className="fw-bold mb-0">Attendance Status</h6>
+                    <span className={`badge rounded-pill px-3 py-1 ${isPresent ? 'bg-official' : 'bg-danger'}`}>
+                      {isPresent ? 'IN HOSTEL' : 'OUT'}
+                    </span>
+                  </div>
+                  <div className="p-4 rounded-4 text-center mb-3" style={{ backgroundColor: isPresent ? '#f6edff' : '#fff5f5', border: '1px solid rgba(0,0,0,0.06)' }}>
+                    <div className={`display-6 fw-bold mb-1 ${isPresent ? 'color-official' : 'text-danger'}`}>
+                      {isPresent ? 'Present' : 'Absent'}
+                    </div>
+                    <small className="text-muted d-block">
+                      {student.lastStatusChange
+                        ? `From ${new Date(student.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`
+                        : 'Tap below to update your status'}
+                    </small>
+                    {student.lastUpdatedBy && (
+                      <small className="text-muted d-block mt-1" style={{ fontSize: '0.75rem' }}>
+                        (updated by {student.lastUpdatedBy})
+                      </small>
+                    )}
+                  </div>
+                  <button
+                    disabled={toggling}
+                    className={`btn w-100 py-2.5 fw-semibold rounded-3 ${isPresent ? 'btn-outline-danger' : 'bg-official'}`}
+                    onClick={toggleAttendance}
+                  >
+                    {toggling ? 'Updating...' : isPresent ? 'Mark Absent (OUT)' : 'Mark Present (IN)'}
+                  </button>
+                </div>
+                  </div>
+
+                  <div className="col-12 col-lg-5">
+                    {/* Live Present & Total Hostellers Cards */}
+                    <div className="row g-3">
+                  <div className="col-sm-6">
+                    <div className="card hl-card p-3 h-100" style={{ background: 'linear-gradient(135deg, #ebfff5 0%, #dcfaeb 100%)' }}>
+                      <div className="d-flex justify-content-between align-items-center mb-2">
+                        <small className="fw-semibold text-success text-uppercase">Present (Live)</small>
+                        <span className="badge bg-success rounded-pill">IN</span>
+                      </div>
+                      <h2 className="fw-bold mb-2 text-success">{stats?.present?.count ?? 0}</h2>
+                      <div className="small text-secondary d-grid gap-1">
+                        {Object.entries(stats?.present?.byFood || {}).map(([k, v]) => (
+                          <div key={k} className="d-flex justify-content-between">
+                            <span>{k}</span>
+                            <strong>{v}</strong>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="col-sm-6">
+                    <div className="card hl-card p-3 h-100" style={{ background: 'linear-gradient(135deg, #f6edff 0%, #ede0ff 100%)' }}>
+                      <div className="d-flex justify-content-between align-items-center mb-2">
+                        <small className="fw-semibold color-official text-uppercase">Total Hostellers</small>
+                        <span className="badge bg-official rounded-pill">All</span>
+                      </div>
+                      <h2 className="fw-bold mb-2" style={{ color: '#210064' }}>{stats?.total?.count ?? 0}</h2>
+                      <div className="small text-secondary d-grid gap-1">
+                        {Object.entries(stats?.total?.byFood || {}).map(([k, v]) => (
+                          <div key={k} className="d-flex justify-content-between">
+                            <span>{k}</span>
+                            <strong>{v}</strong>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
-                <div className="col-sm-6">
-                  <div className="card hl-card p-3 h-100" style={{ background: 'linear-gradient(135deg, #f6edff 0%, #ede0ff 100%)' }}>
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <small className="fw-semibold color-official text-uppercase">Total Hostellers</small>
-                      <span className="badge bg-official rounded-pill">All</span>
-                    </div>
-                    <h2 className="fw-bold mb-2" style={{ color: '#210064' }}>{stats?.total?.count ?? 0}</h2>
-                    <div className="small text-secondary d-grid gap-1">
-                      {Object.entries(stats?.total?.byFood || {}).map(([k, v]) => (
-                        <div key={k} className="d-flex justify-content-between">
-                          <span>{k}</span>
-                          <strong>{v}</strong>
-                        </div>
-                      ))}
-                    </div>
                   </div>
                 </div>
-              </div>
             </>
-          ) : effectiveTab === 'hostellers' ? (
-            <div className="mx-auto w-100" style={{ maxWidth: '680px' }}>
-              <div className="mb-3">
-                <input
-                  type="search"
-                  className="form-control rounded-3"
-                  placeholder="Search by name, room or ID"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
-              <div className="d-flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pb-2 mb-2 w-100">
-                {[
-                  {
-                    label: 'Fees',
-                    val: paymentFilter,
-                    set: setPaymentFilter,
-                    options: [
-                      { value: 'full_paid', text: 'Full paid' },
-                      { value: 'some_due', text: 'Having due' },
-                      { value: 'nothing_paid', text: 'Nothing paid' }
-                    ]
-                  },
-                  {
-                    label: 'Status',
-                    val: statusFilter,
-                    set: setStatusFilter,
-                    options: [
-                      { value: 'IN', text: 'Present' },
-                      { value: 'OUT', text: 'Absent' }
-                    ]
-                  },
-                  {
-                    label: 'Food',
-                    val: foodFilter,
-                    set: setFoodFilter,
-                    options: [
-                      { value: 'veg', text: 'Veg' },
-                      { value: 'no_chicken', text: 'No Chicken' },
-                      { value: 'no_fish', text: 'No Fish' },
-                      { value: 'no_egg', text: 'No Egg' },
-                      { value: 'non_veg', text: 'Non-Veg' }
-                    ]
-                  },
-                  ...(student.isManager
-                    ? [
+            ) : effectiveTab === 'hostellers' ? (
+              <div className="mx-auto w-100" style={{ maxWidth: '680px' }}>
+                <div className="mb-3">
+                  <input
+                    type="search"
+                    className="form-control rounded-3"
+                    placeholder="Search by name, room or ID"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </div>
+                <div className="d-flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pb-2 mb-2 w-100">
+                  {[
+                    {
+                      label: 'Fees',
+                      val: paymentFilter,
+                      set: setPaymentFilter,
+                      options: [
+                        { value: 'full_paid', text: 'Full paid' },
+                        { value: 'some_due', text: 'Having due' },
+                        { value: 'nothing_paid', text: 'Nothing paid' }
+                      ]
+                    },
+                    {
+                      label: 'Status',
+                      val: statusFilter,
+                      set: setStatusFilter,
+                      options: [
+                        { value: 'IN', text: 'Present' },
+                        { value: 'OUT', text: 'Absent' }
+                      ]
+                    },
+                    {
+                      label: 'Food',
+                      val: foodFilter,
+                      set: setFoodFilter,
+                      options: [
+                        { value: 'veg', text: 'Veg' },
+                        { value: 'no_chicken', text: 'No Chicken' },
+                        { value: 'no_fish', text: 'No Fish' },
+                        { value: 'no_egg', text: 'No Egg' },
+                        { value: 'non_veg', text: 'Non-Veg' }
+                      ]
+                    },
+                    ...(student.isManager
+                      ? [
                         {
                           label: 'Selection',
                           val: selectFilter,
@@ -462,571 +530,624 @@ export default function StudentDashboard() {
                           ]
                         }
                       ]
-                    : [])
-                ].map((f) => {
-                  const isActive = f.val !== 'all'
-                  return (
-                    <div key={f.label} className="flex-shrink-0">
-                      <button
-                        type="button"
-                        className="btn btn-sm rounded-pill border shadow-sm d-inline-flex align-items-center gap-2 px-3 py-1 fw-semibold"
-                        style={{
-                          backgroundColor: isActive ? 'var(--hl-primary-soft)' : '#ffffff',
-                          borderColor: isActive ? 'var(--hl-primary)' : 'rgba(0,0,0,0.1)',
-                          color: isActive ? 'var(--hl-primary)' : '#4a4458',
-                          fontSize: '0.82rem'
-                        }}
-                        onClick={(e) => {
-                          const rect = e.currentTarget.getBoundingClientRect()
-                          setOpenFilter(
-                            openFilter?.label === f.label
-                              ? null
-                              : { label: f.label, top: rect.bottom + 6, left: Math.max(8, Math.min(rect.left, window.innerWidth - 180)) }
-                          )
-                        }}
-                      >
-                        <span>{isActive ? f.options.find((o) => o.value === f.val)?.text : `${f.label}: All`}</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16">
-                          <path fillRule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/>
-                        </svg>
-                      </button>
-                      {openFilter?.label === f.label && (
-                        <>
-                          <div className="position-fixed top-0 start-0 w-100 h-100" style={{ zIndex: 1059 }} onClick={() => setOpenFilter(null)} />
-                          <div
-                            className="position-fixed bg-white border rounded-4 shadow-lg p-1 d-grid gap-1"
-                            style={{ top: openFilter.top, left: openFilter.left, minWidth: '165px', zIndex: 1060 }}
-                          >
-                            <button
-                              type="button"
-                              className={`btn btn-sm text-start rounded-3 px-3 py-2 fw-semibold ${!isActive ? 'bg-official' : 'btn-light bg-transparent border-0 text-secondary'}`}
-                              onClick={() => { f.set('all'); setOpenFilter(null) }}
-                            >
-                              All
-                            </button>
-                            {f.options.map((o) => (
-                              <button
-                                key={o.value}
-                                type="button"
-                                className={`btn btn-sm text-start rounded-3 px-3 py-2 fw-semibold ${f.val === o.value ? 'bg-official' : 'btn-light bg-transparent border-0 text-secondary'}`}
-                                onClick={() => { f.set(o.value); setOpenFilter(null) }}
-                              >
-                                {o.text}
-                              </button>
-                            ))}
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
-              <div className="d-grid gap-2">
-                {hostellers
-                  .filter((h) => {
-                    const q = search.toLowerCase()
-                    const matchesSearch = !q || h.name?.toLowerCase().includes(q) || h.roomNo?.toLowerCase().includes(q) || h.rollNo?.toLowerCase().includes(q)
-                    const matchesStatus = statusFilter === 'all' || h.hostelStatus === statusFilter
-                    const pref = (h.foodPreference || '').toLowerCase()
-                    const dont = (h.dontEat || []).map((d) => d.toLowerCase())
-                    const matchesFood =
-                      foodFilter === 'all' ||
-                      (foodFilter === 'veg' && pref.includes('veg') && !pref.includes('non')) ||
-                      (foodFilter === 'non_veg' && pref.includes('non')) ||
-                      (foodFilter === 'no_chicken' && dont.some((d) => d.includes('chicken'))) ||
-                      (foodFilter === 'no_fish' && dont.some((d) => d.includes('fish'))) ||
-                      (foodFilter === 'no_egg' && dont.some((d) => d.includes('egg')))
-                    let matchesPayment = true
-                    if (paymentFilter !== 'all') {
-                      const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
-                      let payStatus = 'full_paid'
-                      if (lastTerm) {
-                        const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
-                        const paidForTerm = (data.hostelFeePayments || [])
-                          .filter((fp) => String(fp.studentId) === String(h._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
-                          .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
-                        payStatus = paidForTerm >= termTotal ? 'full_paid' : paidForTerm > 0 ? 'some_due' : 'nothing_paid'
-                      }
-                      matchesPayment = payStatus === paymentFilter
-                    }
-                    const matchesSelection =
-                      !student.isManager ||
-                      selectFilter === 'all' ||
-                      (selectFilter === 'selected' ? selectedIds.includes(h._id) : !selectedIds.includes(h._id))
-                    return matchesSearch && matchesStatus && matchesFood && matchesPayment && matchesSelection
-                  })
-                  .map((h) => {
-                    const isSelected = student.isManager && selectedIds.includes(h._id)
+                      : [])
+                  ].map((f) => {
+                    const isActive = f.val !== 'all'
                     return (
-                    <div key={h._id} className={`card hl-card p-3 ${isSelected ? 'border-dark' : ''}`} style={isSelected ? { backgroundColor: '#e5e7eb', borderColor: '#111827' } : undefined}>
-                      <div className="text-muted mb-2 d-flex align-items-center justify-content-between gap-2" style={{ fontSize: '0.75rem' }}>
-                        <div className="d-flex align-items-center gap-2">
-                          <span className={`badge rounded-pill ${h.hostelStatus === 'IN' ? 'bg-official' : 'bg-danger'}`}>
-                            {h.hostelStatus === 'IN' ? 'Present' : 'Absent'}
-                          </span>
-                          <span>from: {h.lastStatusChange ? new Date(h.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'}</span>
-                        </div>
-                        {student.isManager && (
-                          <button
-                            type="button"
-                            className={`btn btn-sm rounded-3 py-0 px-2 fw-semibold ${isSelected ? 'btn-dark' : 'btn-light border text-secondary'}`}
-                            style={{ fontSize: '0.72rem' }}
-                            onClick={() => toggleSelect(h._id)}
-                          >
-                            {isSelected ? 'Selected' : 'Select'}
-                          </button>
-                        )}
-                      </div>
-                      <div className="d-flex align-items-center justify-content-between">
-                        <div>
-                          <div
-                            className="fw-semibold color-official d-inline-flex align-items-center gap-1"
-                            style={{ cursor: 'pointer' }}
-                            onClick={() => setDetailStudent(h)}
-                          >
-                            <span>{h.name}</span>
-                            {h.isManager && <span className="badge bg-dark rounded-pill" style={{ fontSize: '0.65rem' }}>M</span>}
-                          </div>
-                          <small className="text-muted d-block">
-                            {h.roomNo ? `Room ${h.roomNo} • ` : ''}{h.department ? `${h.department} • ` : ''}{h.rollNo}
-                          </small>
-                          {h.dontEat?.length > 0 ? (
-                            <small className="text-secondary d-block mt-1" style={{ fontSize: '0.75rem' }}>
-                              Don&apos;t Eat: <span className="fw-semibold">{h.dontEat.join(', ')}</span>
-                            </small>
-                          ) : h.foodPreference ? (
-                            <small className="text-secondary d-block mt-1" style={{ fontSize: '0.75rem' }}>
-                              Food: <span className="fw-semibold">{h.foodPreference}</span>
-                            </small>
-                          ) : null}
-                        </div>
-                        <div
-                          className="rounded-circle bg-light d-flex align-items-center justify-content-center text-secondary flex-shrink-0 overflow-hidden"
-                          style={{
-                            width: '42px',
-                            height: '42px',
-                            cursor: h.profilePhoto ? 'pointer' : 'default',
-                            border: `3px solid ${(() => {
-                              const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
-                              if (!lastTerm) return '#198754'
-                              const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
-                              const paidForTerm = (data.hostelFeePayments || [])
-                                .filter((fp) => String(fp.studentId) === String(h._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
-                                .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
-                              return paidForTerm >= termTotal ? '#198754' : paidForTerm > 0 ? '#0d6efd' : '#dc3545'
-                            })()}`
-                          }}
-                          onClick={() => h.profilePhoto && setPreviewPhoto({ url: h.profilePhoto, name: h.name })}
-                        >
-                          {h.profilePhoto ? (
-                            <img src={h.profilePhoto} alt={h.name} className="w-100 h-100 object-fit-cover" />
-                          ) : (
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
-                              <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
-                              <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/>
-                            </svg>
-                          )}
-                        </div>
-                      </div>
-                      {(h.mobile || h.email) && (
-                        <div className="border-top pt-2 mt-2 d-flex justify-content-end gap-2">
-                          {h.mobile && (
-                            <>
-                              <a
-                                href={`tel:${h.mobile}`}
-                                className="btn btn-sm btn-light border rounded-3 d-inline-flex align-items-center gap-1 text-primary px-2"
-                                title="Call"
-                              >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                                  <path fillRule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z"/>
-                                </svg>
-                                <span style={{ fontSize: '0.75rem' }}>Call</span>
-                              </a>
-                              <a
-                                href={`https://wa.me/${h.mobile.replace(/[^0-9]/g, '').length === 10 ? '91' + h.mobile.replace(/[^0-9]/g, '') : h.mobile.replace(/[^0-9]/g, '')}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="btn btn-sm btn-light border rounded-3 d-inline-flex align-items-center gap-1 text-success px-2"
-                                title="WhatsApp"
-                              >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                                  <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347s-.445-1.076-.612-1.47c-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.921.81 2.054c.098.133 1.397 2.133 3.386 2.992.473.205.843.326 1.132.418.475.152.908.13 1.25.079.381-.056 1.17-.478 1.335-.94.164-.461.164-.857.114-.94-.049-.085-.182-.134-.38-.233"/>
-                                </svg>
-                                <span style={{ fontSize: '0.75rem' }}>WhatsApp</span>
-                              </a>
-                            </>
-                          )}
-                          {h.email && (
-                            <a
-                              href={`mailto:${h.email}`}
-                              className="btn btn-sm btn-light border rounded-3 d-inline-flex align-items-center gap-1 text-secondary px-2"
-                              title="Email"
-                            >
-                              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                                <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/>
-                              </svg>
-                              <span style={{ fontSize: '0.75rem' }}>Email</span>
-                            </a>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                    )
-                  })}
-              </div>
-            </div>
-          ) : effectiveTab === 'fees' ? (
-            <div className="d-grid gap-4 mx-auto" style={{ maxWidth: '680px' }}>
-              {hostel?.paymentSettings?.accountNumber && (
-                <div
-                  className="card hl-card p-3 p-md-4 d-flex flex-row align-items-center justify-content-between gap-2"
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => setShowPaymentModal(true)}
-                >
-                  <div>
-                    <div className="fw-bold">Bank Account Info</div>
-                    <div className="small text-muted">
-                      {hostel.paymentSettings.bankName} · {hostel.paymentSettings.upiId ? 'Bank & UPI QR available' : 'View bank account details'}
-                    </div>
-                  </div>
-                  <button type="button" className="btn btn-sm btn-outline-official rounded-3 px-3 fw-semibold flex-shrink-0">
-                    View
-                  </button>
-                </div>
-              )}
-
-              <div>
-                <h5 className="fw-bold mb-1">My Fee Status</h5>
-                <p className="text-muted small mb-3">Select one or more due amounts and upload payment proof</p>
-                {(() => {
-                  const feePayments = data.feePayments || []
-                  const paidKeys = new Set()
-                  const pendingKeys = new Set()
-                  for (const fp of feePayments) {
-                    const targetSet = fp.status === 'paid' ? paidKeys : fp.status === 'pending' ? pendingKeys : null
-                    if (!targetSet) continue
-                    for (const it of fp.items || []) {
-                      if (it.type === 'balance') {
-                        targetSet.add(`balance-${it.balancePaymentId}`)
-                      } else if (it.type === 'initial') {
-                        targetSet.add(`${it.feeTermId}-initial`)
-                      } else {
-                        targetSet.add(`${it.feeTermId}-add-${it.additionalIndex}`)
-                      }
-                    }
-                  }
-                  const getRowStatus = (key) => (paidKeys.has(key) ? 'paid' : pendingKeys.has(key) ? 'pending' : 'due')
-                  const formatTerm = (t) =>
-                    (t || '').split(' to ').map((m) => {
-                      const [y, mo] = m.split('-')
-                      if (!y || !mo) return m
-                      const d = new Date(Number(y), Number(mo) - 1)
-                      return `${d.toLocaleString('en-US', { month: 'short' })},${y.slice(-2)}`
-                    }).join(' to ')
-
-                  const feeRows = [...(hostel?.feeTerms || [])].reverse().flatMap((ft) => {
-                    const formattedTerm = formatTerm(ft.term)
-                    const initialKey = `${ft._id}-initial`
-                    return [
-                      ...[...(ft.additionalAmounts || [])]
-                        .map((a, idx) => {
-                          const addKey = `${ft._id}-add-${idx}`
-                          return {
-                            key: addKey,
-                            feeTermId: ft._id,
-                            additionalIndex: idx,
-                            balancePaymentId: null,
-                            term: ft.term,
-                            formattedTerm,
-                            type: 'additional',
-                            title: a.title,
-                            amount: a.amount,
-                            status: getRowStatus(addKey)
-                          }
-                        })
-                        .reverse(),
-                      {
-                        key: initialKey,
-                        feeTermId: ft._id,
-                        additionalIndex: null,
-                        balancePaymentId: null,
-                        term: ft.term,
-                        formattedTerm,
-                        type: 'initial',
-                        title: 'Hostel Fee',
-                        amount: ft.amount,
-                        status: getRowStatus(initialKey)
-                      }
-                    ]
-                  })
-
-                  for (const fp of [...feePayments].reverse()) {
-                    if (fp.status === 'paid' && Number(fp.dueAmount) > 0) {
-                      const firstItem = fp.items?.[0]
-                      const firstKey = firstItem
-                        ? firstItem.type === 'balance'
-                          ? `balance-${firstItem.balancePaymentId}`
-                          : firstItem.type === 'initial'
-                            ? `${firstItem.feeTermId}-initial`
-                            : `${firstItem.feeTermId}-add-${firstItem.additionalIndex}`
-                        : null
-                      const insertIdx = firstKey ? feeRows.findIndex((r) => r.key === firstKey) : 0
-                      const balKey = `balance-${fp._id}`
-                      const balRow = {
-                        key: balKey,
-                        feeTermId: firstItem?.feeTermId || null,
-                        additionalIndex: null,
-                        balancePaymentId: fp._id,
-                        term: firstItem?.term || '',
-                        formattedTerm: formatTerm(firstItem?.term || ''),
-                        type: 'balance',
-                        title: 'Remaining Due',
-                        amount: fp.dueAmount,
-                        status: getRowStatus(balKey)
-                      }
-                      feeRows.splice(insertIdx >= 0 ? insertIdx : 0, 0, balRow)
-                    }
-                  }
-
-                  const selectedRows = feeRows.filter((r) => selectedFeeKeys.includes(r.key) && r.status === 'due')
-                  const selectedTotal = selectedRows.reduce((sum, r) => sum + Number(r.amount || 0), 0)
-
-                  if (feeRows.length === 0) {
-                    return <div className="text-muted small text-center py-3">No fee terms configured yet.</div>
-                  }
-
-                  return (
-                    <>
-                      <div
-                        className="p-3 rounded-4 border d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 shadow-sm"
-                        style={{ backgroundColor: selectedRows.length > 0 ? 'var(--hl-primary-soft)' : '#fff' }}
-                      >
-                        <div className="small fw-semibold">
-                          {selectedRows.length > 0 ? (
-                            <span className="color-official">
-                              {selectedRows.length} selected · Total: ₹{selectedTotal}
-                            </span>
-                          ) : (
-                            <span className="text-muted">Select due row(s) to verify payment proof</span>
-                          )}
-                        </div>
+                      <div key={f.label} className="flex-shrink-0">
                         <button
                           type="button"
-                          className={`btn btn-sm rounded-3 fw-semibold px-3 py-2 d-inline-flex align-items-center gap-2 ${selectedRows.length === 0 ? 'btn-light border text-muted' : 'bg-official shadow-sm'}`}
-                          disabled={selectedRows.length === 0}
-                          onClick={() =>
-                            setVerifyProofModal({
-                              rows: selectedRows,
-                              totalAmount: selectedTotal,
-                              transactionDate: new Date().toISOString().slice(0, 10),
-                              bankRefNo: '',
-                              paidAmount: String(selectedTotal),
-                              file: null
-                            })
-                          }
+                          className="btn btn-sm rounded-pill border shadow-sm d-inline-flex align-items-center gap-2 px-3 py-1 fw-semibold"
+                          style={{
+                            backgroundColor: isActive ? 'var(--hl-primary-soft)' : '#ffffff',
+                            borderColor: isActive ? 'var(--hl-primary)' : 'rgba(0,0,0,0.1)',
+                            color: isActive ? 'var(--hl-primary)' : '#4a4458',
+                            fontSize: '0.82rem'
+                          }}
+                          onClick={(e) => {
+                            const rect = e.currentTarget.getBoundingClientRect()
+                            setOpenFilter(
+                              openFilter?.label === f.label
+                                ? null
+                                : { label: f.label, top: rect.bottom + 6, left: Math.max(8, Math.min(rect.left, window.innerWidth - 180)) }
+                            )
+                          }}
                         >
-                          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
-                            <path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/>
-                            <path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
+                          <span>{isActive ? f.options.find((o) => o.value === f.val)?.text : `${f.label}: All`}</span>
+                          <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16">
+                            <path fillRule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708" />
                           </svg>
-                          <span>Verify Payment Proof</span>
                         </button>
-                      </div>
-
-                      <div className="d-grid gap-2">
-                        {feeRows.filter((r) => r.status === 'due').map((row) => {
-                          const checked = selectedFeeKeys.includes(row.key)
-                          return (
-                            <label
-                              key={row.key}
-                              className={`p-3 rounded-3 border d-flex align-items-center justify-content-between gap-2 m-0 ${checked ? 'bg-white border-primary' : 'bg-light'}`}
-                              style={{ cursor: 'pointer' }}
+                        {openFilter?.label === f.label && (
+                          <>
+                            <div className="position-fixed top-0 start-0 w-100 h-100" style={{ zIndex: 1059 }} onClick={() => setOpenFilter(null)} />
+                            <div
+                              className="position-fixed bg-white border rounded-4 shadow-lg p-1 d-grid gap-1"
+                              style={{ top: openFilter.top, left: openFilter.left, minWidth: '165px', zIndex: 1060 }}
                             >
-                              <div className="d-flex align-items-center gap-3 min-w-0">
-                                <input
-                                  type="checkbox"
-                                  className="form-check-input m-0 flex-shrink-0"
-                                  checked={checked}
-                                  onChange={() =>
-                                    setSelectedFeeKeys((prev) =>
-                                      prev.includes(row.key) ? prev.filter((k) => k !== row.key) : [...prev, row.key]
-                                    )
-                                  }
-                                />
-                                <div className="min-w-0">
-                                  <div className="fw-bold">₹{row.amount}</div>
-                                  <div className="d-flex flex-wrap align-items-center gap-2 mt-1">
-                                    <span className="badge bg-white text-secondary border rounded-pill px-2 py-1 text-capitalize">
-                                      {row.type}
-                                    </span>
-                                    <span className="small text-muted">{row.formattedTerm}</span>
-                                  </div>
-                                </div>
-                              </div>
-                              <span className="badge rounded-pill px-2 py-1 text-uppercase flex-shrink-0 bg-warning text-dark" style={{ fontSize: '0.68rem' }}>
-                                due
-                              </span>
-                            </label>
-                          )
-                        })}
+                              <button
+                                type="button"
+                                className={`btn btn-sm text-start rounded-3 px-3 py-2 fw-semibold ${!isActive ? 'bg-official' : 'btn-light bg-transparent border-0 text-secondary'}`}
+                                onClick={() => { f.set('all'); setOpenFilter(null) }}
+                              >
+                                All
+                              </button>
+                              {f.options.map((o) => (
+                                <button
+                                  key={o.value}
+                                  type="button"
+                                  className={`btn btn-sm text-start rounded-3 px-3 py-2 fw-semibold ${f.val === o.value ? 'bg-official' : 'btn-light bg-transparent border-0 text-secondary'}`}
+                                  onClick={() => { f.set(o.value); setOpenFilter(null) }}
+                                >
+                                  {o.text}
+                                </button>
+                              ))}
+                            </div>
+                          </>
+                        )}
                       </div>
-
-                      {feeRows.some((r) => r.status === 'pending') && (
-                        <div className="mt-4">
-                          <h6 className="fw-bold text-secondary mb-2">Under Verification</h6>
-                          <div className="d-grid gap-2">
-                            {feeRows
-                              .filter((r) => r.status === 'pending')
-                              .map((row) => {
-                                const matchingFp = feePayments.find(
-                                  (fp) =>
-                                    fp.status === 'pending' &&
-                                    (fp.items || []).some((it) =>
-                                      row.type === 'balance'
-                                        ? it.type === 'balance' && String(it.balancePaymentId) === String(row.balancePaymentId)
-                                        : row.type === 'initial'
-                                          ? it.type === 'initial' && String(it.feeTermId) === String(row.feeTermId)
-                                          : it.type === 'additional' &&
-                                            String(it.feeTermId) === String(row.feeTermId) &&
-                                            it.additionalIndex === row.additionalIndex
-                                    )
-                                )
-                                return (
-                                  <div
-                                    key={row.key}
-                                    className="p-3 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2"
-                                  >
-                                    <div className="min-w-0">
-                                      <div className="d-flex flex-wrap align-items-baseline gap-2">
-                                        {matchingFp && Number(matchingFp.paidAmount) < Number(matchingFp.totalAmount) ? (
-                                          <>
-                                            <span className="fw-bold text-dark">₹{matchingFp.paidAmount}</span>
-                                            <span className="small text-danger text-decoration-line-through">₹{row.amount}</span>
-                                          </>
-                                        ) : (
-                                          <span className="fw-bold">₹{row.amount}</span>
-                                        )}
-                                        <span className="small text-muted">{row.formattedTerm}</span>
-                                      </div>
-                                      {matchingFp?.transactionDate && (
-                                        <div className="small text-muted mt-1">
-                                          Payment Date: {(() => {
-                                            const [y, m, d] = matchingFp.transactionDate.split('-')
-                                            if (!y || !m || !d) return matchingFp.transactionDate
-                                            const dt = new Date(Number(y), Number(m) - 1, Number(d))
-                                            return `${d}-${dt.toLocaleString('en-US', { month: 'short' })}-${y}`
-                                          })()}
-                                        </div>
-                                      )}
-                                      {matchingFp?.bankRefNo && (
-                                        <div className="small text-muted mt-1">Ref. No.: {matchingFp.bankRefNo}</div>
-                                      )}
-                                    </div>
-                                    <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0">
-                                      <span className="badge rounded-pill px-2 py-1 text-uppercase bg-info text-dark" style={{ fontSize: '0.68rem' }}>
-                                        pending
-                                      </span>
-                                      {matchingFp?.proofUrl && (
-                                        <button
-                                          type="button"
-                                          className="btn btn-sm btn-outline-official rounded-3 px-2 py-1 fw-semibold"
-                                          onClick={() =>
-                                            setPreviewPhoto({
-                                              url: matchingFp.proofUrl,
-                                              name: `Payment Proof · ₹${matchingFp.paidAmount || row.amount}`,
-                                              transactionDate: matchingFp.transactionDate,
-                                              bankRefNo: matchingFp.bankRefNo
-                                            })
-                                          }
-                                        >
-                                          View Proof
-                                        </button>
-                                      )}
-                                    </div>
-                                  </div>
-                                )
-                              })}
+                    )
+                  })}
+                </div>
+                <div className="d-grid gap-2">
+                  {hostellers
+                    .filter((h) => {
+                      const q = search.toLowerCase()
+                      const matchesSearch = !q || h.name?.toLowerCase().includes(q) || h.roomNo?.toLowerCase().includes(q) || h.rollNo?.toLowerCase().includes(q)
+                      const matchesStatus = statusFilter === 'all' || h.hostelStatus === statusFilter
+                      const pref = (h.foodPreference || '').toLowerCase()
+                      const dont = (h.dontEat || []).map((d) => d.toLowerCase())
+                      const matchesFood =
+                        foodFilter === 'all' ||
+                        (foodFilter === 'veg' && pref.includes('veg') && !pref.includes('non')) ||
+                        (foodFilter === 'non_veg' && pref.includes('non')) ||
+                        (foodFilter === 'no_chicken' && dont.some((d) => d.includes('chicken'))) ||
+                        (foodFilter === 'no_fish' && dont.some((d) => d.includes('fish'))) ||
+                        (foodFilter === 'no_egg' && dont.some((d) => d.includes('egg')))
+                      let matchesPayment = true
+                      if (paymentFilter !== 'all') {
+                        const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
+                        let payStatus = 'full_paid'
+                        if (lastTerm) {
+                          const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
+                          const paidForTerm = (data.hostelFeePayments || [])
+                            .filter((fp) => String(fp.studentId) === String(h._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
+                            .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
+                          payStatus = paidForTerm >= termTotal ? 'full_paid' : paidForTerm > 0 ? 'some_due' : 'nothing_paid'
+                        }
+                        matchesPayment = payStatus === paymentFilter
+                      }
+                      const matchesSelection =
+                        !student.isManager ||
+                        selectFilter === 'all' ||
+                        (selectFilter === 'selected' ? selectedIds.includes(h._id) : !selectedIds.includes(h._id))
+                      return matchesSearch && matchesStatus && matchesFood && matchesPayment && matchesSelection
+                    })
+                    .map((h) => {
+                      const isSelected = student.isManager && selectedIds.includes(h._id)
+                      return (
+                        <div key={h._id} className={`card hl-card p-3 ${isSelected ? 'border-dark' : ''}`} style={isSelected ? { backgroundColor: '#e5e7eb', borderColor: '#111827' } : undefined}>
+                          <div className="text-muted mb-2 d-flex align-items-center justify-content-between gap-2" style={{ fontSize: '0.75rem' }}>
+                            <div className="d-flex align-items-center gap-2">
+                              <span className={`badge rounded-pill ${h.hostelStatus === 'IN' ? 'bg-official' : 'bg-danger'}`}>
+                                {h.hostelStatus === 'IN' ? 'Present' : 'Absent'}
+                              </span>
+                              <span>from: {h.lastStatusChange ? new Date(h.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'}</span>
+                            </div>
+                            {student.isManager && (
+                              <button
+                                type="button"
+                                className={`btn btn-sm rounded-3 py-0 px-2 fw-semibold ${isSelected ? 'btn-dark' : 'btn-light border text-secondary'}`}
+                                style={{ fontSize: '0.72rem' }}
+                                onClick={() => toggleSelect(h._id)}
+                              >
+                                {isSelected ? 'Selected' : 'Select'}
+                              </button>
+                            )}
                           </div>
+                          <div className="d-flex align-items-center justify-content-between">
+                            <div>
+                              <div
+                                className="fw-semibold color-official d-inline-flex align-items-center gap-1"
+                                style={{ cursor: 'pointer' }}
+                                onClick={() => setDetailStudent(h)}
+                              >
+                                <span>{h.name}</span>
+                                {h.isManager && <span className="badge bg-dark rounded-pill" style={{ fontSize: '0.65rem' }}>M</span>}
+                              </div>
+                              <small className="text-muted d-block">
+                                {h.roomNo ? `Room ${h.roomNo} • ` : ''}{h.department ? `${h.department} • ` : ''}{h.rollNo}
+                              </small>
+                              {h.dontEat?.length > 0 ? (
+                                <small className="text-secondary d-block mt-1" style={{ fontSize: '0.75rem' }}>
+                                  Don&apos;t Eat: <span className="fw-semibold">{h.dontEat.join(', ')}</span>
+                                </small>
+                              ) : h.foodPreference ? (
+                                <small className="text-secondary d-block mt-1" style={{ fontSize: '0.75rem' }}>
+                                  Food: <span className="fw-semibold">{h.foodPreference}</span>
+                                </small>
+                              ) : null}
+                            </div>
+                            <div
+                              className="rounded-circle bg-light d-flex align-items-center justify-content-center text-secondary flex-shrink-0 overflow-hidden"
+                              style={{
+                                width: '42px',
+                                height: '42px',
+                                cursor: h.profilePhoto ? 'pointer' : 'default',
+                                border: `3px solid ${(() => {
+                                  const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
+                                  if (!lastTerm) return '#198754'
+                                  const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
+                                  const paidForTerm = (data.hostelFeePayments || [])
+                                    .filter((fp) => String(fp.studentId) === String(h._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
+                                    .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
+                                  return paidForTerm >= termTotal ? '#198754' : paidForTerm > 0 ? '#0d6efd' : '#dc3545'
+                                })()}`
+                              }}
+                              onClick={() => h.profilePhoto && setPreviewPhoto({ url: h.profilePhoto, name: h.name })}
+                            >
+                              {h.profilePhoto ? (
+                                <img src={h.profilePhoto} alt={h.name} className="w-100 h-100 object-fit-cover" />
+                              ) : (
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                  <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                                  <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
+                                </svg>
+                              )}
+                            </div>
+                          </div>
+                          {(h.mobile || h.email) && (
+                            <div className="border-top pt-2 mt-2 d-flex justify-content-end gap-2">
+                              {h.mobile && (
+                                <>
+                                  <a
+                                    href={`tel:${h.mobile}`}
+                                    className="btn btn-sm btn-light border rounded-3 d-inline-flex align-items-center gap-1 text-primary px-2"
+                                    title="Call"
+                                  >
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                                      <path fillRule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z" />
+                                    </svg>
+                                    <span style={{ fontSize: '0.75rem' }}>Call</span>
+                                  </a>
+                                  <a
+                                    href={`https://wa.me/${h.mobile.replace(/[^0-9]/g, '').length === 10 ? '91' + h.mobile.replace(/[^0-9]/g, '') : h.mobile.replace(/[^0-9]/g, '')}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="btn btn-sm btn-light border rounded-3 d-inline-flex align-items-center gap-1 text-success px-2"
+                                    title="WhatsApp"
+                                  >
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                                      <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347s-.445-1.076-.612-1.47c-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.921.81 2.054c.098.133 1.397 2.133 3.386 2.992.473.205.843.326 1.132.418.475.152.908.13 1.25.079.381-.056 1.17-.478 1.335-.94.164-.461.164-.857.114-.94-.049-.085-.182-.134-.38-.233" />
+                                    </svg>
+                                    <span style={{ fontSize: '0.75rem' }}>WhatsApp</span>
+                                  </a>
+                                </>
+                              )}
+                              {h.email && (
+                                <a
+                                  href={`mailto:${h.email}`}
+                                  className="btn btn-sm btn-light border rounded-3 d-inline-flex align-items-center gap-1 text-secondary px-2"
+                                  title="Email"
+                                >
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z" />
+                                  </svg>
+                                  <span style={{ fontSize: '0.75rem' }}>Email</span>
+                                </a>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
+                </div>
+              </div>
+            ) : effectiveTab === 'fees' ? (
+              <div className="d-grid gap-4 mx-auto hl-fees-grid" style={{ maxWidth: '680px' }}>
+                {hostel?.paymentSettings?.accountNumber && (
+                  <>
+                    {/* Mobile/Tablet: Modal Opener */}
+                    <div
+                      className="card hl-card p-3 p-md-4 d-flex d-lg-none flex-row align-items-center justify-content-between gap-2"
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => setShowPaymentModal(true)}
+                    >
+                      <div>
+                        <div className="fw-bold">Bank Account Info</div>
+                        <div className="small text-muted">
+                          {hostel.paymentSettings.bankName} · {hostel.paymentSettings.upiId ? 'Bank & UPI QR available' : 'View bank account details'}
+                        </div>
+                      </div>
+                      <span className="btn btn-sm btn-outline-official rounded-3 px-3">View</span>
+                    </div>
+
+                    {/* Large Screen: Inline Bank Account Info */}
+                    <div className="card hl-card p-4 d-none d-lg-block">
+                      <div className="mb-3">
+                        <h5 className="fw-bold mb-0">Bank Account Info</h5>
+                        <small className="text-muted">{hostel.name}</small>
+                      </div>
+                      <div className="p-3 rounded-3 bg-light border d-grid gap-2">
+                        {[
+                          ['Account Name', hostel.paymentSettings.accountName],
+                          ['Account Number', hostel.paymentSettings.accountNumber],
+                          ['IFSC Code', hostel.paymentSettings.ifsc],
+                          ['Bank Name', hostel.paymentSettings.bankName],
+                          ['Branch Name', hostel.paymentSettings.branchName],
+                          ...(hostel.paymentSettings.upiId ? [['UPI ID', hostel.paymentSettings.upiId]] : [])
+                        ].map(([label, val]) => (
+                          <div key={label} className="d-flex justify-content-between align-items-center py-1 border-bottom">
+                            <span className="text-muted small">{label}</span>
+                            <span className="fw-semibold text-end text-break ms-3 d-inline-flex align-items-center gap-2">
+                              <span>{val}</span>
+                              {(label === 'Account Number' || label === 'UPI ID') && (
+                                <button
+                                  type="button"
+                                  className="btn btn-sm btn-link color-official p-0 border-0 d-inline-flex align-items-center"
+                                  title={`Copy ${label}`}
+                                  aria-label={`Copy ${label}`}
+                                  onClick={() => {
+                                    navigator.clipboard.writeText(val)
+                                    toast.success(`${label} copied`)
+                                  }}
+                                >
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                                    <path fillRule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z" />
+                                  </svg>
+                                </button>
+                              )}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      {hostel.paymentSettings.upiId && (
+                        <div className="text-center mt-3 pt-3 border-top">
+                          <div className="small text-muted mb-2">Scan to pay via UPI</div>
+                          <img
+                            src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(`upi://pay?pa=${hostel.paymentSettings.upiId}&pn=${hostel.paymentSettings.accountName || hostel.name || 'Hostel'}`)}`}
+                            alt="UPI QR Code"
+                            className="rounded-3 border bg-white p-2"
+                            style={{ width: '160px', height: '160px' }}
+                          />
                         </div>
                       )}
+                    </div>
+                  </>
+                )}
 
-                      {feeRows.some((r) => r.status === 'paid') && (
-                        <div className="mt-4">
-                          <h6 className="fw-bold text-secondary mb-2">Verified Fees</h6>
-                          <div className="d-grid gap-2">
-                            {feeRows
-                              .filter((r) => r.status === 'paid')
-                              .map((row) => {
-                                const matchingFp = feePayments.find(
-                                  (fp) =>
-                                    fp.status === 'paid' &&
-                                    (fp.items || []).some((it) =>
-                                      row.type === 'balance'
-                                        ? it.type === 'balance' && String(it.balancePaymentId) === String(row.balancePaymentId)
-                                        : row.type === 'initial'
-                                          ? it.type === 'initial' && String(it.feeTermId) === String(row.feeTermId)
-                                          : it.type === 'additional' &&
-                                            String(it.feeTermId) === String(row.feeTermId) &&
-                                            it.additionalIndex === row.additionalIndex
-                                    )
-                                )
-                                return (
-                                  <div
-                                    key={row.key}
-                                    className="p-3 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2"
-                                  >
-                                    <div className="min-w-0">
-                                      <div className="d-flex flex-wrap align-items-baseline gap-2">
-                                        {matchingFp && Number(matchingFp.paidAmount) < Number(matchingFp.totalAmount) ? (
-                                          <>
-                                            <span className="fw-bold text-dark">₹{matchingFp.paidAmount}</span>
-                                            <span className="small text-danger text-decoration-line-through">₹{row.amount}</span>
-                                          </>
-                                        ) : (
-                                          <span className="fw-bold">₹{row.amount}</span>
-                                        )}
-                                        <span className="small text-muted">{row.formattedTerm}</span>
-                                      </div>
-                                      {matchingFp?.transactionDate && (
-                                        <div className="small text-muted mt-1">
-                                          Payment Date: {(() => {
-                                            const [y, m, d] = matchingFp.transactionDate.split('-')
-                                            if (!y || !m || !d) return matchingFp.transactionDate
-                                            const dt = new Date(Number(y), Number(m) - 1, Number(d))
-                                            return `${d}-${dt.toLocaleString('en-US', { month: 'short' })}-${y}`
-                                          })()}
-                                        </div>
-                                      )}
-                                      {matchingFp?.bankRefNo && (
-                                        <div className="small text-muted mt-1">Ref. No.: {matchingFp.bankRefNo}</div>
-                                      )}
-                                    </div>
-                                    <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0">
-                                      <span className="badge rounded-pill px-2 py-1 text-uppercase bg-success" style={{ fontSize: '0.68rem' }}>
-                                        paid
+                <div>
+                  <h5 className="fw-bold mb-1">My Fee Status</h5>
+                  <p className="text-muted small mb-3">Select one or more due amounts and upload payment proof</p>
+                  {(() => {
+                    const feePayments = data.feePayments || []
+                    const paidKeys = new Set()
+                    const pendingKeys = new Set()
+                    for (const fp of feePayments) {
+                      const targetSet = fp.status === 'paid' ? paidKeys : fp.status === 'pending' ? pendingKeys : null
+                      if (!targetSet) continue
+                      for (const it of fp.items || []) {
+                        if (it.type === 'balance') {
+                          targetSet.add(`balance-${it.balancePaymentId}`)
+                        } else if (it.type === 'initial') {
+                          targetSet.add(`${it.feeTermId}-initial`)
+                        } else {
+                          targetSet.add(`${it.feeTermId}-add-${it.additionalIndex}`)
+                        }
+                      }
+                    }
+                    const getRowStatus = (key) => (paidKeys.has(key) ? 'paid' : pendingKeys.has(key) ? 'pending' : 'due')
+                    const formatTerm = (t) =>
+                      (t || '').split(' to ').map((m) => {
+                        const [y, mo] = m.split('-')
+                        if (!y || !mo) return m
+                        const d = new Date(Number(y), Number(mo) - 1)
+                        return `${d.toLocaleString('en-US', { month: 'short' })},${y.slice(-2)}`
+                      }).join(' to ')
+
+                    const feeRows = [...(hostel?.feeTerms || [])].reverse().flatMap((ft) => {
+                      const formattedTerm = formatTerm(ft.term)
+                      const initialKey = `${ft._id}-initial`
+                      return [
+                        ...[...(ft.additionalAmounts || [])]
+                          .map((a, idx) => {
+                            const addKey = `${ft._id}-add-${idx}`
+                            return {
+                              key: addKey,
+                              feeTermId: ft._id,
+                              additionalIndex: idx,
+                              balancePaymentId: null,
+                              term: ft.term,
+                              formattedTerm,
+                              type: 'additional',
+                              title: a.title,
+                              amount: a.amount,
+                              status: getRowStatus(addKey)
+                            }
+                          })
+                          .reverse(),
+                        {
+                          key: initialKey,
+                          feeTermId: ft._id,
+                          additionalIndex: null,
+                          balancePaymentId: null,
+                          term: ft.term,
+                          formattedTerm,
+                          type: 'initial',
+                          title: 'Hostel Fee',
+                          amount: ft.amount,
+                          status: getRowStatus(initialKey)
+                        }
+                      ]
+                    })
+
+                    for (const fp of [...feePayments].reverse()) {
+                      if (fp.status === 'paid' && Number(fp.dueAmount) > 0) {
+                        const firstItem = fp.items?.[0]
+                        const firstKey = firstItem
+                          ? firstItem.type === 'balance'
+                            ? `balance-${firstItem.balancePaymentId}`
+                            : firstItem.type === 'initial'
+                              ? `${firstItem.feeTermId}-initial`
+                              : `${firstItem.feeTermId}-add-${firstItem.additionalIndex}`
+                          : null
+                        const insertIdx = firstKey ? feeRows.findIndex((r) => r.key === firstKey) : 0
+                        const balKey = `balance-${fp._id}`
+                        const balRow = {
+                          key: balKey,
+                          feeTermId: firstItem?.feeTermId || null,
+                          additionalIndex: null,
+                          balancePaymentId: fp._id,
+                          term: firstItem?.term || '',
+                          formattedTerm: formatTerm(firstItem?.term || ''),
+                          type: 'balance',
+                          title: 'Remaining Due',
+                          amount: fp.dueAmount,
+                          status: getRowStatus(balKey)
+                        }
+                        feeRows.splice(insertIdx >= 0 ? insertIdx : 0, 0, balRow)
+                      }
+                    }
+
+                    const selectedRows = feeRows.filter((r) => selectedFeeKeys.includes(r.key) && r.status === 'due')
+                    const selectedTotal = selectedRows.reduce((sum, r) => sum + Number(r.amount || 0), 0)
+
+                    if (feeRows.length === 0) {
+                      return <div className="text-muted small text-center py-3">No fee terms configured yet.</div>
+                    }
+
+                    return (
+                      <>
+                        <div
+                          className="p-3 rounded-4 border d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 shadow-sm"
+                          style={{ backgroundColor: selectedRows.length > 0 ? 'var(--hl-primary-soft)' : '#fff' }}
+                        >
+                          <div className="small fw-semibold">
+                            {selectedRows.length > 0 ? (
+                              <span className="color-official">
+                                {selectedRows.length} selected · Total: ₹{selectedTotal}
+                              </span>
+                            ) : (
+                              <span className="text-muted">Select due row(s) to verify payment proof</span>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            className={`btn btn-sm rounded-3 fw-semibold px-3 py-2 d-inline-flex align-items-center gap-2 ${selectedRows.length === 0 ? 'btn-light border text-muted' : 'bg-official shadow-sm'}`}
+                            disabled={selectedRows.length === 0}
+                            onClick={() =>
+                              setVerifyProofModal({
+                                rows: selectedRows,
+                                totalAmount: selectedTotal,
+                                transactionDate: new Date().toISOString().slice(0, 10),
+                                bankRefNo: '',
+                                paidAmount: String(selectedTotal),
+                                file: null
+                              })
+                            }
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+                              <path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56" />
+                              <path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0" />
+                            </svg>
+                            <span>Verify Payment Proof</span>
+                          </button>
+                        </div>
+
+                        <div className="d-grid gap-2">
+                          {feeRows.filter((r) => r.status === 'due').map((row) => {
+                            const checked = selectedFeeKeys.includes(row.key)
+                            return (
+                              <label
+                                key={row.key}
+                                className={`p-3 rounded-3 border d-flex align-items-center justify-content-between gap-2 m-0 ${checked ? 'bg-white border-primary' : 'bg-light'}`}
+                                style={{ cursor: 'pointer' }}
+                              >
+                                <div className="d-flex align-items-center gap-3 min-w-0">
+                                  <input
+                                    type="checkbox"
+                                    className="form-check-input m-0 flex-shrink-0"
+                                    checked={checked}
+                                    onChange={() =>
+                                      setSelectedFeeKeys((prev) =>
+                                        prev.includes(row.key) ? prev.filter((k) => k !== row.key) : [...prev, row.key]
+                                      )
+                                    }
+                                  />
+                                  <div className="min-w-0">
+                                    <div className="fw-bold">₹{row.amount}</div>
+                                    <div className="d-flex flex-wrap align-items-center gap-2 mt-1">
+                                      <span className="badge bg-white text-secondary border rounded-pill px-2 py-1 text-capitalize">
+                                        {row.type}
                                       </span>
-                                      {matchingFp?.proofUrl && (
-                                        <button
-                                          type="button"
-                                          className="btn btn-sm btn-outline-official rounded-3 px-2 py-1 fw-semibold"
-                                          onClick={() =>
-                                            setPreviewPhoto({
-                                              url: matchingFp.proofUrl,
-                                              name: `Payment Proof · ₹${matchingFp.paidAmount || row.amount}`,
-                                              transactionDate: matchingFp.transactionDate,
-                                              bankRefNo: matchingFp.bankRefNo
-                                            })
-                                          }
-                                        >
-                                          View Proof
-                                        </button>
-                                      )}
+                                      <span className="small text-muted">{row.formattedTerm}</span>
                                     </div>
                                   </div>
-                                )
-                              })}
-                          </div>
+                                </div>
+                                <span className="badge rounded-pill px-2 py-1 text-uppercase flex-shrink-0 bg-warning text-dark" style={{ fontSize: '0.68rem' }}>
+                                  due
+                                </span>
+                              </label>
+                            )
+                          })}
                         </div>
+
+                        {feeRows.some((r) => r.status === 'pending') && (
+                          <div className="mt-4">
+                            <h6 className="fw-bold text-secondary mb-2">Under Verification</h6>
+                            <div className="d-grid gap-2">
+                              {feeRows
+                                .filter((r) => r.status === 'pending')
+                                .map((row) => {
+                                  const matchingFp = feePayments.find(
+                                    (fp) =>
+                                      fp.status === 'pending' &&
+                                      (fp.items || []).some((it) =>
+                                        row.type === 'balance'
+                                          ? it.type === 'balance' && String(it.balancePaymentId) === String(row.balancePaymentId)
+                                          : row.type === 'initial'
+                                            ? it.type === 'initial' && String(it.feeTermId) === String(row.feeTermId)
+                                            : it.type === 'additional' &&
+                                            String(it.feeTermId) === String(row.feeTermId) &&
+                                            it.additionalIndex === row.additionalIndex
+                                      )
+                                  )
+                                  return (
+                                    <div
+                                      key={row.key}
+                                      className="p-3 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2"
+                                    >
+                                      <div className="min-w-0">
+                                        <div className="d-flex flex-wrap align-items-baseline gap-2">
+                                          {matchingFp && Number(matchingFp.paidAmount) < Number(matchingFp.totalAmount) ? (
+                                            <>
+                                              <span className="fw-bold text-dark">₹{matchingFp.paidAmount}</span>
+                                              <span className="small text-danger text-decoration-line-through">₹{row.amount}</span>
+                                            </>
+                                          ) : (
+                                            <span className="fw-bold">₹{row.amount}</span>
+                                          )}
+                                          <span className="small text-muted">{row.formattedTerm}</span>
+                                        </div>
+                                        {matchingFp?.transactionDate && (
+                                          <div className="small text-muted mt-1">
+                                            Payment Date: {(() => {
+                                              const [y, m, d] = matchingFp.transactionDate.split('-')
+                                              if (!y || !m || !d) return matchingFp.transactionDate
+                                              const dt = new Date(Number(y), Number(m) - 1, Number(d))
+                                              return `${d}-${dt.toLocaleString('en-US', { month: 'short' })}-${y}`
+                                            })()}
+                                          </div>
+                                        )}
+                                        {matchingFp?.bankRefNo && (
+                                          <div className="small text-muted mt-1">Ref. No.: {matchingFp.bankRefNo}</div>
+                                        )}
+                                      </div>
+                                      <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+                                        <span className="badge rounded-pill px-2 py-1 text-uppercase bg-info text-dark" style={{ fontSize: '0.68rem' }}>
+                                          pending
+                                        </span>
+                                        {matchingFp?.proofUrl && (
+                                          <button
+                                            type="button"
+                                            className="btn btn-sm btn-outline-official rounded-3 px-2 py-1 fw-semibold"
+                                            onClick={() =>
+                                              setPreviewPhoto({
+                                                url: matchingFp.proofUrl,
+                                                name: `Payment Proof · ₹${matchingFp.paidAmount || row.amount}`,
+                                                transactionDate: matchingFp.transactionDate,
+                                                bankRefNo: matchingFp.bankRefNo
+                                              })
+                                            }
+                                          >
+                                            View Proof
+                                          </button>
+                                        )}
+                                      </div>
+                                    </div>
+                                  )
+                                })}
+                            </div>
+                          </div>
+                        )}
+
+                        {feeRows.some((r) => r.status === 'paid') && (
+                          <div className="mt-4">
+                            <h6 className="fw-bold text-secondary mb-2">Verified Fees</h6>
+                            <div className="d-grid gap-2">
+                              {feeRows
+                                .filter((r) => r.status === 'paid')
+                                .map((row) => {
+                                  const matchingFp = feePayments.find(
+                                    (fp) =>
+                                      fp.status === 'paid' &&
+                                      (fp.items || []).some((it) =>
+                                        row.type === 'balance'
+                                          ? it.type === 'balance' && String(it.balancePaymentId) === String(row.balancePaymentId)
+                                          : row.type === 'initial'
+                                            ? it.type === 'initial' && String(it.feeTermId) === String(row.feeTermId)
+                                            : it.type === 'additional' &&
+                                            String(it.feeTermId) === String(row.feeTermId) &&
+                                            it.additionalIndex === row.additionalIndex
+                                      )
+                                  )
+                                  return (
+                                    <div
+                                      key={row.key}
+                                      className="p-3 rounded-3 border bg-light d-flex align-items-center justify-content-between gap-2"
+                                    >
+                                      <div className="min-w-0">
+                                        <div className="d-flex flex-wrap align-items-baseline gap-2">
+                                          {matchingFp && Number(matchingFp.paidAmount) < Number(matchingFp.totalAmount) ? (
+                                            <>
+                                              <span className="fw-bold text-dark">₹{matchingFp.paidAmount}</span>
+                                              <span className="small text-danger text-decoration-line-through">₹{row.amount}</span>
+                                            </>
+                                          ) : (
+                                            <span className="fw-bold">₹{row.amount}</span>
+                                          )}
+                                          <span className="small text-muted">{row.formattedTerm}</span>
+                                        </div>
+                                        {matchingFp?.transactionDate && (
+                                          <div className="small text-muted mt-1">
+                                            Payment Date: {(() => {
+                                              const [y, m, d] = matchingFp.transactionDate.split('-')
+                                              if (!y || !m || !d) return matchingFp.transactionDate
+                                              const dt = new Date(Number(y), Number(m) - 1, Number(d))
+                                              return `${d}-${dt.toLocaleString('en-US', { month: 'short' })}-${y}`
+                                            })()}
+                                          </div>
+                                        )}
+                                        {matchingFp?.bankRefNo && (
+                                          <div className="small text-muted mt-1">Ref. No.: {matchingFp.bankRefNo}</div>
+                                        )}
+                                      </div>
+                                      <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+                                        <span className="badge rounded-pill px-2 py-1 text-uppercase bg-success" style={{ fontSize: '0.68rem' }}>
+                                          paid
+                                        </span>
+                                        {matchingFp?.proofUrl && (
+                                          <button
+                                            type="button"
+                                            className="btn btn-sm btn-outline-official rounded-3 px-2 py-1 fw-semibold"
+                                            onClick={() =>
+                                              setPreviewPhoto({
+                                                url: matchingFp.proofUrl,
+                                                name: `Payment Proof · ₹${matchingFp.paidAmount || row.amount}`,
+                                                transactionDate: matchingFp.transactionDate,
+                                                bankRefNo: matchingFp.bankRefNo
+                                              })
+                                            }
+                                          >
+                                            View Proof
+                                          </button>
+                                        )}
+                                      </div>
+                                    </div>
+                                  )
+                                })}
+                            </div>
+                          </div>
                       )}
                     </>
                   )
@@ -1034,8 +1155,9 @@ export default function StudentDashboard() {
               </div>
             </div>
           ) : (
-            <>
-            <div className="card hl-card p-4 p-md-5 mx-auto" style={{ maxWidth: '680px' }}>
+            <div className="row g-4 align-items-start">
+              <div className="col-12 col-lg-7">
+            <div className="card hl-card p-4 p-md-5 w-100">
               <div className="d-flex flex-column align-items-center text-center mb-4 pb-3 border-bottom">
                 <label
                   className="position-relative rounded-circle d-flex align-items-center justify-content-center mb-2 m-0"
@@ -1073,220 +1195,238 @@ export default function StudentDashboard() {
                   </button>
                 )}
               </div>
-              <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
-                <div>
-                  <h5 className="fw-bold mb-1">Student Profile</h5>
+              <div className="d-flex flex-column gap-3 mb-4 w-100">
+                <div className="flex-grow-1">
+                  <h5 className="fw-bold mb-1">My Profile</h5>
                   <p className="text-muted small mb-0">Your verified hosteller details</p>
                 </div>
                 {!editingProfile && (
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 py-sm-1 fw-semibold w-100 w-sm-auto"
-                    onClick={() => {
-                      setProfileForm({
-                        name: student.name || '',
-                        email: student.email || '',
-                        emailOtp: '',
-                        mobile: student.mobile || '',
-                        department: student.department || '',
-                        roomNo: student.roomNo || '',
-                        bloodGroup: student.bloodGroup || '',
-                        foodPreference: student.foodPreference || '',
-                        dontEat: (student.dontEat || []).join(', ')
-                      })
-                      setEmailOtpSent(false)
-                      setEditingProfile(true)
-                    }}
-                  >
-                    Request Update
-                  </button>
-                )}
-              </div>
-              {editingProfile ? (
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault()
-                    try {
-                      setSendingReq(true)
-                      const payload = {
-                        ...profileForm,
-                        dontEat: profileForm.dontEat.split(',').map((s) => s.trim()).filter(Boolean)
-                      }
-                      const res = await api.post('/v2/student/profile-update-request', payload, {
-                        headers: { Authorization: `Bearer ${token}` }
-                      })
-                      toast.success(res.data.message)
-                      setEditingProfile(false)
-                    } catch (err) {
-                      toast.error(err.response?.data?.message || 'Failed to send request')
-                    } finally {
-                      setSendingReq(false)
-                    }
-                  }}
-                >
-                  <div className="row g-3">
-                    <div className="col-sm-6">
-                      <label className="form-label small fw-semibold text-secondary">Full Name</label>
-                      <input className="form-control" required value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} />
-                    </div>
-                    <div className="col-12">
-                      <label className="form-label small fw-semibold text-secondary">Email Address</label>
-                      <div className="input-group">
-                        <input type="email" className="form-control" required value={profileForm.email} onChange={(e) => { setProfileForm({ ...profileForm, email: e.target.value }); setEmailOtpSent(false) }} />
-                        {profileForm.email.toLowerCase().trim() !== student.email && (
-                          <button type="button" className="btn btn-outline-official" onClick={sendEmailOtp}>Send OTP</button>
-                        )}
-                      </div>
-                      {profileForm.email.toLowerCase().trim() !== student.email && (
-                        <input className="form-control mt-2" placeholder="Enter OTP sent to new email" required disabled={!emailOtpSent} value={profileForm.emailOtp || ''} onChange={(e) => setProfileForm({ ...profileForm, emailOtp: e.target.value })} />
-                      )}
-                    </div>
-                    <div className="col-sm-6">
-                      <label className="form-label small fw-semibold text-secondary">Mobile (10 digits)</label>
-                      <input
-                        type="tel"
-                        className="form-control"
-                        required
-                        maxLength={10}
-                        pattern="[0-9]{10}"
-                        placeholder="10-digit mobile number"
-                        value={profileForm.mobile}
-                        onChange={(e) => setProfileForm({ ...profileForm, mobile: e.target.value.replace(/\D/g, '').slice(0, 10) })}
-                      />
-                    </div>
-                    <div className="col-sm-6">
-                      <label className="form-label small fw-semibold text-secondary">Department</label>
-                      <input className="form-control" required value={profileForm.department} onChange={(e) => setProfileForm({ ...profileForm, department: e.target.value })} />
-                    </div>
-                    <div className="col-sm-6">
-                      <label className="form-label small fw-semibold text-secondary">Room No</label>
-                      <ModernSelect
-                        value={profileForm.roomNo}
-                        onChange={(val) => setProfileForm({ ...profileForm, roomNo: val })}
-                        placeholder="Select Room No"
-                        options={Array.from(
-                          { length: Math.max(0, (hostel?.roomEnd ?? 130) - (hostel?.roomStart ?? 101) + 1) },
-                          (_, i) => {
-                            const r = String((hostel?.roomStart ?? 101) + i)
-                            return { value: r, label: r }
-                          }
-                        )}
-                      />
-                    </div>
-                    <div className="col-sm-6">
-                      <label className="form-label small fw-semibold text-secondary">Blood Group</label>
-                      <ModernSelect
-                        value={profileForm.bloodGroup}
-                        onChange={(val) => setProfileForm({ ...profileForm, bloodGroup: val })}
-                        placeholder="Select Blood Group"
-                        options={['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => ({ value: bg, label: bg }))}
-                      />
-                    </div>
-                    <div className="col-sm-6">
-                      <label className="form-label small fw-semibold text-secondary">Food Preference</label>
-                      <ModernSelect
-                        value={profileForm.foodPreference}
-                        onChange={(val) => setProfileForm({ ...profileForm, foodPreference: val })}
-                        placeholder="Select Food Preference"
-                        options={[
-                          { value: 'Veg', label: 'Veg' },
-                          { value: 'Non-Veg', label: 'Non-Veg' }
-                        ]}
-                      />
-                    </div>
-                    {profileForm.foodPreference === 'Non-Veg' && (
-                    <div className="col-12">
-                      <label className="form-label small fw-semibold text-secondary">Don&apos;t Eat <span className="text-muted fw-normal">(optional)</span></label>
-                      <div className="d-flex flex-wrap gap-3 pt-1">
-                        {['Chicken', 'Fish', 'Egg'].map((item) => {
-                          const list = (profileForm.dontEat || '').split(',').map((s) => s.trim()).filter(Boolean)
-                          const checked = list.some((x) => x.toLowerCase() === item.toLowerCase())
-                          return (
-                            <label key={item} className="form-check d-inline-flex align-items-center gap-2 m-0" style={{ cursor: 'pointer' }}>
-                              <input
-                                type="checkbox"
-                                className="form-check-input m-0"
-                                checked={checked}
-                                onChange={() => {
-                                  const next = checked
-                                    ? list.filter((x) => x.toLowerCase() !== item.toLowerCase())
-                                    : [...list, item]
-                                  setProfileForm({ ...profileForm, dontEat: next.join(', ') })
-                                }}
-                              />
-                              <span className="small fw-semibold">{item}</span>
-                            </label>
-                          )
-                        })}
-                      </div>
-                    </div>
-                    )}
-                    <div className="col-12 d-flex flex-column flex-sm-row gap-2 pt-2">
                       <button
-                        type="submit"
-                        disabled={
-                          sendingReq ||
-                          (profileForm.name.trim() === (student.name || '') &&
-                            profileForm.email.toLowerCase().trim() === (student.email || '') &&
-                            profileForm.mobile.trim() === (student.mobile || '') &&
-                            profileForm.department.trim() === (student.department || '') &&
-                            profileForm.roomNo.trim() === (student.roomNo || '') &&
-                            profileForm.bloodGroup.trim() === (student.bloodGroup || '') &&
-                            profileForm.foodPreference.trim() === (student.foodPreference || '') &&
-                            profileForm.dontEat.trim() === (student.dontEat || []).join(', '))
-                        }
-                        className="btn bg-official flex-grow-1 py-2 fw-semibold rounded-3"
+                        type="button"
+                        className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 py-sm-1 fw-semibold w-100 w-sm-auto"
+                        onClick={() => {
+                          setProfileForm({
+                            name: student.name || '',
+                            email: student.email || '',
+                            emailOtp: '',
+                            mobile: student.mobile || '',
+                            department: student.department || '',
+                            roomNo: student.roomNo || '',
+                            bloodGroup: student.bloodGroup || '',
+                            foodPreference: student.foodPreference || '',
+                            dontEat: (student.dontEat || []).join(', ')
+                          })
+                          setEmailOtpSent(false)
+                          setEditingProfile(true)
+                        }}
                       >
-                        {sendingReq ? 'Sending...' : 'Send Update Request'}
+                        Request Update
                       </button>
-                      <button type="button" className="btn btn-light border flex-grow-1 py-2 rounded-3" onClick={() => setEditingProfile(false)}>
-                        Cancel
+                    )}
+                  </div>
+                  {editingProfile ? (
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault()
+                        try {
+                          setSendingReq(true)
+                          const payload = {
+                            ...profileForm,
+                            dontEat: profileForm.dontEat.split(',').map((s) => s.trim()).filter(Boolean)
+                          }
+                          const res = await api.post('/v2/student/profile-update-request', payload, {
+                            headers: { Authorization: `Bearer ${token}` }
+                          })
+                          toast.success(res.data.message)
+                          setEditingProfile(false)
+                        } catch (err) {
+                          toast.error(err.response?.data?.message || 'Failed to send request')
+                        } finally {
+                          setSendingReq(false)
+                        }
+                      }}
+                    >
+                      <div className="row g-3">
+                        <div className="col-sm-6">
+                          <label className="form-label small fw-semibold text-secondary">Full Name</label>
+                          <input className="form-control" required value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} />
+                        </div>
+                        <div className="col-12">
+                          <label className="form-label small fw-semibold text-secondary">Email Address</label>
+                          <div className="input-group">
+                            <input type="email" className="form-control" required value={profileForm.email} onChange={(e) => { setProfileForm({ ...profileForm, email: e.target.value }); setEmailOtpSent(false) }} />
+                            {profileForm.email.toLowerCase().trim() !== student.email && (
+                              <button type="button" className="btn btn-outline-official" onClick={sendEmailOtp}>Send OTP</button>
+                            )}
+                          </div>
+                          {profileForm.email.toLowerCase().trim() !== student.email && (
+                            <input className="form-control mt-2" placeholder="Enter OTP sent to new email" required disabled={!emailOtpSent} value={profileForm.emailOtp || ''} onChange={(e) => setProfileForm({ ...profileForm, emailOtp: e.target.value })} />
+                          )}
+                        </div>
+                        <div className="col-sm-6">
+                          <label className="form-label small fw-semibold text-secondary">Mobile (10 digits)</label>
+                          <input
+                            type="tel"
+                            className="form-control"
+                            required
+                            maxLength={10}
+                            pattern="[0-9]{10}"
+                            placeholder="10-digit mobile number"
+                            value={profileForm.mobile}
+                            onChange={(e) => setProfileForm({ ...profileForm, mobile: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+                          />
+                        </div>
+                        <div className="col-sm-6">
+                          <label className="form-label small fw-semibold text-secondary">Department</label>
+                          <input className="form-control" required value={profileForm.department} onChange={(e) => setProfileForm({ ...profileForm, department: e.target.value })} />
+                        </div>
+                        <div className="col-sm-6">
+                          <label className="form-label small fw-semibold text-secondary">Room No</label>
+                          <ModernSelect
+                            value={profileForm.roomNo}
+                            onChange={(val) => setProfileForm({ ...profileForm, roomNo: val })}
+                            placeholder="Select Room No"
+                            options={Array.from(
+                              { length: Math.max(0, (hostel?.roomEnd ?? 130) - (hostel?.roomStart ?? 101) + 1) },
+                              (_, i) => {
+                                const r = String((hostel?.roomStart ?? 101) + i)
+                                return { value: r, label: r }
+                              }
+                            )}
+                          />
+                        </div>
+                        <div className="col-sm-6">
+                          <label className="form-label small fw-semibold text-secondary">Blood Group</label>
+                          <ModernSelect
+                            value={profileForm.bloodGroup}
+                            onChange={(val) => setProfileForm({ ...profileForm, bloodGroup: val })}
+                            placeholder="Select Blood Group"
+                            options={['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => ({ value: bg, label: bg }))}
+                          />
+                        </div>
+                        <div className="col-sm-6">
+                          <label className="form-label small fw-semibold text-secondary">Food Preference</label>
+                          <ModernSelect
+                            value={profileForm.foodPreference}
+                            onChange={(val) => setProfileForm({ ...profileForm, foodPreference: val })}
+                            placeholder="Select Food Preference"
+                            options={[
+                              { value: 'Veg', label: 'Veg' },
+                              { value: 'Non-Veg', label: 'Non-Veg' }
+                            ]}
+                          />
+                        </div>
+                        {profileForm.foodPreference === 'Non-Veg' && (
+                          <div className="col-12">
+                            <label className="form-label small fw-semibold text-secondary">Don&apos;t Eat <span className="text-muted fw-normal">(optional)</span></label>
+                            <div className="d-flex flex-wrap gap-3 pt-1">
+                              {['Chicken', 'Fish', 'Egg'].map((item) => {
+                                const list = (profileForm.dontEat || '').split(',').map((s) => s.trim()).filter(Boolean)
+                                const checked = list.some((x) => x.toLowerCase() === item.toLowerCase())
+                                return (
+                                  <label key={item} className="form-check d-inline-flex align-items-center gap-2 m-0" style={{ cursor: 'pointer' }}>
+                                    <input
+                                      type="checkbox"
+                                      className="form-check-input m-0"
+                                      checked={checked}
+                                      onChange={() => {
+                                        const next = checked
+                                          ? list.filter((x) => x.toLowerCase() !== item.toLowerCase())
+                                          : [...list, item]
+                                        setProfileForm({ ...profileForm, dontEat: next.join(', ') })
+                                      }}
+                                    />
+                                    <span className="small fw-semibold">{item}</span>
+                                  </label>
+                                )
+                              })}
+                            </div>
+                          </div>
+                        )}
+                        <div className="col-12 d-flex flex-column flex-sm-row gap-2 pt-2">
+                          <button
+                            type="submit"
+                            disabled={
+                              sendingReq ||
+                              (profileForm.name.trim() === (student.name || '') &&
+                                profileForm.email.toLowerCase().trim() === (student.email || '') &&
+                                profileForm.mobile.trim() === (student.mobile || '') &&
+                                profileForm.department.trim() === (student.department || '') &&
+                                profileForm.roomNo.trim() === (student.roomNo || '') &&
+                                profileForm.bloodGroup.trim() === (student.bloodGroup || '') &&
+                                profileForm.foodPreference.trim() === (student.foodPreference || '') &&
+                                profileForm.dontEat.trim() === (student.dontEat || []).join(', '))
+                            }
+                            className="btn bg-official flex-grow-1 py-2 fw-semibold rounded-3"
+                          >
+                            {sendingReq ? 'Sending...' : 'Send Update Request'}
+                          </button>
+                          <button type="button" className="btn btn-light border flex-grow-1 py-2 rounded-3" onClick={() => setEditingProfile(false)}>
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="d-grid gap-2">
+                      {[
+                        ['Full Name', student.name],
+                        ['Hosteller ID / Roll No', student.rollNo],
+                        ['Email Address', student.email],
+                        ['Mobile', student.mobile || '—'],
+                        ['Department', student.department || '—'],
+                        ['Room No', student.roomNo || '—'],
+                        ['Blood Group', student.bloodGroup || '—'],
+                        ['Food Preference', student.foodPreference || '—'],
+                        ["Don't Eat", student.dontEat?.length ? student.dontEat.join(', ') : '—']
+                      ].map(([label, val]) => (
+                        <div key={label} className="d-flex justify-content-between align-items-center py-2 border-bottom">
+                          <span className="text-muted small">{label}</span>
+                          <span className="fw-semibold text-end text-break ms-3">{val}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                </div>
+                <div className="col-12 col-lg-5 hl-sticky-col">
+                  <div className="card hl-card p-4 mb-4 w-100">
+                    <div className="d-flex justify-content-between align-items-center gap-3">
+                      <div>
+                        <h6 className="fw-bold mb-1" style={{ color: '#1e1b2e' }}>Account Security</h6>
+                        <p className="text-muted small mb-0">Update your login password anytime</p>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 fw-semibold flex-shrink-0"
+                        onClick={() => setShowPasswordModal(true)}
+                      >
+                        Change Password
                       </button>
                     </div>
                   </div>
-                </form>
-              ) : (
-              <div className="d-grid gap-2">
-                {[
-                  ['Full Name', student.name],
-                  ['Hosteller ID / Roll No', student.rollNo],
-                  ['Email Address', student.email],
-                  ['Mobile', student.mobile || '—'],
-                  ['Department', student.department || '—'],
-                  ['Room No', student.roomNo || '—'],
-                  ['Blood Group', student.bloodGroup || '—'],
-                  ['Food Preference', student.foodPreference || '—'],
-                  ["Don't Eat", student.dontEat?.length ? student.dontEat.join(', ') : '—']
-                ].map(([label, val]) => (
-                  <div key={label} className="d-flex justify-content-between align-items-center py-2 border-bottom">
-                    <span className="text-muted small">{label}</span>
-                    <span className="fw-semibold text-end text-break ms-3">{val}</span>
+                <div className="card hl-card p-4 p-md-5 w-100">
+                  <h5 className="fw-bold mb-1">Hostel Info</h5>
+                  <p className="text-muted small mb-4">Your assigned hostel details</p>
+                  <div className="d-grid gap-2">
+                    {[
+                      ['Hostel Name', hostel?.name || '—'],
+                      ['Hostel ID', student.hostelLogId || '—'],
+                      ['Hostel Contact Email', hostel?.email || '—'],
+                      ['Phone', hostel?.phone || '—'],
+                      ['Address', hostel?.address || '—']
+                    ].map(([label, val]) => (
+                      <div key={label} className="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <span className="text-muted small">{label}</span>
+                        <span className={`fw-semibold text-end text-break ms-3 ${label === 'Hostel ID' ? 'color-official' : ''}`}>{val}</span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-              )}
-            </div>
-
-            <div className="card hl-card p-4 p-md-5 mx-auto mt-4" style={{ maxWidth: '680px' }}>
-              <h5 className="fw-bold mb-1">Hostel Info</h5>
-              <p className="text-muted small mb-4">Your assigned hostel details</p>
-              <div className="d-grid gap-2">
-                {[
-                  ['Hostel Name', hostel?.name || '—'],
-                  ['Hostel ID', student.hostelLogId || '—'],
-                  ['Hostel Contact Email', hostel?.email || '—'],
-                  ['Phone', hostel?.phone || '—'],
-                  ['Address', hostel?.address || '—']
-                ].map(([label, val]) => (
-                  <div key={label} className="d-flex justify-content-between align-items-center py-2 border-bottom">
-                    <span className="text-muted small">{label}</span>
-                    <span className={`fw-semibold text-end text-break ms-3 ${label === 'Hostel ID' ? 'color-official' : ''}`}>{val}</span>
-                  </div>
-                ))}
+                </div>
               </div>
             </div>
-            </>
-          )}
+            )}
           </main>
 
           {/* Hosteller Details Modal */}
@@ -1357,7 +1497,7 @@ export default function StudentDashboard() {
                   {selectedIds.length}
                 </span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
-                  <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
+                  <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325" />
                 </svg>
               </button>
             </div>
@@ -1366,48 +1506,48 @@ export default function StudentDashboard() {
           {/* Mobile Bottom Nav */}
           <nav className="d-flex flex-column d-lg-none fixed-bottom bg-white border-top pt-2 pb-1 shadow-lg" style={{ borderTopLeftRadius: '20px', borderTopRightRadius: '20px' }}>
             <div className="d-flex justify-content-around w-100">
-            <button
-              type="button"
-              className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-4 ${activeTab === 'overview' ? 'color-official fw-semibold' : 'text-secondary'}`}
-              onClick={() => setActiveTab('overview')}
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
-                <path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5"/>
-              </svg>
-              <span style={{ fontSize: '0.72rem' }}>Overview</span>
-            </button>
-            <button
-              type="button"
-              className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-3 ${activeTab === 'hostellers' ? 'color-official fw-semibold' : 'text-secondary'}`}
-              onClick={() => setActiveTab('hostellers')}
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
-                <path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/>
-              </svg>
-              <span style={{ fontSize: '0.72rem' }}>Hostellers</span>
-            </button>
-            <button
-              type="button"
-              className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-3 ${activeTab === 'fees' ? 'color-official fw-semibold' : 'text-secondary'}`}
-              onClick={() => setActiveTab('fees')}
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
-                <path d="M1.5 2A1.5 1.5 0 0 0 0 3.5v2h6a.5.5 0 0 1 .5.5c0 .253.08.644.306.958.207.288.557.542 1.194.542s.987-.254 1.194-.542C9.42 6.644 9.5 6.253 9.5 6a.5.5 0 0 1 .5-.5h6v-2A1.5 1.5 0 0 0 14.5 2z"/>
-                <path d="M16 6.5h-5.551a2.7 2.7 0 0 1-.443 1.042C9.613 8.088 8.963 8.5 8 8.5s-1.613-.412-2.006-.958A2.7 2.7 0 0 1 5.551 6.5H0v6A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5z"/>
-              </svg>
-              <span style={{ fontSize: '0.72rem' }}>Fees</span>
-            </button>
-            <button
-              type="button"
-              className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-4 ${activeTab === 'profile' ? 'color-official fw-semibold' : 'text-secondary'}`}
-              onClick={() => setActiveTab('profile')}
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
-                <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
-                <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/>
-              </svg>
-              <span style={{ fontSize: '0.72rem' }}>Profile</span>
-            </button>
+              <button
+                type="button"
+                className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-4 ${activeTab === 'overview' ? 'color-official fw-semibold' : 'text-secondary'}`}
+                onClick={() => setActiveTab('overview')}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5" />
+                </svg>
+                <span style={{ fontSize: '0.72rem' }}>Overview</span>
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-3 ${activeTab === 'hostellers' ? 'color-official fw-semibold' : 'text-secondary'}`}
+                onClick={() => setActiveTab('hostellers')}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5" />
+                </svg>
+                <span style={{ fontSize: '0.72rem' }}>Hostellers</span>
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-3 ${activeTab === 'fees' ? 'color-official fw-semibold' : 'text-secondary'}`}
+                onClick={() => setActiveTab('fees')}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M1.5 2A1.5 1.5 0 0 0 0 3.5v2h6a.5.5 0 0 1 .5.5c0 .253.08.644.306.958.207.288.557.542 1.194.542s.987-.254 1.194-.542C9.42 6.644 9.5 6.253 9.5 6a.5.5 0 0 1 .5-.5h6v-2A1.5 1.5 0 0 0 14.5 2z" />
+                  <path d="M16 6.5h-5.551a2.7 2.7 0 0 1-.443 1.042C9.613 8.088 8.963 8.5 8 8.5s-1.613-.412-2.006-.958A2.7 2.7 0 0 1 5.551 6.5H0v6A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5z" />
+                </svg>
+                <span style={{ fontSize: '0.72rem' }}>Fees</span>
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-4 ${activeTab === 'profile' ? 'color-official fw-semibold' : 'text-secondary'}`}
+                onClick={() => setActiveTab('profile')}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                  <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
+                </svg>
+                <span style={{ fontSize: '0.72rem' }}>Profile</span>
+              </button>
             </div>
             <div className="text-center border-top mt-1 pt-1" style={{ fontSize: '0.68rem' }}>
               <span className="text-muted">Developed by </span>
@@ -1454,6 +1594,85 @@ export default function StudentDashboard() {
         onCancel={() => setCropFile(null)}
         onConfirm={handlePhotoUpload}
       />
+      {showPasswordModal && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+          style={{ backgroundColor: 'rgba(18, 12, 36, 0.65)', zIndex: 1080 }}
+          onClick={() => !changingPassword && setShowPasswordModal(false)}
+        >
+          <div
+            className="card hl-card p-4 w-100"
+            style={{ maxWidth: '420px' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+              <div>
+                <h6 className="fw-bold mb-0" style={{ color: '#1e1b2e' }}>Change Password</h6>
+                <small className="text-muted">Keep your hosteller account secure</small>
+              </div>
+              <button
+                type="button"
+                className="btn-close"
+                disabled={changingPassword}
+                onClick={() => setShowPasswordModal(false)}
+              />
+            </div>
+
+            <form onSubmit={handleChangePassword} className="d-grid gap-3">
+              <div>
+                <label className="form-label small fw-semibold text-secondary">Current Password</label>
+                <input
+                  type="password"
+                  className="form-control"
+                  placeholder="Enter current password"
+                  required
+                  value={passwordForm.currentPassword}
+                  onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="form-label small fw-semibold text-secondary">New Password</label>
+                <input
+                  type="password"
+                  className="form-control"
+                  placeholder="Minimum 6 characters"
+                  required
+                  value={passwordForm.newPassword}
+                  onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="form-label small fw-semibold text-secondary">Confirm New Password</label>
+                <input
+                  type="password"
+                  className="form-control"
+                  placeholder="Re-enter new password"
+                  required
+                  value={passwordForm.confirmPassword}
+                  onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+                />
+              </div>
+              <div className="d-flex gap-2 pt-1">
+                <button
+                  type="button"
+                  className="btn btn-light border flex-fill rounded-3 fw-semibold"
+                  disabled={changingPassword}
+                  onClick={() => setShowPasswordModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn bg-official flex-fill rounded-3 fw-semibold"
+                  disabled={changingPassword}
+                >
+                  {changingPassword ? 'Updating...' : 'Update Password'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Verify Payment Proof Modal */}
       {verifyProofModal && (
@@ -1638,7 +1857,7 @@ export default function StudentDashboard() {
                           }}
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                            <path fillRule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/>
+                            <path fillRule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z" />
                           </svg>
                         </button>
                       )}
