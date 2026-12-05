@@ -7,6 +7,14 @@
   --hl-shadow: 0 10px 30px rgba(33, 0, 100, 0.08);
 }
 
+.hl-hostel-theme {
+  --hl-primary: #a21caf;
+  --hl-primary-hover: #86198f;
+  --hl-primary-soft: #fdf4ff;
+  --hl-bg: #fcf6fe;
+  --hl-border: rgba(162, 28, 175, 0.18);
+}
+
 html, body {
   overflow-x: hidden;
 }

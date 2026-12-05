@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
 import PasswordInput from '../components/PasswordInput'
 
 export default function Register() {
-  const [accountType, setAccountType] = useState('hosteller')
+  const [searchParams] = useSearchParams()
+  const [accountType, setAccountType] = useState(searchParams.get('type') === 'hostel' ? 'hostel' : 'hosteller')
   const [otpSent, setOtpSent] = useState(false)
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
@@ -61,41 +62,88 @@ export default function Register() {
   }
 
   return (
-    <div className="container-fluid hl-auth-bg min-vh-100 d-flex align-items-center justify-content-center p-3 p-md-4">
+    <div className={`container-fluid hl-auth-bg min-vh-100 d-flex align-items-center justify-content-center p-3 p-md-4 ${accountType === 'hostel' ? 'hl-hostel-theme' : ''}`}>
       <div className="col-12 col-lg-10 col-xl-9" style={{ maxWidth: '980px' }}>
         <div className="card hl-card overflow-hidden">
           <div className="row g-0">
             {/* Left 50%: Brand, Controls & Info */}
-            <div className="col-lg-6 p-4 p-md-5 text-white d-flex flex-column justify-content-between" style={{ background: 'linear-gradient(135deg, #210064 0%, #8c52ff 100%)' }}>
+            <div
+              className="col-lg-6 p-4 p-md-5 text-white d-flex flex-column justify-content-between"
+              style={{
+                background: accountType === 'hostel'
+                  ? 'linear-gradient(135deg, #701a75 0%, #a21caf 100%)'
+                  : 'linear-gradient(135deg, #210064 0%, #8c52ff 100%)'
+              }}
+            >
               <div>
-                <div className="d-inline-flex align-items-end gap-2 mb-4" style={{ lineHeight: 0, cursor: 'pointer' }} onClick={() => navigate('/')}>
-                  <img src="/favicon.png" alt="hostelLog" style={{ height: '28px', width: '28px', borderRadius: '7px' }} />
-                  <span className="fw-bold fs-4 text-white" style={{ lineHeight: 1 }}>
-                    hostel<span style={{ color: '#c499ff' }}>Log</span>
-                  </span>
-                </div>
                 <h3 className="fw-bold mb-2">Create your account</h3>
                 <p className="text-white-50 small mb-4" style={{ lineHeight: 1.6 }}>
                   Select whether you are registering as a Hosteller or a Hostel Administration.
                 </p>
 
-                <div className="p-1 rounded-3 d-flex gap-1 mb-4" style={{ backgroundColor: 'rgba(255,255,255,0.14)' }}>
-                  <button type="button" className={`btn btn-sm flex-grow-1 rounded-2 fw-semibold ${accountType === 'hosteller' ? 'bg-white color-official shadow-sm' : 'text-white border-0'}`} onClick={() => { setAccountType('hosteller'); setOtpSent(false) }}>
-                    Hosteller
+                <div className="d-grid gap-2 mb-4">
+                  <button
+                    type="button"
+                    className={`btn text-start p-3 rounded-3 d-flex align-items-center gap-3 border-0 ${accountType === 'hosteller' ? 'bg-white shadow-sm' : 'text-white'}`}
+                    style={accountType === 'hosteller' ? { color: '#7436f5' } : { backgroundColor: 'rgba(255,255,255,0.12)' }}
+                    onClick={() => { setAccountType('hosteller'); setOtpSent(false) }}
+                  >
+                    <div
+                      className="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0"
+                      style={{
+                        width: '36px',
+                        height: '36px',
+                        backgroundColor: accountType === 'hosteller' ? '#f2ebff' : 'rgba(255,255,255,0.16)'
+                      }}
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
+                        <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/>
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="fw-bold small lh-sm">Hosteller</div>
+                      <div className={accountType === 'hosteller' ? 'text-muted' : 'text-white-50'} style={{ fontSize: '0.72rem' }}>
+                        Join your campus hostel with OTP
+                      </div>
+                    </div>
                   </button>
-                  <button type="button" className={`btn btn-sm flex-grow-1 rounded-2 fw-semibold ${accountType === 'hostel' ? 'bg-white color-official shadow-sm' : 'text-white border-0'}`} onClick={() => { setAccountType('hostel'); setOtpSent(false) }}>
-                    Hostel
+                  <button
+                    type="button"
+                    className={`btn text-start p-3 rounded-3 d-flex align-items-center gap-3 border-0 ${accountType === 'hostel' ? 'bg-white shadow-sm' : 'text-white'}`}
+                    style={accountType === 'hostel' ? { color: '#a21caf' } : { backgroundColor: 'rgba(255,255,255,0.12)' }}
+                    onClick={() => { setAccountType('hostel'); setOtpSent(false) }}
+                  >
+                    <div
+                      className="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0"
+                      style={{
+                        width: '36px',
+                        height: '36px',
+                        backgroundColor: accountType === 'hostel' ? '#fdf4ff' : 'rgba(255,255,255,0.16)'
+                      }}
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M4 2.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zM4 5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zM7.5 5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm2.5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zM4.5 8a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5zm2.5.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3.5-.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5v-1a.5.5 0 0 0-.5-.5z"/>
+                        <path d="M2 1a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1zm11 0H3v14h3v-2.5a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5V15h3z"/>
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="fw-bold small lh-sm">Hostel</div>
+                      <div className={accountType === 'hostel' ? 'text-muted' : 'text-white-50'} style={{ fontSize: '0.72rem' }}>
+                        Register &amp; manage your residence
+                      </div>
+                    </div>
                   </button>
                 </div>
               </div>
 
               <small className="text-white-50">
-                Already have an account? <Link to="/login" className="text-white fw-bold text-decoration-underline">Sign in</Link>
+                Already have an account? <Link to={`/login?type=${accountType}`} className="text-white fw-bold text-decoration-underline">Sign in</Link>
               </small>
             </div>
 
             {/* Right 50%: Form */}
-            <div className="col-lg-6 p-4 p-md-5 bg-white d-flex flex-column justify-content-center">
+            <div className={`col-lg-6 p-4 p-md-5 bg-white d-flex flex-column justify-content-center ${accountType === 'hostel' ? 'hl-hostel-theme' : ''}`}>
               <h4 className="fw-bold mb-1" style={{ color: '#1e1b2e' }}>
                 {accountType === 'hostel' ? 'Hostel Registration' : 'Hosteller Registration'}
               </h4>
@@ -132,6 +180,11 @@ export default function Register() {
               </button>
             </form>
           )}
+            <div className="text-center mt-3 pt-3 border-top">
+              <Link to="/" className="text-secondary small text-decoration-none d-inline-flex align-items-center gap-1">
+                <span>←</span> Back to Home
+              </Link>
+            </div>
 
             </div>
           </div>

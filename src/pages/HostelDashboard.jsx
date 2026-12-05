@@ -248,13 +248,13 @@ export default function HostelDashboard() {
   const totalByFood = summarizeByFood(students)
 
   return (
-    <div className="min-vh-100 hl-auth-bg d-flex flex-column">
+    <div className="min-vh-100 hl-auth-bg d-flex flex-column hl-hostel-theme">
       <nav className="sticky-top bg-white bg-opacity-75 border-bottom py-2 hl-desktop-topbar" style={{ backdropFilter: 'blur(12px)' }}>
         <div className="container-fluid px-3 px-lg-4 d-flex justify-content-between align-items-center">
           <div className="d-inline-flex align-items-center gap-2" style={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
             <img src="/favicon.png" alt="hostelLog" style={{ height: '26px', width: '26px', borderRadius: '6px' }} />
             <span className="fw-bold fs-5">
-              <span style={{ color: '#210064' }}>hostel</span><span className="color-official">Log</span>
+              <span style={{ color: '#210064' }}>hostel</span><span style={{ color: '#8c52ff' }}>Log</span>
             </span>
           </div>
           <div className="d-flex align-items-center gap-2">

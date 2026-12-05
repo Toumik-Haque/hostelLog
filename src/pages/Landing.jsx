@@ -3,99 +3,81 @@ import { useNavigate } from 'react-router-dom'
 import HeroSection from '../components/HeroSection'
 import ContactSection from '../components/ContactSection'
 
+const ROLES = [
+  {
+    badge: 'Hostel Administration',
+    title: 'Manage your residence',
+    points: [
+      'Approve or decline incoming student join requests',
+      'Monitor live IN / OUT headcount & food preferences',
+      'Set room ranges, fee terms, and bank/UPI QR details',
+      'Verify or decline submitted payment proofs'
+    ],
+    cta: 'Register Hostel',
+    route: '/register?type=hostel',
+    headerBg: 'linear-gradient(135deg, #701a75 0%, #a21caf 100%)',
+    accentColor: '#a21caf',
+    btnStyle: { backgroundColor: '#a21caf', color: '#fff', border: 'none' }
+  },
+  {
+    badge: 'Hostellers',
+    title: 'Stay synced every day',
+    points: [
+      'Join your hostel using its unique Hostel ID',
+      'Update your live IN / OUT attendance status anytime',
+      'View due fees, scan UPI QR, and upload payment proofs',
+      'Keep your profile and room details up to date'
+    ],
+    cta: 'Join as Hosteller',
+    route: '/register?type=hosteller',
+    headerBg: 'linear-gradient(135deg, #7436f5 0%, #8c52ff 100%)',
+    accentColor: '#8c52ff',
+    btnStyle: null
+  }
+]
+
 const FEATURES = [
   {
-    tag: 'Onboarding',
     title: 'Verified Hostel IDs',
-    description:
-      'Every approved hostel receives a unique Hostel ID so hostellers join the right campus residence with OTP verification.',
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        <path d="m9 12 2 2 4-4" />
-      </svg>
-    )
+    description: 'Each hostel gets a unique Hostel ID so students join the right residence with OTP verification.'
   },
   {
-    tag: 'Attendance',
-    title: 'Live IN / OUT Tracking',
-    description:
-      'Track real-time Present and Absent status for every approved hosteller from both Administration and Student dashboards.',
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="10" />
-        <polyline points="12 6 12 12 16 14" />
-      </svg>
-    )
+    title: 'Live IN / OUT Status',
+    description: 'Hostellers update their own IN/OUT status and administration sees the live headcount.'
   },
   {
-    tag: 'Finance',
-    title: 'Fee Management',
-    description:
-      'Organize hostel fee records, monitor payment status, and keep hostellers informed with transparent billing.',
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="5" width="20" height="14" rx="2" />
-        <line x1="2" y1="10" x2="22" y2="10" />
-      </svg>
-    )
+    title: 'Fee Terms & UPI Proofs',
+    description: 'Set month-to-month fee terms, share bank or UPI QR details, and verify payment proofs.'
   },
   {
-    tag: 'Approvals',
-    title: 'Request Workflows',
-    description:
-      'Review incoming hosteller join requests in one place and approve or decline with a single click.',
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <polyline points="16 11 18 13 22 9" />
-      </svg>
-    )
+    title: 'Join Request Approvals',
+    description: 'Review incoming student requests and approve or decline them from one list.'
   },
   {
-    tag: 'Alerts',
-    title: 'Real-Time Notifications',
-    description:
-      'Instant in-app notifications and automated email updates whenever requests, attendance, or statuses change.',
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-      </svg>
-    )
+    title: 'Email & In-App Alerts',
+    description: 'Automatic notifications when join requests, attendance, or fee statuses change.'
   },
   {
-    tag: 'Access',
-    title: 'Role-Based Portals',
-    description:
-      'Dedicated workspaces for Hostel Administration and Hostellers, plus a central Admin portal for platform oversight.',
-    icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="14" width="7" height="7" rx="1" />
-        <rect x="3" y="14" width="7" height="7" rx="1" />
-      </svg>
-    )
+    title: 'Separate Portals',
+    description: 'Dedicated dashboards for Hostel Administration and Hostellers.'
   }
 ]
 
 const STEPS = [
   {
     step: '01',
-    title: 'Register & Verify',
-    description: 'Sign up as a Hostel or Hosteller and verify your email with a quick OTP.'
+    title: 'Register & verify',
+    description: 'Create a Hostel or Hosteller account and verify your email with an OTP.'
   },
   {
     step: '02',
-    title: 'Connect via Hostel ID',
+    title: 'Connect with Hostel ID',
     description: 'Hostellers enter their campus Hostel ID to send a join request for approval.'
   },
   {
     step: '03',
-    title: 'Track & Manage Live',
-    description: 'Monitor IN/OUT attendance, manage fees, and stay synced with real-time updates.'
+    title: 'Manage daily records',
+    description: 'Track IN/OUT attendance, manage monthly fees, and keep records up to date.'
   }
 ]
 
@@ -104,27 +86,17 @@ export default function Landing() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
-    const els = document.querySelectorAll('.hl-reveal')
-    if (!els.length) return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible')
-          } else {
-            entry.target.classList.remove('is-visible')
-          }
-        })
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -20px 0px' }
-    )
-    els.forEach((el) => observer.observe(el))
-    return () => observer.disconnect()
-  }, [])
+    if (!mobileMenuOpen) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [mobileMenuOpen])
 
   return (
-    <div className="min-vh-100 hl-auth-bg d-flex flex-column overflow-x-hidden">
-      <nav className="hl-nav-blur py-3 sticky-top">
+    <div className="min-vh-100 hl-auth-bg d-flex flex-column" style={{ overflowX: 'clip' }}>
+      <nav aria-label="Main navigation" className="hl-nav-blur py-3 fixed-top border-bottom" style={{ borderColor: 'rgba(140, 82, 255, 0.1)' }}>
         <div className="container d-flex align-items-center justify-content-between">
           <div
             className="d-inline-flex align-items-end gap-2"
@@ -139,29 +111,31 @@ export default function Landing() {
           </div>
 
           <div className="d-none d-md-flex align-items-center gap-4">
-            <a href="#features" className="text-decoration-none text-secondary fw-semibold small">
+            <a href="#features" className="text-decoration-none text-secondary fw-medium small">
               Features
             </a>
-            <a href="#how-it-works" className="text-decoration-none text-secondary fw-semibold small">
-              How It Works
+            <a href="#how-it-works" className="text-decoration-none text-secondary fw-medium small">
+              How it works
             </a>
-            <a href="#contact" className="text-decoration-none text-secondary fw-semibold small">
+            <a href="#contact" className="text-decoration-none text-secondary fw-medium small">
               Contact
             </a>
           </div>
 
-          <div className="d-none d-md-flex gap-2">
+          <div className="d-none d-md-flex align-items-center gap-2">
             <button
-              className="btn btn-outline-official btn-sm rounded-3 px-3 fw-semibold bg-white"
+              type="button"
+              className="btn btn-outline-official btn-sm rounded-3 px-2 px-sm-3 fw-semibold bg-white text-nowrap"
               onClick={() => navigate('/login')}
             >
-              Sign In
+              Sign in
             </button>
             <button
-              className="btn bg-official btn-sm rounded-3 px-3 fw-semibold"
+              type="button"
+              className="btn bg-official btn-sm rounded-3 px-2 px-sm-3 fw-semibold text-nowrap"
               onClick={() => navigate('/register')}
             >
-              Sign Up
+              Get started
             </button>
           </div>
 
@@ -170,6 +144,7 @@ export default function Landing() {
             className="btn btn-link text-dark p-0 border-0 d-md-none"
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Open menu"
+            aria-expanded={mobileMenuOpen}
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
               <path
@@ -181,44 +156,73 @@ export default function Landing() {
         </div>
       </nav>
 
-      <main className="flex-grow-1">
+      <main className="flex-grow-1" style={{ paddingTop: '64px' }}>
         <HeroSection />
 
-        {/* Platform Capabilities */}
-        <section id="features" className="py-4 py-md-5 bg-white border-top border-bottom" style={{ borderColor: 'rgba(140, 82, 255, 0.1)' }}>
-          <div className="container py-3 py-lg-4">
-            <div className="text-center mx-auto mb-4 mb-md-5 hl-reveal" style={{ maxWidth: '620px' }}>
-              <p className="text-uppercase fw-bold small mb-2 color-official" style={{ letterSpacing: '0.08em' }}>
-                Platform Capabilities
-              </p>
+        <section id="roles" className="py-4 py-md-5 bg-white border-bottom" style={{ borderColor: 'rgba(140, 82, 255, 0.1)' }}>
+          <div className="container py-2 py-lg-4">
+            <div className="mb-4 mb-md-5 text-center text-md-start mx-auto mx-md-0" style={{ maxWidth: '540px' }}>
               <h2 className="fw-bold mb-2" style={{ color: '#1e1b2e', letterSpacing: '-0.02em' }}>
-                Everything your campus hostel needs
+                Built for both sides of hostel life
               </h2>
-              <p className="text-secondary small mb-0" style={{ lineHeight: 1.6 }}>
-                Designed to replace manual registers with a fast, verified, and real-time digital workflow.
+              <p className="text-secondary small mb-0">
+                Dedicated workspaces for Hostel Administration and Hostellers.
+              </p>
+            </div>
+
+            <div className="row g-4">
+              {ROLES.map((role) => (
+                <div key={role.badge} className="col-12 col-md-6">
+                  <div className="card hl-card overflow-hidden h-100">
+                    <div className="px-4 py-3 text-white fw-semibold small" style={{ background: role.headerBg }}>
+                      {role.badge}
+                    </div>
+                    <div className="p-4">
+                      <h5 className="fw-bold mb-3" style={{ color: '#1e1b2e' }}>
+                        {role.title}
+                      </h5>
+                      <ul className="list-unstyled d-grid gap-2 mb-4">
+                        {role.points.map((pt) => (
+                          <li key={pt} className="d-flex align-items-start gap-2 small text-secondary">
+                            <span className="fw-bold" style={{ color: role.accentColor }}>✓</span>
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <button
+                        type="button"
+                        className={`btn rounded-3 px-4 py-2 fw-semibold w-100 w-sm-auto ${role.btnStyle ? '' : 'bg-official'}`}
+                        style={role.btnStyle || undefined}
+                        onClick={() => navigate(role.route)}
+                      >
+                        {role.cta}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="features" className="py-4 py-md-5">
+          <div className="container py-2 py-lg-4">
+            <div className="mb-4 mb-md-5 text-center text-md-start mx-auto mx-md-0" style={{ maxWidth: '540px' }}>
+              <h2 className="fw-bold mb-2" style={{ color: '#1e1b2e', letterSpacing: '-0.02em' }}>
+                Everything needed for daily hostel operations
+              </h2>
+              <p className="text-secondary small mb-0">
+                Simple tools that replace manual registers for both hostel administration and students.
               </p>
             </div>
 
             <div className="row g-3 g-md-4">
-              {FEATURES.map((item, idx) => (
-                <div
-                  className="col-12 col-sm-6 col-lg-4 hl-reveal"
-                  style={{ transitionDelay: `${(idx % 3) * 70}ms` }}
-                  key={item.title}
-                >
-                  <div className="hl-feature-card p-4 h-100">
-                    <div className="d-flex align-items-center justify-content-between mb-3">
-                      <div className="hl-icon-box">{item.icon}</div>
-                      <span
-                        className="badge rounded-pill px-3 py-1.5 fw-semibold"
-                        style={{ backgroundColor: 'var(--hl-primary-soft)', color: 'var(--hl-primary)', fontSize: '0.72rem' }}
-                      >
-                        {item.tag}
-                      </span>
-                    </div>
-                    <h5 className="fw-bold mb-2" style={{ color: '#1e1b2e' }}>
+              {FEATURES.map((item) => (
+                <div key={item.title} className="col-12 col-sm-6 col-lg-4">
+                  <div className="hl-feature-card p-4 h-100 bg-white">
+                    <h6 className="fw-bold mb-2" style={{ color: '#210064' }}>
                       {item.title}
-                    </h5>
+                    </h6>
                     <p className="text-muted small mb-0" style={{ lineHeight: 1.65 }}>
                       {item.description}
                     </p>
@@ -229,164 +233,95 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* How It Works */}
-        <section id="how-it-works" className="py-4 py-md-5">
-          <div className="container py-3 py-lg-4">
-            <div className="text-center mx-auto mb-4 mb-md-5 hl-reveal" style={{ maxWidth: '560px' }}>
-              <p className="text-uppercase fw-bold small mb-2 color-official" style={{ letterSpacing: '0.08em' }}>
-                How It Works
-              </p>
+        <section id="how-it-works" className="py-4 py-md-5 bg-white border-top border-bottom" style={{ borderColor: 'rgba(140, 82, 255, 0.1)' }}>
+          <div className="container py-2 py-lg-4">
+            <div className="mb-4 mb-md-5 text-center text-md-start">
               <h2 className="fw-bold mb-2" style={{ color: '#1e1b2e', letterSpacing: '-0.02em' }}>
-                Up and running in minutes
+                How it works
               </h2>
               <p className="text-secondary small mb-0">
-                Simple onboarding for both hostel administrators and hostellers.
+                Three steps to get your hostel or student account running.
               </p>
             </div>
 
-            <div className="row g-3 g-md-4 mb-4 mb-md-5">
-              {STEPS.map((item, idx) => (
-                <div
-                  className="col-12 col-md-4 hl-reveal"
-                  style={{ transitionDelay: `${idx * 80}ms` }}
-                  key={item.step}
-                >
-                  <div className="card hl-card p-4 h-100">
-                    <div className="hl-step-badge mb-3">{item.step}</div>
-                    <h5 className="fw-bold mb-2" style={{ color: '#1e1b2e' }}>
-                      {item.title}
-                    </h5>
+            <div className="row g-4">
+              {STEPS.map((s) => (
+                <div key={s.step} className="col-12 col-md-4">
+                  <div className="card hl-card p-4 h-100" style={{ borderColor: 'rgba(140, 82, 255, 0.14)' }}>
+                    <span
+                      className="badge rounded-pill px-3 py-2 fw-bold align-self-start mb-3"
+                      style={{ backgroundColor: 'var(--hl-primary-soft)', color: 'var(--hl-primary)' }}
+                    >
+                      Step {s.step}
+                    </span>
+                    <h6 className="fw-bold mb-2" style={{ color: '#1e1b2e' }}>
+                      {s.title}
+                    </h6>
                     <p className="text-muted small mb-0" style={{ lineHeight: 1.65 }}>
-                      {item.description}
+                      {s.description}
                     </p>
                   </div>
                 </div>
               ))}
             </div>
-
-            {/* CTA Card */}
-            <div
-              className="card hl-card p-4 p-md-5 hl-reveal"
-              style={{ borderLeft: '4px solid var(--hl-primary)' }}
-            >
-              <div className="row align-items-center g-3 g-md-4">
-                <div className="col-lg-8 text-center text-lg-start">
-                  <h4 className="fw-bold mb-1" style={{ color: '#1e1b2e', letterSpacing: '-0.02em' }}>
-                    Ready to set up your hostel?
-                  </h4>
-                  <p className="mb-0 text-secondary small" style={{ fontSize: '0.95rem' }}>
-                    Create your hostel or hosteller account in under a minute.
-                  </p>
-                </div>
-                <div className="col-lg-4 d-flex flex-column flex-sm-row justify-content-center justify-content-lg-end gap-2">
-                  <button
-                    className="btn bg-official fw-semibold rounded-3 px-4 py-2.5"
-                    onClick={() => navigate('/register')}
-                  >
-                    Get Started
-                  </button>
-                  <button
-                    className="btn btn-outline-official fw-semibold rounded-3 px-4 py-2.5 bg-white"
-                    onClick={() => navigate('/login')}
-                  >
-                    Sign In
-                  </button>
-                </div>
-              </div>
-            </div>
           </div>
         </section>
 
-        <div className="hl-reveal">
-          <ContactSection />
-        </div>
+        <ContactSection />
       </main>
 
-      <footer className="bg-white border-top pt-5 pb-4 mt-auto">
+      <footer className="bg-white border-top py-4 py-md-5" style={{ borderColor: 'rgba(140, 82, 255, 0.12)' }}>
         <div className="container">
-          <div className="row g-4 pb-4 border-bottom">
-            <div className="col-md-5">
-              <div
-                className="d-inline-flex align-items-end gap-2 mb-2"
-                style={{ lineHeight: 0, cursor: 'pointer' }}
-                onClick={() => navigate('/')}
-              >
+          <div className="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 pb-3 mb-3 border-bottom" style={{ borderColor: 'rgba(0, 0, 0, 0.06)' }}>
+            <div className="text-center text-md-start">
+              <div className="d-inline-flex align-items-end gap-2 mb-1" style={{ lineHeight: 0 }}>
                 <img src="/favicon.png" alt="hostelLog" style={{ height: '24px', width: '24px', borderRadius: '6px' }} />
                 <span className="fw-bold fs-5" style={{ lineHeight: 1 }}>
                   <span style={{ color: '#210064' }}>hostel</span>
                   <span className="color-official">Log</span>
                 </span>
               </div>
-              <p className="text-muted small mb-0" style={{ maxWidth: '340px', lineHeight: 1.6 }}>
-                Hostel attendance, fee tracking, and student management built for the 3 hostels of Alipurduar Govt. Engineering and Management College.
-              </p>
+              <div className="small text-muted">
+                Alipurduar Government Engineering &amp; Management College
+              </div>
             </div>
 
-            <div className="col-6 col-md-3">
-              <h6 className="fw-bold small text-uppercase text-muted mb-3">Portals</h6>
-              <ul className="list-unstyled small d-grid gap-2 mb-0">
-                <li>
-                  <span className="text-secondary" style={{ cursor: 'pointer' }} onClick={() => navigate('/login?type=hosteller')}>
-                    Hosteller Sign In
-                  </span>
-                </li>
-                <li>
-                  <span className="text-secondary" style={{ cursor: 'pointer' }} onClick={() => navigate('/login?type=hostel')}>
-                    Hostel Sign In
-                  </span>
-                </li>
-                <li>
-                  <span className="text-secondary" style={{ cursor: 'pointer' }} onClick={() => navigate('/register')}>
-                    Sign Up
-                  </span>
-                </li>
-                <li>
-                  <span className="text-secondary" style={{ cursor: 'pointer' }} onClick={() => navigate('/admin-login')}>
-                    Admin
-                  </span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="col-6 col-md-4">
-              <h6 className="fw-bold small text-uppercase text-muted mb-3">Support</h6>
-              <ul className="list-unstyled small d-grid gap-2 mb-0">
-                <li>
-                  <a href="mailto:hostellog.india@gmail.com" className="text-secondary text-decoration-none text-break">
-                    hostellog.india@gmail.com
-                  </a>
-                </li>
-              </ul>
+            <div className="d-flex flex-wrap align-items-center justify-content-center justify-content-md-end gap-3 py-1 small">
+              <a href="#roles" className="text-secondary text-decoration-none">Roles</a>
+              <a href="#features" className="text-secondary text-decoration-none">Features</a>
+              <a href="#how-it-works" className="text-secondary text-decoration-none">How it works</a>
+              <a href="#contact" className="text-secondary text-decoration-none">Contact</a>
+              <button type="button" className="btn btn-link p-0 border-0 color-official text-decoration-none small fw-semibold lh-1" onClick={() => navigate('/login')}>Sign in</button>
+              <button type="button" className="btn btn-link p-0 border-0 color-official text-decoration-none small fw-semibold lh-1" onClick={() => navigate('/register')}>Get started</button>
             </div>
           </div>
 
-          <div className="pt-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small text-muted text-center text-sm-start">
-            <span>&copy; {new Date().getFullYear()} hostelLog. All rights reserved.</span>
-            <span>
+          <div className="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 small text-muted">
+            <div>© {new Date().getFullYear()} hostelLog. All rights reserved.</div>
+            <div>
               Developed by{' '}
               <a
                 href="https://www.linkedin.com/in/toumik"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="color-official fw-semibold text-decoration-none"
               >
                 Toumik Haque
               </a>
-            </span>
+            </div>
           </div>
         </div>
       </footer>
 
-      {/* Mobile Side Nav Drawer */}
       {mobileMenuOpen && (
         <div
-          className="d-md-none position-fixed"
-          style={{ inset: 0, height: '100dvh', backgroundColor: 'rgba(0, 0, 0, 0.5)', zIndex: 1065 }}
+          className="position-fixed top-0 start-0 w-100 h-100 d-md-none"
+          style={{ backgroundColor: 'rgba(18, 12, 36, 0.45)', zIndex: 1050 }}
           onClick={() => setMobileMenuOpen(false)}
         >
           <aside
-            className="bg-white p-4 d-flex flex-column justify-content-between shadow-lg"
-            style={{ width: '280px', maxWidth: '85vw', height: '100dvh', borderTopRightRadius: '20px', borderBottomRightRadius: '20px' }}
+            className="bg-white h-100 p-4 d-flex flex-column justify-content-between shadow-lg"
+            style={{ width: '270px', maxWidth: '82vw' }}
             onClick={(e) => e.stopPropagation()}
           >
             <div>
@@ -400,52 +335,47 @@ export default function Landing() {
                 </div>
                 <button type="button" className="btn-close" onClick={() => setMobileMenuOpen(false)} />
               </div>
-              <small className="text-uppercase text-muted fw-bold d-block mb-2" style={{ fontSize: '0.7rem', letterSpacing: '0.08em' }}>
-                Navigation
-              </small>
-              <div className="d-grid gap-2 mb-4">
-                <a
-                  href="#features"
-                  className="btn btn-light text-start rounded-3 fw-semibold"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Features
-                </a>
-                <a
-                  href="#how-it-works"
-                  className="btn btn-light text-start rounded-3 fw-semibold"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  How It Works
-                </a>
-                <a
-                  href="#contact"
-                  className="btn btn-light text-start rounded-3 fw-semibold"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Contact
-                </a>
+              <div className="d-grid gap-1 mb-4">
+                {[
+                  ['#roles', 'Roles'],
+                  ['#features', 'Features'],
+                  ['#how-it-works', 'How it works'],
+                  ['#contact', 'Contact']
+                ].map(([href, label]) => (
+                  <a
+                    key={href}
+                    href={href}
+                    className="text-decoration-none d-flex align-items-center justify-content-between py-2 px-3 rounded-3 fw-semibold small"
+                    style={{ color: '#1e1b2e' }}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <span>{label}</span>
+                    <span className="text-muted">›</span>
+                  </a>
+                ))}
               </div>
             </div>
 
             <div className="d-grid gap-2">
               <button
+                type="button"
                 className="btn btn-outline-official rounded-3 fw-semibold"
                 onClick={() => {
                   setMobileMenuOpen(false)
                   navigate('/login')
                 }}
               >
-                Sign In
+                Sign in
               </button>
               <button
+                type="button"
                 className="btn bg-official rounded-3 fw-semibold"
                 onClick={() => {
                   setMobileMenuOpen(false)
                   navigate('/register')
                 }}
               >
-                Sign Up
+                Get started
               </button>
             </div>
           </aside>

@@ -21,22 +21,19 @@ export default function ContactSection() {
   }
 
   return (
-    <section id="contact" className="py-4 py-lg-5 border-top" style={{ borderColor: 'rgba(140, 82, 255, 0.1)' }}>
-      <div className="container py-3 py-lg-4">
+    <section id="contact" className="py-4 py-md-5">
+      <div className="container py-2 py-lg-4">
         <div className="row align-items-center g-4 g-lg-5">
           <div className="col-lg-5 text-center text-lg-start">
-            <p className="text-uppercase fw-bold small mb-2 color-official" style={{ letterSpacing: '0.08em' }}>
-              Get in Touch
-            </p>
-            <h2 className="fw-bold mb-3" style={{ color: '#1e1b2e' }}>
+            <h2 className="fw-bold mb-3" style={{ color: '#1e1b2e', letterSpacing: '-0.02em' }}>
               Need help or want to onboard your hostel?
             </h2>
-            <p className="text-secondary small mb-4" style={{ lineHeight: 1.65 }}>
+            <p className="text-secondary small mb-4 mx-auto mx-lg-0" style={{ lineHeight: 1.65, maxWidth: '420px' }}>
               Reach out to the hostelLog team for hostel activation, account support, or campus onboarding inquiries.
             </p>
-            <div className="p-3 rounded-3 bg-white border small">
-              <div className="text-muted mb-1">Direct Support Email</div>
-              <a href="mailto:hostellog.india@gmail.com" className="fw-semibold color-official text-decoration-none">
+            <div className="p-3 rounded-3 bg-white border d-block d-lg-inline-block text-center text-lg-start">
+              <div className="text-muted small mb-1">Support email</div>
+              <a href="mailto:hostellog.india@gmail.com" className="fw-semibold color-official text-decoration-none text-break">
                 hostellog.india@gmail.com
               </a>
             </div>
