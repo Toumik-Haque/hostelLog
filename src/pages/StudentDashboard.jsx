@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
 import NotificationBell from '../components/NotificationBell'
+import PageLoader from '../components/PageLoader'
 import PhotoCropModal from '../components/PhotoCropModal'
 import ConfirmModal from '../components/ConfirmModal'
 import ModernSelect from '../components/ModernSelect'
@@ -17,6 +18,7 @@ export default function StudentDashboard() {
   const [search, setSearch] = useState('')
   const [detailStudent, setDetailStudent] = useState(null)
   const [previewPhoto, setPreviewPhoto] = useState(null)
+  const photoInputRef = useRef(null)
   const [profileReqModal, setProfileReqModal] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [editingProfile, setEditingProfile] = useState(false)
@@ -197,7 +199,7 @@ export default function StudentDashboard() {
     }
   }
 
-  if (!data) return <div className="min-vh-100 hl-auth-bg d-flex align-items-center justify-content-center text-muted">Loading dashboard...</div>
+  if (!data) return <PageLoader label="Loading dashboard..." />
   const { student, hostel, stats, hostellers = [] } = data
   const isPresent = student.hostelStatus === 'IN'
   const isProfileComplete = Boolean(
@@ -380,12 +382,12 @@ export default function StudentDashboard() {
                         <div>Hostel ID: <strong className="text-white">{student.hostelLogId}</strong></div>
                       </div>
                     </div>
-                    <label
+                    <div
                       className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden m-0"
                       style={{ width: '64px', height: '64px', backgroundColor: 'rgba(255,255,255,0.16)', border: '2px solid rgba(255,255,255,0.35)', cursor: 'pointer' }}
-                      title={uploadingPhoto ? 'Uploading...' : 'Click to update profile photo'}
+                      title="View profile photo"
+                      onClick={() => setPreviewPhoto({ url: student.profilePhoto || '', name: student.name, isOwnProfile: true })}
                     >
-                      <input type="file" accept="image/*" className="d-none" onChange={handleFileSelect} disabled={uploadingPhoto} />
                       {student.profilePhoto ? (
                         <img src={student.profilePhoto} alt={student.name} className="w-100 h-100 object-fit-cover" />
                       ) : (
@@ -394,7 +396,7 @@ export default function StudentDashboard() {
                           <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
                         </svg>
                       )}
-                    </label>
+                    </div>
                   </div>
                 </div>
 
@@ -1159,12 +1161,17 @@ export default function StudentDashboard() {
               <div className="col-12 col-lg-7">
             <div className="card hl-card p-4 p-md-5 w-100">
               <div className="d-flex flex-column align-items-center text-center mb-4 pb-3 border-bottom">
-                <label
+                <div
                   className="position-relative rounded-circle d-flex align-items-center justify-content-center mb-2 m-0"
                   style={{ width: '96px', height: '96px', backgroundColor: '#f6f3fe', border: '3px solid var(--hl-primary)', cursor: 'pointer' }}
-                  title={uploadingPhoto ? 'Uploading...' : 'Change profile photo'}
+                  title={student.profilePhoto ? 'View profile photo' : 'Upload profile photo'}
+                  onClick={() =>
+                    student.profilePhoto
+                      ? setPreviewPhoto({ url: student.profilePhoto, name: student.name, isProfileActions: true })
+                      : photoInputRef.current?.click()
+                  }
                 >
-                  <input type="file" accept="image/*" className="d-none" onChange={handleFileSelect} disabled={uploadingPhoto} />
+                  <input ref={photoInputRef} type="file" accept="image/*" className="d-none" onChange={handleFileSelect} disabled={uploadingPhoto} />
                   {student.profilePhoto ? (
                     <img src={student.profilePhoto} alt={student.name} className="w-100 h-100 rounded-circle object-fit-cover" />
                   ) : (
@@ -1182,18 +1189,8 @@ export default function StudentDashboard() {
                       <path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1m9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"/>
                     </svg>
                   </span>
-                </label>
+                </div>
                 <small className="text-muted">{uploadingPhoto ? 'Updating photo...' : 'Tap photo to update'}</small>
-                {student.profilePhoto && (
-                  <button
-                    type="button"
-                    disabled={uploadingPhoto}
-                    className="btn btn-sm btn-link text-danger text-decoration-none p-0 mt-1"
-                    onClick={handleRemovePhoto}
-                  >
-                    Remove Photo
-                  </button>
-                )}
               </div>
               <div className="d-flex flex-column gap-3 mb-4 w-100">
                 <div className="flex-grow-1">
@@ -1582,18 +1579,103 @@ export default function StudentDashboard() {
           onClick={() => setPreviewPhoto(null)}
         >
           <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
-            <div className="bg-transparent border-0 text-center w-100">
-              <img
-                src={previewPhoto.url}
-                alt={previewPhoto.name}
-                className="img-fluid rounded-4 shadow-lg"
-                style={
-                  !previewPhoto.transactionDate && !previewPhoto.bankRefNo
-                    ? { width: '100%', maxWidth: '360px', aspectRatio: '1 / 1', objectFit: 'cover' }
-                    : { maxHeight: '80vh', objectFit: 'contain' }
-                }
-              />
-              <div className="text-white small fw-semibold mt-2">{previewPhoto.name}</div>
+            <div className="bg-transparent border-0 text-center w-100" style={{ pointerEvents: 'auto' }}>
+              {previewPhoto.isProfileActions || previewPhoto.isOwnProfile ? (
+                <div className="mx-auto overflow-hidden rounded-4 shadow-lg" style={{ width: '100%', maxWidth: '360px' }}>
+                  {previewPhoto.url ? (
+                    <img
+                      src={previewPhoto.url}
+                      alt={previewPhoto.name}
+                      className="img-fluid d-block w-100"
+                      style={{ aspectRatio: '1 / 1', objectFit: 'cover' }}
+                    />
+                  ) : (
+                    <div
+                      className="d-flex align-items-center justify-content-center w-100 bg-light text-secondary"
+                      style={{ aspectRatio: '1 / 1' }}
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                        <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
+                      </svg>
+                    </div>
+                  )}
+                  <div className="d-flex align-items-center justify-content-around bg-white py-2 w-100 border-top">
+                    {previewPhoto.isProfileActions ? (
+                      <>
+                        <button
+                          type="button"
+                          className="btn btn-link text-secondary p-1 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
+                          title="Change Photo"
+                          aria-label="Change Photo"
+                          onClick={() => {
+                            setPreviewPhoto(null)
+                            photoInputRef.current?.click()
+                          }}
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
+                            <path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1m9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"/>
+                          </svg>
+                        </button>
+                        <span className="border-end" style={{ height: '18px' }} />
+                        <button
+                          type="button"
+                          className="btn btn-link text-secondary p-1 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
+                          title="Delete Photo"
+                          aria-label="Delete Photo"
+                          disabled={uploadingPhoto}
+                          onClick={() => {
+                            setPreviewPhoto(null)
+                            handleRemovePhoto()
+                          }}
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+                            <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+                          </svg>
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-link text-secondary text-decoration-none p-1 border-0 fw-semibold small flex-fill"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setPreviewPhoto(null)
+                          setActiveTab('profile')
+                        }}
+                      >
+                        {student.profilePhoto ? 'Update Photo' : 'Add Photo'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : previewPhoto.url ? (
+                <img
+                  src={previewPhoto.url}
+                  alt={previewPhoto.name}
+                  className="img-fluid rounded-4 shadow-lg"
+                  style={
+                    !previewPhoto.transactionDate && !previewPhoto.bankRefNo
+                      ? { width: '100%', maxWidth: '360px', aspectRatio: '1 / 1', objectFit: 'cover' }
+                      : { maxHeight: '80vh', objectFit: 'contain' }
+                  }
+                />
+              ) : (
+                <div
+                  className="rounded-circle d-inline-flex align-items-center justify-content-center mx-auto bg-white text-secondary shadow-lg"
+                  style={{ width: '200px', height: '200px' }}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                    <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
+                  </svg>
+                </div>
+              )}
+              {!previewPhoto.isProfileActions && !previewPhoto.isOwnProfile && (
+                <div className="text-white small fw-semibold mt-2">{previewPhoto.name}</div>
+              )}
               {(previewPhoto.transactionDate || previewPhoto.bankRefNo) && (
                 <div className="text-white-50 small mt-1">
                   {previewPhoto.transactionDate && <span>Date: {previewPhoto.transactionDate.split('-').reverse().join('-')}</span>}
