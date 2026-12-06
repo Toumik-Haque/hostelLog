@@ -937,7 +937,7 @@ export default function StudentDashboard() {
                           </div>
                           <button
                             type="button"
-                            className={`btn btn-sm rounded-3 fw-semibold px-3 py-2 d-inline-flex align-items-center gap-2 ${selectedRows.length === 0 ? 'btn-light border text-muted' : 'bg-official shadow-sm'}`}
+                            className={`btn btn-sm rounded-3 fw-semibold px-3 py-2 d-inline-flex align-items-center justify-content-center gap-2 w-100 w-sm-auto ${selectedRows.length === 0 ? 'btn-light border text-muted' : 'bg-official shadow-sm'}`}
                             disabled={selectedRows.length === 0}
                             onClick={() =>
                               setVerifyProofModal({
@@ -1777,13 +1777,18 @@ export default function StudentDashboard() {
 
       {/* Verify Payment Proof Modal */}
       {verifyProofModal && (
-        <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 1055 }} onClick={() => !uploadingProof && setVerifyProofModal(null)}>
+        <div className="modal d-block overflow-auto" style={{ backgroundColor: 'rgba(18, 12, 36, 0.65)', zIndex: 1055 }} onClick={() => !uploadingProof && setVerifyProofModal(null)}>
           <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-content hl-card p-4">
-              <div className="d-flex justify-content-between align-items-start mb-3">
+            <div className="modal-content hl-card p-3 p-sm-4">
+              <div className="d-flex justify-content-between align-items-start pb-3 mb-3 border-bottom gap-2">
                 <div>
-                  <h5 className="fw-bold mb-0">Verify Payment Proof</h5>
-                  <small className="text-muted">Selected Total: ₹{verifyProofModal.totalAmount}</small>
+                  <h5 className="fw-bold mb-1" style={{ color: '#1e1b2e' }}>Verify Payment Proof</h5>
+                  <div className="d-flex flex-wrap align-items-center gap-2">
+                    <small className="text-muted">Upload receipt for hostel verification</small>
+                    <span className="badge rounded-pill px-2.5 py-1 fw-semibold" style={{ backgroundColor: 'var(--hl-primary-soft)', color: 'var(--hl-primary)' }}>
+                      Total: ₹{verifyProofModal.totalAmount}
+                    </span>
+                  </div>
                 </div>
                 <button type="button" className="btn-close" disabled={uploadingProof} onClick={() => setVerifyProofModal(null)} />
               </div>
@@ -1879,11 +1884,11 @@ export default function StudentDashboard() {
                       value={verifyProofModal.paidAmount}
                       onChange={(e) => setVerifyProofModal((prev) => ({ ...prev, paidAmount: e.target.value }))}
                     />
-                    <div className="small text-warning fw-semibold mt-1">
-                      You can pay a partial amount of the total fee; the remaining balance will stay as due.
+                    <div className="small mt-2 px-3 py-2 rounded-3 fw-semibold" style={{ backgroundColor: '#fffbeb', color: '#b45309', border: '1px solid #fde68a' }}>
+                      Partial payments are supported; any remaining balance stays due.
                     </div>
                     {Number(verifyProofModal.paidAmount) > 0 && Number(verifyProofModal.paidAmount) < verifyProofModal.totalAmount && (
-                      <div className="small text-warning mt-1 fw-semibold">
+                      <div className="small mt-2 px-3 py-2 rounded-3 fw-semibold" style={{ backgroundColor: 'var(--hl-primary-soft)', color: 'var(--hl-primary)' }}>
                         Remaining ₹{verifyProofModal.totalAmount - Number(verifyProofModal.paidAmount)} will be added as a new due.
                       </div>
                     )}
@@ -1906,12 +1911,12 @@ export default function StudentDashboard() {
                       }}
                     />
                   </div>
-                  <div className="d-flex gap-2 pt-2">
+                  <div className="d-flex flex-column-reverse flex-sm-row gap-2 pt-2">
+                    <button type="button" className="btn btn-light border flex-grow-1 py-2 rounded-3 fw-semibold" disabled={uploadingProof} onClick={() => setVerifyProofModal(null)}>
+                      Cancel
+                    </button>
                     <button type="submit" className="btn bg-official flex-grow-1 py-2 fw-semibold rounded-3" disabled={uploadingProof}>
                       {uploadingProof ? 'Submitting...' : 'Submit Proof'}
-                    </button>
-                    <button type="button" className="btn btn-light border flex-grow-1 py-2 rounded-3" disabled={uploadingProof} onClick={() => setVerifyProofModal(null)}>
-                      Cancel
                     </button>
                   </div>
                 </div>
