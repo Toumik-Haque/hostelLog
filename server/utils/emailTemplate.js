@@ -14,7 +14,16 @@ export function buildEmailHtml({ title, preheader = "", bodyHtml, footerNote = "
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background-color:#ffffff;border-radius:14px;border:1px solid rgba(140,82,255,0.16);overflow:hidden;">
           <tr>
             <td style="padding:24px 28px 18px;border-bottom:1px solid #f0ecfa;">
-              <span style="font-size:20px;font-weight:800;letter-spacing:-0.02em;color:#210064;">hostel</span><span style="font-size:20px;font-weight:800;letter-spacing:-0.02em;color:#8c52ff;">Log</span>
+              <table role="presentation" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="vertical-align:middle;padding-right:8px;">
+                    <img src="${(process.env.CLIENT_URL || "https://hostellog.vercel.app").replace(/\/$/, "")}/favicon.png" alt="hostelLog" width="26" height="26" style="display:block;border-radius:6px;" />
+                  </td>
+                  <td style="vertical-align:middle;">
+                    <span style="font-size:20px;font-weight:800;letter-spacing:-0.02em;color:#210064;">hostel</span><span style="font-size:20px;font-weight:800;letter-spacing:-0.02em;color:#8c52ff;">Log</span>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
           <tr>

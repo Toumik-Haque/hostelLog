@@ -175,7 +175,7 @@ export default function PhotoCropModal({ file, onCancel, onConfirm, uploading = 
             type="range"
             className="form-range"
             min="1"
-            max="3"
+            max="6"
             step="0.05"
             value={zoom}
             onChange={(e) => handleZoomChange(e.target.value)}
