@@ -1660,7 +1660,7 @@ export default function StudentDashboard() {
                   className="img-fluid rounded-4 shadow-lg"
                   style={
                     !previewPhoto.transactionDate && !previewPhoto.bankRefNo
-                      ? { width: '100%', maxWidth: '360px', aspectRatio: '1 / 1', objectFit: 'cover' }
+                      ? { width: '85%', maxWidth: '340px', aspectRatio: '1 / 1', objectFit: 'cover' }
                       : { maxHeight: '80vh', objectFit: 'contain' }
                   }
                 />

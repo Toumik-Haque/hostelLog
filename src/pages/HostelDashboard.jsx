@@ -2051,7 +2051,7 @@ export default function HostelDashboard() {
                 src={previewPhoto.url}
                 alt={previewPhoto.name}
                 className="img-fluid rounded-4 shadow-lg"
-                style={{ maxHeight: '80vh', objectFit: 'contain' }}
+                style={{ width: '85%', maxWidth: '340px', aspectRatio: '1 / 1', objectFit: 'cover' }}
               />
               <div className="text-white small fw-semibold mt-2">{previewPhoto.name}</div>
             </div>
@@ -2298,7 +2298,7 @@ export default function HostelDashboard() {
                 src={previewProof.url}
                 alt={previewProof.name}
                 className="img-fluid rounded-4 shadow-lg"
-                style={{ maxHeight: '80vh', objectFit: 'contain' }}
+                style={{ width: '85%', maxWidth: '340px', aspectRatio: '1 / 1', objectFit: 'cover' }}
               />
               <div className="text-white small fw-semibold mt-2">{previewProof.name}</div>
               {(previewProof.transactionDate || previewProof.bankRefNo) && (
