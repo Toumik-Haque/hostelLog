@@ -102,6 +102,7 @@ export default function StudentDashboard() {
       await api.post('/v2/student/profile-photo', { profilePhoto: ikData.url, profilePhotoId: ikData.fileId }, { headers: { Authorization: `Bearer ${token}` } })
       toast.success('Profile photo updated')
       setCropFile(null)
+      setPreviewPhoto(null)
       loadMe()
     } catch (err) {
       toast.error(err.message || 'Failed to upload photo')
@@ -114,6 +115,7 @@ export default function StudentDashboard() {
     try {
       setUploadingPhoto(true)
       await api.delete('/v2/student/profile-photo', { headers: { Authorization: `Bearer ${token}` } })
+      setPreviewPhoto(null)
       toast.success('Profile photo removed')
       loadMe()
     } catch {
@@ -1581,7 +1583,7 @@ export default function StudentDashboard() {
           <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
             <div className="bg-transparent border-0 text-center w-100" style={{ pointerEvents: 'auto' }}>
               {previewPhoto.isProfileActions || previewPhoto.isOwnProfile ? (
-                <div className="mx-auto overflow-hidden rounded-4 shadow-lg" style={{ width: '100%', maxWidth: '360px' }}>
+                <div className="mx-auto overflow-hidden rounded-4 shadow-lg" style={{ width: '85%', maxWidth: '340px' }}>
                   {previewPhoto.url ? (
                     <img
                       src={previewPhoto.url}
