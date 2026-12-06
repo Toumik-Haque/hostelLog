@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
 import User from "../models/User.js"
 import ApprovedStudent from "../models/ApprovedStudent.js"
+import { buildEmailHtml } from "../utils/emailTemplate.js"
 
 // Temporary OTP store (for now)
 export const otpStore = {}
@@ -50,7 +51,7 @@ export const sendOtp = async (req, res) => {
         body: JSON.stringify({
           sender: {
             name: "hostelLog",
-            email: "hostellog.india@gmail.com"
+            email: "hostellog.agemc@gmail.com"
           },
           to: [
             {
@@ -58,41 +59,18 @@ export const sendOtp = async (req, res) => {
             }
           ],
           subject: "OTP for hostelLog Account Verification",
-          htmlContent: `
-           <div style="font-family: Arial, sans-serif; color: #333;">
-           <h2>hostelLog Account Verification</h2>
-
-           <p>Hello,</p>
-
-           <p>
-             Thank you for registering with <b>hostelLog</b>.
-             Please use the following OTP to verify your account:
-           </p>
-
-           <div style="text-align:center; margin:20px 0;">
-             <h1 style="letter-spacing:5px;">${otp}</h1>
-           </div>
-
-           <p>
-             This OTP is valid for <b>5 minutes</b>.
-           </p>
-
-           <p>
-             For security reasons, please do not share this OTP with anyone.
-           </p>
-
-           <p>
-             If you did not request this OTP, you can safely ignore this email.
-           </p>
-
-           <br>
-
-           <p>
-             Regards,<br>
-             <b>hostelLog Team</b>
-           </p>
-         </div>
-         `
+          htmlContent: buildEmailHtml({
+            title: "Account Verification",
+            preheader: `Your hostelLog verification OTP is ${otp}`,
+            bodyHtml: `
+              <p style="margin:0 0 12px;">Hello,</p>
+              <p style="margin:0 0 16px;">Thank you for registering with <strong>hostelLog</strong>. Use the OTP below to verify your account (valid for <strong>5 minutes</strong>):</p>
+              <div style="margin:18px 0;padding:14px 20px;background-color:#f6f3fe;border:1px dashed #8c52ff;border-radius:10px;text-align:center;">
+                <span style="font-size:26px;font-weight:800;letter-spacing:6px;color:#210064;">${otp}</span>
+              </div>
+              <p style="margin:0;font-size:13px;color:#6b7280;">For security reasons, please do not share this OTP with anyone.</p>
+            `
+          })
         })
       }
     );
@@ -404,7 +382,7 @@ export const forgotPasswordSendOtp = async (
         body: JSON.stringify({
           sender: {
             name: "hostelLog",
-            email: "hostellog.india@gmail.com"
+            email: "hostellog.agemc@gmail.com"
           },
           to: [
             {
@@ -412,41 +390,19 @@ export const forgotPasswordSendOtp = async (
             }
           ],
           subject: "hostelLog Password Reset OTP",
-          htmlContent: `
-            <div style="font-family: Arial, sans-serif; color: #333;">
-              <h2>hostelLog Password Reset</h2>
-
-              <p>Hello,</p>
-
-              <p>
-                We received a request to reset the password for your <b>hostelLog</b> account.
-                Please use the following OTP to verify your identity and continue with the password reset process:
-              </p>
-
-              <div style="text-align:center; margin:20px 0;">
-                <h1 style="letter-spacing:5px;">${otp}</h1>
+          htmlContent: buildEmailHtml({
+            title: "Password Reset",
+            preheader: `Your hostelLog password reset OTP is ${otp}`,
+            bodyHtml: `
+              <p style="margin:0 0 12px;">Hello,</p>
+              <p style="margin:0 0 16px;">We received a request to reset the password for your <strong>hostelLog</strong> account. Use the OTP below to continue (valid for <strong>5 minutes</strong>):</p>
+              <div style="margin:18px 0;padding:14px 20px;background-color:#f6f3fe;border:1px dashed #8c52ff;border-radius:10px;text-align:center;">
+                <span style="font-size:26px;font-weight:800;letter-spacing:6px;color:#210064;">${otp}</span>
               </div>
-
-              <p>
-                This OTP is valid for <b>5 minutes</b>.
-              </p>
-
-              <p>
-                For security reasons, please do not share this OTP with anyone.
-              </p>
-
-              <p>
-                If you did not request a password reset, please ignore this email. Your account will remain secure.
-              </p>
-
-              <br>
-
-              <p>
-                Regards,<br>
-                <b>hostelLog Team</b>
-              </p>
-            </div>
-          `
+              <p style="margin:0;font-size:13px;color:#6b7280;">For security reasons, please do not share this OTP with anyone.</p>
+            `,
+            footerNote: "If you did not request a password reset, please ignore this email. Your account will remain secure."
+          })
         })
       }
     );

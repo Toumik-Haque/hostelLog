@@ -12,6 +12,7 @@ import ProfileUpdateRequest from "../models/ProfileUpdateRequest.js"
 import Notification from "../models/Notification.js"
 import FeePayment from "../models/FeePayment.js"
 import { sendNotification } from "../utils/notify.js"
+import { buildEmailHtml } from "../utils/emailTemplate.js"
 
 const router = express.Router()
 const otpStore = new Map()
@@ -58,8 +59,18 @@ router.post("/auth/send-otp", async (req, res) => {
       const client = new BrevoClient({ apiKey: process.env.BREVO_API_KEY })
       await client.transactionalEmails.sendTransacEmail({
         subject: "hostelLog Verification OTP",
-        htmlContent: `<p>Your hostelLog OTP is: <strong>${otp}</strong> (valid for 10 minutes).</p>`,
-        sender: { name: "hostelLog", email: process.env.EMAIL_USER || "hostellog.india@gmail.com" },
+        htmlContent: buildEmailHtml({
+          title: "Verification Code",
+          preheader: `Your hostelLog OTP is ${otp}`,
+          bodyHtml: `
+            <p style="margin:0 0 16px;">Use the verification code below to complete your request. This code is valid for <strong>10 minutes</strong>.</p>
+            <div style="margin:18px 0;padding:14px 20px;background-color:#f6f3fe;border:1px dashed #8c52ff;border-radius:10px;text-align:center;">
+              <span style="font-size:26px;font-weight:800;letter-spacing:6px;color:#210064;">${otp}</span>
+            </div>
+            <p style="margin:0;font-size:13px;color:#6b7280;">Never share this code with anyone.</p>
+          `
+        }),
+        sender: { name: "hostelLog", email: process.env.EMAIL_USER || "hostellog.agemc@gmail.com" },
         to: [{ email }]
       })
     } else {
@@ -868,10 +879,18 @@ router.post("/contact", async (req, res) => {
       const client = new BrevoClient({ apiKey: process.env.BREVO_API_KEY })
       await client.transactionalEmails.sendTransacEmail({
         subject: `hostelLog Contact: ${name}`,
-        htmlContent: `<p><strong>From:</strong> ${name} (${email})</p><p>${message}</p>`,
-        sender: { name: "hostelLog Contact", email: process.env.EMAIL_USER || "hostellog.india@gmail.com" },
-        to: [{ email: process.env.EMAIL_USER || "hostellog.india@gmail.com" }]
-      }).catch(() => {})
+        htmlContent: buildEmailHtml({
+          title: "New Contact Message",
+          preheader: `Message from ${name}`,
+          bodyHtml: `
+            <p style="margin:0 0 12px;"><strong>From:</strong> ${name} (<a href="mailto:${email}" style="color:#8c52ff;text-decoration:none;">${email}</a>)</p>
+            <div style="padding:14px 16px;background-color:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;white-space:pre-line;color:#1e1b2e;">${message}</div>
+          `,
+          footerNote: "Sent via the hostelLog contact form."
+        }),
+        sender: { name: "hostelLog Contact", email: process.env.EMAIL_USER || "hostellog.agemc@gmail.com" },
+        to: [{ email: process.env.EMAIL_USER || "hostellog.agemc@gmail.com" }]
+      }).catch(() => { })
     }
     res.json({ message: "Message sent! We will get back to you soon." })
   } catch (err) {

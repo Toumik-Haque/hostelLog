@@ -33,8 +33,8 @@ export default function ContactSection() {
             </p>
             <div className="p-3 rounded-3 bg-white border d-block d-lg-inline-block text-center text-lg-start">
               <div className="text-muted small mb-1">Support email</div>
-              <a href="mailto:hostellog.india@gmail.com" className="fw-semibold color-official text-decoration-none text-break">
-                hostellog.india@gmail.com
+              <a href="mailto:hostellog.agemc@gmail.com" className="fw-semibold color-official text-decoration-none text-break">
+                hostellog.agemc@gmail.com
               </a>
             </div>
           </div>
