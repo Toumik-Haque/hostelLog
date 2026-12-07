@@ -760,7 +760,7 @@ export default function HostelDashboard() {
                                   return paidForTerm >= termTotal ? '#198754' : paidForTerm > 0 ? '#0d6efd' : '#dc3545'
                                 })()}`
                               }}
-                              onClick={() => s.profilePhoto && setPreviewPhoto({ url: s.profilePhoto, name: s.name })}
+                              onClick={() => s.profilePhoto && setPreviewPhoto({ url: s.profilePhoto, name: s.name, student: s })}
                             >
                               {s.profilePhoto ? (
                                 <img src={s.profilePhoto} alt={s.name} className="w-100 h-100 object-fit-cover" />
@@ -2046,14 +2046,84 @@ export default function HostelDashboard() {
           onClick={() => setPreviewPhoto(null)}
         >
           <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
-            <div className="bg-transparent border-0 text-center w-100">
-              <img
-                src={previewPhoto.url}
-                alt={previewPhoto.name}
-                className="img-fluid rounded-4 shadow-lg"
-                style={{ width: '85%', maxWidth: '340px', aspectRatio: '1 / 1', objectFit: 'cover' }}
-              />
-              <div className="text-white small fw-semibold mt-2">{previewPhoto.name}</div>
+            <div className="bg-transparent border-0 text-center w-100" style={{ pointerEvents: 'auto' }}>
+              {previewPhoto.student ? (
+                <div className="mx-auto overflow-hidden rounded-4 shadow-lg" style={{ width: '85%', maxWidth: '340px' }}>
+                  <img
+                    src={previewPhoto.url}
+                    alt={previewPhoto.name}
+                    className="img-fluid d-block w-100"
+                    style={{ aspectRatio: '1 / 1', objectFit: 'cover' }}
+                  />
+                  <div className="d-flex align-items-center justify-content-around bg-white py-2 w-100 border-top">
+                    {previewPhoto.student.mobile && (
+                      <a
+                        href={`tel:${previewPhoto.student.mobile}`}
+                        className="btn btn-link text-secondary p-1 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
+                        title="Call"
+                        aria-label="Call"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16">
+                          <path fillRule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z" />
+                        </svg>
+                      </a>
+                    )}
+                    {previewPhoto.student.mobile && (
+                      <a
+                        href={`https://wa.me/${previewPhoto.student.mobile.replace(/\D/g, '')}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-link text-secondary p-1 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
+                        title="WhatsApp"
+                        aria-label="WhatsApp"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16">
+                          <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.921.81 2.054c.098.133 1.397 2.133 3.383 2.992.473.204.842.326 1.13.418.475.151.908.13 1.25.079.381-.057 1.17-.478 1.335-.94.165-.46.165-.856.115-.94-.05-.083-.181-.133-.378-.232" />
+                        </svg>
+                      </a>
+                    )}
+                    {previewPhoto.student.email && (
+                      <a
+                        href={`mailto:${previewPhoto.student.email}`}
+                        className="btn btn-link text-secondary p-1 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
+                        title="Email"
+                        aria-label="Email"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16">
+                          <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z" />
+                        </svg>
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-link text-secondary p-1 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
+                      title="Info"
+                      aria-label="Info"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        const st = previewPhoto.student
+                        setPreviewPhoto(null)
+                        setDetailStudent(st)
+                      }}
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
+                        <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <img
+                    src={previewPhoto.url}
+                    alt={previewPhoto.name}
+                    className="img-fluid rounded-4 shadow-lg"
+                    style={{ width: '85%', maxWidth: '340px', aspectRatio: '1 / 1', objectFit: 'cover' }}
+                  />
+                  <div className="text-white small fw-semibold mt-2">{previewPhoto.name}</div>
+                </>
+              )}
             </div>
           </div>
         </div>
