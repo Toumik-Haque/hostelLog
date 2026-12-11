@@ -1901,14 +1901,21 @@ export default function HostelDashboard() {
                     </div>
                     <button type="button" className="btn-close flex-shrink-0" onClick={() => setDetailStudent(null)} />
                   </div>
-                  <div className="row g-2 small">
-                    <div className="col-6"><div className="p-2 px-3 bg-light rounded-4 border"><span className="text-muted text-uppercase d-block" style={{ fontSize: '0.66rem' }}>Room</span><strong>{detailStudent.roomNo || '—'}</strong></div></div>
-                    <div className="col-6"><div className="p-2 px-3 bg-light rounded-4 border"><span className="text-muted text-uppercase d-block" style={{ fontSize: '0.66rem' }}>Department</span><strong>{detailStudent.department || '—'}</strong></div></div>
-                    <div className="col-6"><div className="p-2 px-3 bg-light rounded-4 border"><span className="text-muted text-uppercase d-block" style={{ fontSize: '0.66rem' }}>Mobile</span><strong>{detailStudent.mobile || '—'}</strong></div></div>
-                    <div className="col-6"><div className="p-2 px-3 bg-light rounded-4 border"><span className="text-muted text-uppercase d-block" style={{ fontSize: '0.66rem' }}>Blood Group</span><strong>{detailStudent.bloodGroup || '—'}</strong></div></div>
-                    <div className="col-12"><div className="p-2 px-3 bg-light rounded-4 border"><span className="text-muted text-uppercase d-block" style={{ fontSize: '0.66rem' }}>Email</span><strong className="text-break">{detailStudent.email || '—'}</strong></div></div>
-                    <div className="col-6"><div className="p-2 px-3 bg-light rounded-4 border"><span className="text-muted text-uppercase d-block" style={{ fontSize: '0.66rem' }}>Food Preference</span><strong>{detailStudent.foodPreference || '—'}</strong></div></div>
-                    <div className="col-6"><div className="p-2 px-3 bg-light rounded-4 border"><span className="text-muted text-uppercase d-block" style={{ fontSize: '0.66rem' }}>Don&apos;t Eat</span><strong>{detailStudent.dontEat?.length ? detailStudent.dontEat.join(', ') : '—'}</strong></div></div>
+                  <div className="d-grid gap-1 small">
+                    {[
+                      ['Room', detailStudent.roomNo || '—'],
+                      ['Department', detailStudent.department || '—'],
+                      ['Mobile', detailStudent.mobile || '—'],
+                      ['Blood Group', detailStudent.bloodGroup || '—'],
+                      ['Email', detailStudent.email || '—'],
+                      ['Food Preference', detailStudent.foodPreference || '—'],
+                      ["Don't Eat", detailStudent.dontEat?.length ? detailStudent.dontEat.join(', ') : '—']
+                    ].map(([label, val]) => (
+                      <div key={label} className="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <span className="text-muted">{label}</span>
+                        <span className="fw-semibold text-end text-break ms-3">{val}</span>
+                      </div>
+                    ))}
                   </div>
                   {!detailStudent.readOnly && (
                     <div className="d-flex flex-nowrap gap-2 mt-3 pt-3 border-top">

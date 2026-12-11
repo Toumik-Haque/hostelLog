@@ -1440,13 +1440,20 @@ export default function StudentDashboard() {
                     </div>
                     <button type="button" className="btn-close" onClick={() => setDetailStudent(null)} />
                   </div>
-                  <div className="row g-2 small">
-                    <div className="col-6"><div className="p-2 bg-light rounded-3 border"><span className="text-muted d-block">Room</span><strong>{detailStudent.roomNo || '—'}</strong></div></div>
-                    <div className="col-6"><div className="p-2 bg-light rounded-3 border"><span className="text-muted d-block">Department</span><strong>{detailStudent.department || '—'}</strong></div></div>
-                    <div className="col-6"><div className="p-2 bg-light rounded-3 border"><span className="text-muted d-block">Mobile</span><strong>{detailStudent.mobile || '—'}</strong></div></div>
-                    <div className="col-6"><div className="p-2 bg-light rounded-3 border"><span className="text-muted d-block">Food Preference</span><strong>{detailStudent.foodPreference || '—'}</strong></div></div>
-                    <div className="col-12"><div className="p-2 bg-light rounded-3 border"><span className="text-muted d-block">Email</span><strong className="text-break">{detailStudent.email || '—'}</strong></div></div>
-                    <div className="col-12"><div className="p-2 bg-light rounded-3 border"><span className="text-muted d-block">Don&apos;t Eat</span><strong>{detailStudent.dontEat?.length ? detailStudent.dontEat.join(', ') : '—'}</strong></div></div>
+                  <div className="d-grid gap-1 small">
+                    {[
+                      ['Room', detailStudent.roomNo || '—'],
+                      ['Department', detailStudent.department || '—'],
+                      ['Mobile', detailStudent.mobile || '—'],
+                      ['Food Preference', detailStudent.foodPreference || '—'],
+                      ['Email', detailStudent.email || '—'],
+                      ["Don't Eat", detailStudent.dontEat?.length ? detailStudent.dontEat.join(', ') : '—']
+                    ].map(([label, val]) => (
+                      <div key={label} className="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <span className="text-muted">{label}</span>
+                        <span className="fw-semibold text-end text-break ms-3">{val}</span>
+                      </div>
+                    ))}
                   </div>
                   {student.isManager && (
                     <div className="mt-3 pt-3 border-top">

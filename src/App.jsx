@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import api from './api/api'
 import Landing from './pages/Landing'
@@ -11,6 +11,14 @@ import HostelDashboard from './pages/HostelDashboard'
 import StudentDashboard from './pages/StudentDashboard'
 import UnderConstruction from './pages/UnderConstruction'
 
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
+
 export default function App() {
   const [siteStatus, setSiteStatus] = useState({ underConstruction: false, message: '' })
 
@@ -20,6 +28,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Toaster position="top-center" />
       <Routes>
         <Route path="/admin-login" element={<AdminLogin />} />
