@@ -7,6 +7,7 @@ import PushPrompt from '../components/PushPrompt'
 import DashboardSkeleton from '../components/DashboardSkeleton'
 import ConfirmModal from '../components/ConfirmModal'
 import BrandLogo from '../components/BrandLogo'
+import ChangePasswordModal from '../components/ChangePasswordModal'
 import { FOOD_FILTERS, countByFood, dontEatList, foodChoice, foodSummary, matchesFoodFilter } from '../utils/food'
 import { turnOffPush } from '../utils/push'
 import useLive from '../utils/live'
@@ -63,38 +64,8 @@ export default function HostelDashboard() {
   const [savingProfile, setSavingProfile] = useState(false)
   const [idStatus, setIdStatus] = useState(null) // null | 'checking' | 'available' | 'taken'
   const [showPasswordModal, setShowPasswordModal] = useState(false)
-  const [changingPassword, setChangingPassword] = useState(false)
-  const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' })
   const navigate = useNavigate()
   const token = localStorage.getItem('hostelToken')
-
-  const handleChangePassword = async (e) => {
-    e.preventDefault()
-    if (!passwordForm.currentPassword || !passwordForm.newPassword) {
-      return toast.error('Please fill in all password fields')
-    }
-    if (passwordForm.newPassword.length < 6) {
-      return toast.error('New password must be at least 6 characters')
-    }
-    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      return toast.error('New passwords do not match')
-    }
-    try {
-      setChangingPassword(true)
-      const res = await api.put(
-        '/auth/change-password',
-        { currentPassword: passwordForm.currentPassword, newPassword: passwordForm.newPassword },
-        { headers: { Authorization: `Bearer ${token}` } }
-      )
-      toast.success(res.data?.message || 'Password updated successfully')
-      setShowPasswordModal(false)
-      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' })
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to update password')
-    } finally {
-      setChangingPassword(false)
-    }
-  }
 
   // Loads can overlap. An older answer must not replace a newer one.
   const loads = useRef({ started: 0, shown: 0 })
@@ -2454,85 +2425,7 @@ export default function HostelDashboard() {
           </div>
         </div>
       )}
-      {showPasswordModal && (
-        <div
-          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3 overflow-auto"
-          style={{ backgroundColor: 'rgba(18, 12, 36, 0.65)', zIndex: 1080 }}
-          onClick={() => !changingPassword && setShowPasswordModal(false)}
-        >
-          <div
-            className="card hl-card p-3 p-sm-4 w-100 my-auto"
-            style={{ maxWidth: '420px', maxHeight: '90vh', overflowY: 'auto' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-              <div>
-                <h6 className="fw-bold mb-0" style={{ color: '#1e1b2e' }}>Change Password</h6>
-                <small className="text-muted">Keep your hostel account secure</small>
-              </div>
-              <button
-                type="button"
-                className="btn-close"
-                disabled={changingPassword}
-                onClick={() => setShowPasswordModal(false)}
-              />
-            </div>
-
-            <form onSubmit={handleChangePassword} className="d-grid gap-3">
-              <div>
-                <label className="form-label small fw-semibold text-secondary">Current Password</label>
-                <input
-                  type="password"
-                  className="form-control"
-                  placeholder="Enter current password"
-                  required
-                  value={passwordForm.currentPassword}
-                  onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className="form-label small fw-semibold text-secondary">New Password</label>
-                <input
-                  type="password"
-                  className="form-control"
-                  placeholder="Minimum 6 characters"
-                  required
-                  value={passwordForm.newPassword}
-                  onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className="form-label small fw-semibold text-secondary">Confirm New Password</label>
-                <input
-                  type="password"
-                  className="form-control"
-                  placeholder="Re-enter new password"
-                  required
-                  value={passwordForm.confirmPassword}
-                  onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                />
-              </div>
-              <div className="d-flex flex-column-reverse flex-sm-row gap-2 pt-1">
-                <button
-                  type="button"
-                  className="btn btn-light border flex-fill rounded-3 fw-semibold"
-                  disabled={changingPassword}
-                  onClick={() => setShowPasswordModal(false)}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="btn bg-official flex-fill rounded-3 fw-semibold"
-                  disabled={changingPassword}
-                >
-                  {changingPassword ? 'Updating...' : 'Update Password'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {showPasswordModal && <ChangePasswordModal token={token} onClose={() => setShowPasswordModal(false)} />}
     </div>
   )
 }

@@ -227,6 +227,31 @@ router.post("/auth/forgot-password", async (req, res) => {
   }
 })
 
+// Change the password of the signed-in account
+router.put("/auth/change-password", authGuard, async (req, res) => {
+  try {
+    const { currentPassword, newPassword, confirmPassword } = req.body || {}
+    const fail = (field, message) => res.status(400).json({ field, message })
+    if (typeof currentPassword !== "string" || !currentPassword) return fail("currentPassword", "Enter your current password.")
+    if (typeof newPassword !== "string" || newPassword.length < 6) return fail("newPassword", "Use at least 6 characters.")
+    if (newPassword !== confirmPassword) return fail("confirmPassword", "The two passwords do not match.")
+
+    const { hostelId, id } = req.auth
+    const account = hostelId
+      ? (await Hostel.findById(hostelId)) || (await HostelPending.findById(hostelId))
+      : id && ((await User.findById(id)) || (await UserPending.findById(id)))
+    if (!account?.password) return res.status(404).json({ message: "Account not found. Sign in again and retry." })
+
+    if (!(await bcrypt.compare(currentPassword, account.password))) return fail("currentPassword", "Your current password is incorrect.")
+    if (await bcrypt.compare(newPassword, account.password)) return fail("newPassword", "Choose a password different from your current one.")
+
+    await account.constructor.updateOne({ _id: account._id }, { password: await bcrypt.hash(newPassword, 10) })
+    res.json({ message: "Password updated" })
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
+
 // 6. Hostel Me, Resend, Delete, Students & Attendance
 router.get("/hostel/me", authGuard, async (req, res) => {
   const hostel = (await Hostel.findById(req.auth.hostelId).select("-password")) || (await HostelPending.findById(req.auth.hostelId).select("-password"))

@@ -219,7 +219,7 @@ export default function DashboardSkeleton({ role, tab }) {
         </div>
       </div>
 
-      <div className="d-flex d-lg-none justify-content-around align-items-center fixed-bottom bg-white border-top shadow-lg" style={{ height: isHostel ? 65 : 56 }} aria-hidden="true">
+      <div className="d-flex d-lg-none justify-content-around align-items-center fixed-bottom bg-white border-top shadow-lg" style={{ height: 65 }} aria-hidden="true">
         {times(navItems, (i) => <Bone key={i} w={28} h={28} r={8} />)}
       </div>
     </div>

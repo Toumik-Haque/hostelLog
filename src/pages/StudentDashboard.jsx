@@ -9,6 +9,7 @@ import PhotoCropModal from '../components/PhotoCropModal'
 import ConfirmModal from '../components/ConfirmModal'
 import ModernSelect from '../components/ModernSelect'
 import BrandLogo from '../components/BrandLogo'
+import ChangePasswordModal from '../components/ChangePasswordModal'
 import { DONT_EAT_ITEMS, FOOD_FILTERS, FOOD_OPTIONS, NON_VEG_BUT, dontEatList, foodChoice, foodSummary, matchesFoodFilter, savedDontEat } from '../utils/food'
 import { turnOffPush } from '../utils/push'
 import useLive from '../utils/live'
@@ -54,36 +55,6 @@ export default function StudentDashboard() {
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
   const [cropFile, setCropFile] = useState(null)
   const [showPasswordModal, setShowPasswordModal] = useState(false)
-  const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' })
-  const [changingPassword, setChangingPassword] = useState(false)
-
-  const handleChangePassword = async (e) => {
-    e.preventDefault()
-    if (!passwordForm.currentPassword || !passwordForm.newPassword) {
-      return toast.error('Please fill in all password fields')
-    }
-    if (passwordForm.newPassword.length < 6) {
-      return toast.error('New password must be at least 6 characters')
-    }
-    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      return toast.error('New passwords do not match')
-    }
-    try {
-      setChangingPassword(true)
-      const res = await api.put(
-        '/auth/change-password',
-        { currentPassword: passwordForm.currentPassword, newPassword: passwordForm.newPassword },
-        { headers: { Authorization: `Bearer ${token}` } }
-      )
-      toast.success(res.data?.message || 'Password updated successfully')
-      setShowPasswordModal(false)
-      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' })
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to update password')
-    } finally {
-      setChangingPassword(false)
-    }
-  }
 
   const handleFileSelect = (e) => {
     const file = e.target.files?.[0]
@@ -1265,7 +1236,7 @@ export default function StudentDashboard() {
                           <input className="form-control" required value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} />
                         </div>
                         <div className="col-12">
-                          <label className="form-label small fw-semibold text-secondary">Email Address</label>
+                          <label className="form-label small fw-semibold text-secondary">Email</label>
                           <div className="input-group">
                             <input type="email" className="form-control" required value={profileForm.email} onChange={(e) => { setProfileForm({ ...profileForm, email: e.target.value }); setEmailOtpSent(false) }} />
                             {profileForm.email.toLowerCase().trim() !== student.email && (
@@ -1389,7 +1360,7 @@ export default function StudentDashboard() {
                       {[
                         ['Full Name', student.name],
                         ['Hosteller ID / Roll No', student.rollNo],
-                        ['Email Address', student.email],
+                        ['Email', student.email],
                         ['Mobile', student.mobile || '—'],
                         ['Department', student.department || '—'],
                         ['Room No', student.roomNo || '—'],
@@ -1532,62 +1503,59 @@ export default function StudentDashboard() {
             <div className="d-flex justify-content-around w-100">
               <button
                 type="button"
-                className={`btn btn-sm border-0 hl-tab-btn d-flex align-items-center justify-content-center px-4 ${activeTab === 'overview' ? 'color-official fw-semibold' : 'text-secondary'}`}
+                className={`btn btn-sm border-0 hl-tab-btn d-flex flex-column align-items-center gap-0 px-2 flex-fill ${activeTab === 'overview' ? 'color-official fw-semibold' : 'text-secondary'}`}
                 onClick={() => setActiveTab('overview')}
-                aria-label="Overview"
-                title="Overview"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                   <path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5" />
                 </svg>
+                <span style={{ fontSize: '0.72rem' }}>Overview</span>
               </button>
               <button
                 type="button"
-                className={`btn btn-sm border-0 hl-tab-btn d-flex align-items-center justify-content-center px-3 ${activeTab === 'hostellers' ? 'color-official fw-semibold' : 'text-secondary'}`}
+                className={`btn btn-sm border-0 hl-tab-btn d-flex flex-column align-items-center gap-0 px-2 flex-fill ${activeTab === 'hostellers' ? 'color-official fw-semibold' : 'text-secondary'}`}
                 onClick={() => setActiveTab('hostellers')}
-                aria-label="Hostellers"
-                title="Hostellers"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                   <path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5" />
                 </svg>
+                <span style={{ fontSize: '0.72rem' }}>Hostellers</span>
               </button>
               <button
                 type="button"
-                className={`btn btn-sm border-0 hl-tab-btn d-flex align-items-center justify-content-center px-3 ${activeTab === 'fees' ? 'color-official fw-semibold' : 'text-secondary'}`}
+                className={`btn btn-sm border-0 hl-tab-btn d-flex flex-column align-items-center gap-0 px-2 flex-fill ${activeTab === 'fees' ? 'color-official fw-semibold' : 'text-secondary'}`}
                 onClick={() => setActiveTab('fees')}
-                aria-label="Fees"
-                title="Fees"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                   <path d="M1.92.506a.5.5 0 0 1 .434.14L3 1.293l.646-.647a.5.5 0 0 1 .708 0L5 1.293l.646-.647a.5.5 0 0 1 .708 0L7 1.293l.646-.647a.5.5 0 0 1 .708 0L9 1.293l.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .801.13l.5 1A.5.5 0 0 1 15 2v12a.5.5 0 0 1-.053.224l-.5 1a.5.5 0 0 1-.8.13L13 14.707l-.646.647a.5.5 0 0 1-.708 0L11 14.707l-.646.647a.5.5 0 0 1-.708 0L9 14.707l-.646.647a.5.5 0 0 1-.708 0L7 14.707l-.646.647a.5.5 0 0 1-.708 0L5 14.707l-.646.647a.5.5 0 0 1-.708 0L3 14.707l-.646.647a.5.5 0 0 1-.801-.13l-.5-1A.5.5 0 0 1 1 14V2a.5.5 0 0 1 .053-.224l.5-1a.5.5 0 0 1 .367-.27m.217 1.338L2 2.118v11.764l.137.274.51-.51a.5.5 0 0 1 .707 0l.646.647.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.509.509.137-.274V2.118l-.137-.274-.51.51a.5.5 0 0 1-.707 0L12 1.707l-.646.647a.5.5 0 0 1-.708 0L10 1.707l-.646.647a.5.5 0 0 1-.708 0L8 1.707l-.646.647a.5.5 0 0 1-.708 0L6 1.707l-.646.647a.5.5 0 0 1-.708 0L4 1.707l-.646.647a.5.5 0 0 1-.708 0l-.509-.51z" />
                   <path d="M3 4.5a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5m8-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5" />
                 </svg>
+                <span style={{ fontSize: '0.72rem' }}>Fees</span>
               </button>
               <button
                 type="button"
-                className={`btn btn-sm border-0 hl-tab-btn d-flex align-items-center justify-content-center px-4 ${activeTab === 'profile' ? 'color-official fw-semibold' : 'text-secondary'}`}
+                className={`btn btn-sm border-0 hl-tab-btn d-flex flex-column align-items-center gap-0 px-2 flex-fill ${activeTab === 'profile' ? 'color-official fw-semibold' : 'text-secondary'}`}
                 onClick={() => setActiveTab('profile')}
-                aria-label="Profile"
-                title="Profile"
               >
                 {student.profilePhoto ? (
                   <img
                     src={student.profilePhoto}
-                    alt={student.name || 'Profile'}
+                    alt=""
                     className="rounded-circle object-fit-cover"
                     style={{
                       width: '22px',
                       height: '22px',
+                      margin: '-2px',
                       border: activeTab === 'profile' ? '2px solid var(--hl-primary)' : '1px solid rgba(0,0,0,0.15)'
                     }}
                   />
                 ) : (
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                     <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
                     <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
                   </svg>
                 )}
+                <span style={{ fontSize: '0.72rem' }}>Profile</span>
               </button>
             </div>
             <div className="text-center border-top" style={{ fontSize: '0.68rem', lineHeight: 1, padding: '3px 0 4px' }}>
@@ -1778,85 +1746,7 @@ export default function StudentDashboard() {
         onCancel={() => setCropFile(null)}
         onConfirm={handlePhotoUpload}
       />
-      {showPasswordModal && (
-        <div
-          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3 overflow-auto"
-          style={{ backgroundColor: 'rgba(18, 12, 36, 0.65)', zIndex: 1080 }}
-          onClick={() => !changingPassword && setShowPasswordModal(false)}
-        >
-          <div
-            className="card hl-card p-3 p-sm-4 w-100 my-auto"
-            style={{ maxWidth: '420px', maxHeight: '90vh', overflowY: 'auto' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
-              <div>
-                <h6 className="fw-bold mb-0" style={{ color: '#1e1b2e' }}>Change Password</h6>
-                <small className="text-muted">Keep your hosteller account secure</small>
-              </div>
-              <button
-                type="button"
-                className="btn-close"
-                disabled={changingPassword}
-                onClick={() => setShowPasswordModal(false)}
-              />
-            </div>
-
-            <form onSubmit={handleChangePassword} className="d-grid gap-3">
-              <div>
-                <label className="form-label small fw-semibold text-secondary">Current Password</label>
-                <input
-                  type="password"
-                  className="form-control"
-                  placeholder="Enter current password"
-                  required
-                  value={passwordForm.currentPassword}
-                  onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className="form-label small fw-semibold text-secondary">New Password</label>
-                <input
-                  type="password"
-                  className="form-control"
-                  placeholder="Minimum 6 characters"
-                  required
-                  value={passwordForm.newPassword}
-                  onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                />
-              </div>
-              <div>
-                <label className="form-label small fw-semibold text-secondary">Confirm New Password</label>
-                <input
-                  type="password"
-                  className="form-control"
-                  placeholder="Re-enter new password"
-                  required
-                  value={passwordForm.confirmPassword}
-                  onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                />
-              </div>
-              <div className="d-flex flex-column-reverse flex-sm-row gap-2 pt-1">
-                <button
-                  type="button"
-                  className="btn btn-light border flex-fill rounded-3 fw-semibold"
-                  disabled={changingPassword}
-                  onClick={() => setShowPasswordModal(false)}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="btn bg-official flex-fill rounded-3 fw-semibold"
-                  disabled={changingPassword}
-                >
-                  {changingPassword ? 'Updating...' : 'Update Password'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {showPasswordModal && <ChangePasswordModal token={token} onClose={() => setShowPasswordModal(false)} />}
 
       {/* Verify Payment Proof Modal */}
       {verifyProofModal && (

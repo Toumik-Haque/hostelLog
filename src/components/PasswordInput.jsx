@@ -1,13 +1,14 @@
 import { useState } from 'react'
 
-export default function PasswordInput({ className = 'mb-3', placeholder = 'Password', value, onChange, required = true, ...inputProps }) {
+export default function PasswordInput({ className = 'mb-3', placeholder = 'Password', value, onChange, required = true, invalid = false, ...inputProps }) {
   const [show, setShow] = useState(false)
 
   return (
     <div className={`input-group ${className}`}>
       <input
         type={show ? 'text' : 'password'}
-        className="form-control"
+        className={`form-control ${invalid ? 'is-invalid' : ''}`}
+        aria-invalid={invalid || undefined}
         placeholder={placeholder}
         required={required}
         value={value}
