@@ -32,10 +32,12 @@ export const matchesFoodFilter = (person, filter) => {
 
 export const FOOD_FILTERS = [...FOOD_OPTIONS, ...DONT_EAT_ITEMS.map((item) => `No ${item}`)].map((value) => ({ value, text: value }))
 
-export const countByFood = (people) => {
-  const counts = { Veg: 0, 'No Chicken': 0, 'No Fish': 0, 'No Egg': 0 }
-  for (const person of people) {
-    for (const key of Object.keys(counts)) if (matchesFoodFilter(person, key)) counts[key] += 1
+// Counts for the overview. The "No ..." ones are part of Non-Veg.
+export const foodCounts = (people) => {
+  const count = (test) => people.filter(test).length
+  return {
+    Veg: count((p) => foodChoice(p) === 'Veg'),
+    'Non-Veg': count((p) => ['Non-Veg', NON_VEG_BUT].includes(foodChoice(p))),
+    ...Object.fromEntries(DONT_EAT_ITEMS.map((item) => [`No ${item}`, count((p) => matchesFoodFilter(p, `No ${item}`))]))
   }
-  return counts
 }

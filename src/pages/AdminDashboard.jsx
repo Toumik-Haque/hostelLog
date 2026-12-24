@@ -4,6 +4,8 @@ import toast from 'react-hot-toast'
 import api from '../api/api'
 import BrandLogo from '../components/BrandLogo'
 import AnnouncementCard from '../components/AnnouncementCard'
+import SearchBox from '../components/SearchBox'
+import ConfirmModal from '../components/ConfirmModal'
 import useLive from '../utils/live'
 
 export default function AdminDashboard() {
@@ -11,6 +13,7 @@ export default function AdminDashboard() {
   const [underConstruction, setUnderConstruction] = useState(false)
   const [filter, setFilter] = useState('all')
   const [search, setSearch] = useState('')
+  const [confirmLogout, setConfirmLogout] = useState(false)
   const navigate = useNavigate()
   const token = localStorage.getItem('superAdminToken')
   const loaded = useRef(false)
@@ -59,6 +62,11 @@ export default function AdminDashboard() {
     }
   }
 
+  const logout = () => {
+    localStorage.removeItem('superAdminToken')
+    navigate('/admin-login')
+  }
+
   const counts = {
     all: hostels.length,
     inactive: hostels.filter((h) => h.status === 'inactive').length,
@@ -83,7 +91,7 @@ export default function AdminDashboard() {
           </div>
           <button
             className="btn btn-outline-danger btn-sm rounded-3 px-3 fw-semibold"
-            onClick={() => { localStorage.removeItem('superAdminToken'); navigate('/admin-login') }}
+            onClick={() => setConfirmLogout(true)}
           >
             Logout
           </button>
@@ -120,9 +128,9 @@ export default function AdminDashboard() {
         </div>
 
         {/* Under Construction Control */}
-        <div className="card hl-card p-3 p-md-4 mb-4 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+        <div className="card hl-card p-3 p-md-4 mb-4 d-flex flex-row align-items-center justify-content-between gap-3">
           <div>
-            <div className="d-flex align-items-center gap-2">
+            <div className="d-flex flex-wrap align-items-center gap-2">
               <span className="fw-bold">Under Construction Mode</span>
               <span className={`badge rounded-pill ${underConstruction ? 'bg-warning text-dark' : 'bg-success'}`}>
                 {underConstruction ? 'MAINTENANCE' : 'LIVE'}
@@ -130,9 +138,10 @@ export default function AdminDashboard() {
             </div>
             <small className="text-muted">Show maintenance page to all users while keeping Admin accessible</small>
           </div>
-          <div className="form-check form-switch m-0">
+          <div className="form-check form-switch m-0 flex-shrink-0">
             <input
               className="form-check-input"
+              aria-label="Under Construction Mode"
               type="checkbox"
               role="switch"
               style={{ width: '3.2rem', height: '1.6rem', cursor: 'pointer' }}
@@ -145,13 +154,13 @@ export default function AdminDashboard() {
         <AnnouncementCard token={token} />
 
         {/* Filter & Search Bar */}
-        <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
-          <div className="btn-group flex-wrap">
+        <div className="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 mb-3">
+          <div className="d-flex flex-nowrap overflow-x-auto no-scrollbar gap-2 hl-chips">
             {['all', 'inactive', 'active', 'declined'].map((key) => (
               <button
                 key={key}
                 type="button"
-                className={`btn btn-sm px-3 fw-semibold ${filter === key ? 'bg-official' : 'btn-light border'}`}
+                className={`btn btn-sm rounded-pill px-3 fw-semibold flex-shrink-0 ${filter === key ? 'bg-official' : 'btn-light border'}`}
                 onClick={() => setFilter(key)}
               >
                 {key === 'inactive' ? 'Pending' : key.charAt(0).toUpperCase() + key.slice(1)} ({counts[key]})
@@ -159,14 +168,7 @@ export default function AdminDashboard() {
             ))}
           </div>
 
-          <input
-            type="search"
-            className="form-control form-control-sm rounded-3"
-            style={{ maxWidth: '280px' }}
-            placeholder="Search hostel name, email, or ID..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+          <SearchBox className="hl-admin-search" placeholder="Search by name, email or ID" value={search} onChange={setSearch} />
         </div>
 
         {/* Hostels Grid */}
@@ -175,7 +177,7 @@ export default function AdminDashboard() {
         ) : (
           <div className="row g-3">
             {filtered.map((h) => (
-              <div key={h._id} className="col-12 col-md-6 col-lg-4">
+              <div key={h._id} className="col-12 col-md-6 col-xl-4">
                 <div className="card hl-card p-3 p-md-4 h-100 d-flex flex-column">
                   <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
                     <h6 className="fw-bold mb-0">{h.name}</h6>
@@ -205,6 +207,15 @@ export default function AdminDashboard() {
           </div>
         )}
       </main>
+
+      <ConfirmModal
+        show={confirmLogout}
+        title="Log out?"
+        message="You will need to sign in again to use hostelLog on this device."
+        confirmText="Logout"
+        onConfirm={logout}
+        onCancel={() => setConfirmLogout(false)}
+      />
     </div>
   )
 }

@@ -121,7 +121,7 @@ export default function Inbox({ tokenKey = 'studentToken', onNotificationClick }
       </button>
 
       {open && (
-        <div className="card hl-card position-absolute end-0 mt-2 p-0 overflow-hidden" style={{ width: '300px', zIndex: 1050, maxHeight: '440px' }}>
+        <div className="card hl-card position-absolute end-0 mt-2 p-0 overflow-hidden hl-inbox" style={{ zIndex: 1050 }}>
           <div className="d-flex align-items-center justify-content-between px-3 py-2 border-bottom bg-light">
             <span className="fw-bold small">Inbox</span>
             {unreadCount > 0 && (
@@ -131,7 +131,7 @@ export default function Inbox({ tokenKey = 'studentToken', onNotificationClick }
             )}
           </div>
           <PushPrompt tokenKey={tokenKey} className="border-bottom px-3 py-2" />
-          <div className="overflow-auto" style={{ maxHeight: '300px' }}>
+          <div className="overflow-auto hl-inbox-list">
             {notifications.length === 0 ? (
               <div className="p-4 text-center text-muted small">Your inbox is empty</div>
             ) : (

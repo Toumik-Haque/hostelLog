@@ -3,8 +3,11 @@ import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
 import Inbox from '../components/Inbox'
+import FilterBar from '../components/FilterBar'
+import SearchBox from '../components/SearchBox'
 import PushPrompt from '../components/PushPrompt'
 import DashboardSkeleton from '../components/DashboardSkeleton'
+import { HostellerOverview } from '../components/Overview'
 import PhotoCropModal from '../components/PhotoCropModal'
 import ConfirmModal from '../components/ConfirmModal'
 import ModernSelect from '../components/ModernSelect'
@@ -32,6 +35,7 @@ export default function StudentDashboard() {
   const [previewPhoto, setPreviewPhoto] = useState(null)
   const photoInputRef = useRef(null)
   const [profileReqModal, setProfileReqModal] = useState(null)
+  const [confirmLogout, setConfirmLogout] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [suggestVeg, setSuggestVeg] = useState(false)
   const [editingProfile, setEditingProfile] = useState(false)
@@ -130,7 +134,6 @@ export default function StudentDashboard() {
   const [foodFilter, setFoodFilter] = useState('all')
   const [paymentFilter, setPaymentFilter] = useState('all')
   const [selectFilter, setSelectFilter] = useState('all')
-  const [openFilter, setOpenFilter] = useState(null)
   const navigate = useNavigate()
   const token = localStorage.getItem('studentToken')
 
@@ -200,8 +203,7 @@ export default function StudentDashboard() {
   }
 
   if (!data) return <DashboardSkeleton role="hosteller" tab={activeTab} />
-  const { student, hostel, stats, hostellers = [] } = data
-  const isPresent = student.hostelStatus === 'IN'
+  const { student, hostel, hostellers = [] } = data
   const isProfileComplete = Boolean(
     student.name?.trim() &&
     student.mobile?.trim() &&
@@ -211,6 +213,32 @@ export default function StudentDashboard() {
     student.foodPreference?.trim()
   )
   const effectiveTab = !isProfileComplete ? 'profile' : activeTab
+
+  const shownPeople = hostellers
+    .filter((h) => {
+      const q = search.toLowerCase()
+      const matchesSearch = !q || h.name?.toLowerCase().includes(q) || h.roomNo?.toLowerCase().includes(q) || h.rollNo?.toLowerCase().includes(q)
+      const matchesStatus = statusFilter === 'all' || h.hostelStatus === statusFilter
+      const matchesFood = foodFilter === 'all' || matchesFoodFilter(h, foodFilter)
+      let matchesPayment = true
+      if (paymentFilter !== 'all') {
+        const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
+        let payStatus = 'full_paid'
+        if (lastTerm) {
+          const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
+          const paidForTerm = (data.hostelFeePayments || [])
+            .filter((fp) => String(fp.studentId) === String(h._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
+            .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
+          payStatus = paidForTerm >= termTotal ? 'full_paid' : paidForTerm > 0 ? 'some_due' : 'nothing_paid'
+        }
+        matchesPayment = payStatus === paymentFilter
+      }
+      const matchesSelection =
+        !student.isManager ||
+        selectFilter === 'all' ||
+        (selectFilter === 'selected' ? selectedIds.includes(h._id) : !selectedIds.includes(h._id))
+      return matchesSearch && matchesStatus && matchesFood && matchesPayment && matchesSelection
+    })
 
   return (
     <div className="min-vh-100 hl-auth-bg d-flex flex-column">
@@ -235,7 +263,7 @@ export default function StudentDashboard() {
                 }
               }}
             />
-            <button className="btn btn-link text-danger border-0 p-1 text-decoration-none fw-semibold d-inline-flex align-items-center justify-content-center gap-1" style={{ height: '38px' }} onClick={logout} aria-label="Logout">
+            <button className="btn btn-link text-danger border-0 p-1 text-decoration-none fw-semibold d-inline-flex align-items-center justify-content-center gap-1" style={{ height: '38px' }} onClick={() => setConfirmLogout(true)} aria-label="Logout">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
                 <path fillRule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z" />
                 <path fillRule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z" />
@@ -281,7 +309,7 @@ export default function StudentDashboard() {
               )}
 
               <PushPrompt tokenKey="studentToken" className="border rounded-3 px-3 py-2 mb-3" />
-              <button className="btn btn-light border w-100" onClick={logout}>Logout</button>
+              <button className="btn btn-light border w-100" onClick={() => setConfirmLogout(true)}>Logout</button>
             </div>
           </div>
         </div>
@@ -362,142 +390,34 @@ export default function StudentDashboard() {
             <PushPrompt tokenKey="studentToken" className="card hl-card px-3 py-2 mb-3" />
 
             {activeTab === 'overview' ? (
-              <>
-                {/* Welcome Banner */}
-                <div className="card hl-card p-4 mb-4" style={{ background: 'linear-gradient(135deg, #210064 0%, #8c52ff 100%)', color: '#fff' }}>
-                  <div className="d-flex align-items-center justify-content-between gap-3">
-                    <div>
-                      <span className="badge bg-white text-dark rounded-pill px-3 py-2 mb-2 d-inline-block fw-semibold">
-                        Hosteller ID: {student.rollNo}
-                      </span>
-                      <h3 className="fw-bold mb-1 mt-1">
-                        Welcome, {(() => {
-                          const parts = (student.name || '').trim().split(/\s+/)
-                          return parts[0]?.length === 2 && parts[1] ? parts[1] : parts[0]
-                        })()}
-                      </h3>
-                      <div className="text-white-50 small">
-                        <div>{hostel?.name || 'Hostel'}</div>
-                        <div>Hostel ID: <strong className="text-white">{student.hostelLogId}</strong></div>
-                      </div>
-                    </div>
-                    <div
-                      className="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden m-0"
-                      style={{ width: '64px', height: '64px', backgroundColor: 'rgba(255,255,255,0.16)', border: '2px solid rgba(255,255,255,0.35)', cursor: 'pointer' }}
-                      title="View profile photo"
-                      onClick={() => setPreviewPhoto({ url: student.profilePhoto || '', name: student.name, isOwnProfile: true })}
-                    >
-                      {student.profilePhoto ? (
-                        <img src={student.profilePhoto} alt={student.name} className="w-100 h-100 object-fit-cover" />
-                      ) : (
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" viewBox="0 0 16 16">
-                          <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
-                          <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
-                        </svg>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="row g-4 align-items-stretch">
-                  <div className="col-12 col-lg-7">
-                    {/* Attendance Control */}
-                    <div className="card hl-card p-4 w-100 h-100 d-flex flex-column justify-content-between">
-                  <div className="d-flex justify-content-between align-items-center mb-3">
-                    <h6 className="fw-bold mb-0">Attendance Status</h6>
-                    <span className={`badge rounded-pill px-3 py-1 ${isPresent ? 'bg-official' : 'bg-danger'}`}>
-                      {isPresent ? 'IN HOSTEL' : 'OUT'}
-                    </span>
-                  </div>
-                  <div className="p-4 rounded-4 text-center mb-3" style={{ backgroundColor: isPresent ? '#f6edff' : '#fff5f5', border: '1px solid rgba(0,0,0,0.06)' }}>
-                    <div className={`display-6 fw-bold mb-1 ${isPresent ? 'color-official' : 'text-danger'}`}>
-                      {isPresent ? 'Present' : 'Absent'}
-                    </div>
-                    <small className="text-muted d-block">
-                      {student.lastStatusChange
-                        ? `From ${new Date(student.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`
-                        : 'Tap below to update your status'}
-                    </small>
-                    {student.lastUpdatedBy && (
-                      <small className="text-muted d-block mt-1" style={{ fontSize: '0.75rem' }}>
-                        (updated by {student.lastUpdatedBy})
-                      </small>
-                    )}
-                  </div>
-                  <button
-                    disabled={toggling}
-                    className={`btn w-100 py-2.5 fw-semibold rounded-3 ${isPresent ? 'btn-outline-danger' : 'bg-official'}`}
-                    onClick={toggleAttendance}
-                  >
-                    {toggling ? 'Updating...' : isPresent ? 'Mark Absent (OUT)' : 'Mark Present (IN)'}
-                  </button>
-                </div>
-                  </div>
-
-                  <div className="col-12 col-lg-5">
-                    {/* Live Present & Total Hostellers Cards */}
-                    <div className="row g-3">
-                  <div className="col-sm-6">
-                    <div className="card hl-card p-3 h-100" style={{ background: 'linear-gradient(135deg, #ebfff5 0%, #dcfaeb 100%)' }}>
-                      <div className="d-flex justify-content-between align-items-center mb-2">
-                        <small className="fw-semibold text-success text-uppercase">Present (Live)</small>
-                        <span className="badge bg-success rounded-pill">IN</span>
-                      </div>
-                      <h2 className="fw-bold mb-2 text-success">{stats?.present?.count ?? 0}</h2>
-                      <div className="small text-secondary d-grid gap-1">
-                        {Object.entries(stats?.present?.byFood || {}).map(([k, v]) => (
-                          <div key={k} className="d-flex justify-content-between">
-                            <span>{k}</span>
-                            <strong>{v}</strong>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-sm-6">
-                    <div className="card hl-card p-3 h-100" style={{ background: 'linear-gradient(135deg, #f6edff 0%, #ede0ff 100%)' }}>
-                      <div className="d-flex justify-content-between align-items-center mb-2">
-                        <small className="fw-semibold color-official text-uppercase">Total Hostellers</small>
-                        <span className="badge bg-official rounded-pill">All</span>
-                      </div>
-                      <h2 className="fw-bold mb-2" style={{ color: '#210064' }}>{stats?.total?.count ?? 0}</h2>
-                      <div className="small text-secondary d-grid gap-1">
-                        {Object.entries(stats?.total?.byFood || {}).map(([k, v]) => (
-                          <div key={k} className="d-flex justify-content-between">
-                            <span>{k}</span>
-                            <strong>{v}</strong>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                  </div>
-                </div>
-            </>
+              <HostellerOverview
+                student={student}
+                hostel={hostel}
+                hostellers={hostellers}
+                toggling={toggling}
+                onToggle={toggleAttendance}
+                onPhoto={() => setPreviewPhoto({ url: student.profilePhoto || '', name: student.name, isOwnProfile: true })}
+                onOpen={(tab, status) => {
+                  setStatusFilter(status)
+                  setActiveTab(tab)
+                }}
+              />
             ) : effectiveTab === 'hostellers' ? (
-              <div className="mx-auto w-100" style={{ maxWidth: '680px' }}>
-                <div className="mb-3">
-                  <input
-                    type="search"
-                    className="form-control rounded-3"
-                    placeholder="Search by name, room or ID"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                </div>
-                <div className="d-flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pb-2 mb-2 w-100">
-                  {[
-                    {
-                      label: 'Fees',
-                      val: paymentFilter,
-                      set: setPaymentFilter,
-                      options: [
-                        { value: 'full_paid', text: 'Full paid' },
-                        { value: 'some_due', text: 'Having due' },
-                        { value: 'nothing_paid', text: 'Nothing paid' }
-                      ]
-                    },
+              <div className="w-100">
+                <SearchBox className="mb-2" placeholder="Search by name, room or ID" value={search} onChange={setSearch} />
+                <FilterBar
+                  none="all"
+                  shown={shownPeople.length}
+                  total={hostellers.length}
+                  searching={Boolean(search)}
+                  onClear={() => {
+                    setSearch('')
+                    setStatusFilter('all')
+                    setFoodFilter('all')
+                    setPaymentFilter('all')
+                    setSelectFilter('all')
+                  }}
+                  filters={[
                     {
                       label: 'Status',
                       val: statusFilter,
@@ -513,6 +433,16 @@ export default function StudentDashboard() {
                       set: setFoodFilter,
                       options: FOOD_FILTERS
                     },
+                    {
+                      label: 'Fees',
+                      val: paymentFilter,
+                      set: setPaymentFilter,
+                      options: [
+                        { value: 'full_paid', text: 'Full paid' },
+                        { value: 'some_due', text: 'Having due' },
+                        { value: 'nothing_paid', text: 'Nothing paid' }
+                      ]
+                    },
                     ...(student.isManager
                       ? [
                         {
@@ -526,91 +456,13 @@ export default function StudentDashboard() {
                         }
                       ]
                       : [])
-                  ].map((f) => {
-                    const isActive = f.val !== 'all'
-                    return (
-                      <div key={f.label} className="flex-shrink-0">
-                        <button
-                          type="button"
-                          className="btn btn-sm rounded-pill border shadow-sm d-inline-flex align-items-center gap-2 px-3 py-1 fw-semibold"
-                          style={{
-                            backgroundColor: isActive ? 'var(--hl-primary-soft)' : '#ffffff',
-                            borderColor: isActive ? 'var(--hl-primary)' : 'rgba(0,0,0,0.1)',
-                            color: isActive ? 'var(--hl-primary)' : '#4a4458',
-                            fontSize: '0.82rem'
-                          }}
-                          onClick={(e) => {
-                            const rect = e.currentTarget.getBoundingClientRect()
-                            setOpenFilter(
-                              openFilter?.label === f.label
-                                ? null
-                                : { label: f.label, top: rect.bottom + 6, left: Math.max(8, Math.min(rect.left, window.innerWidth - 180)) }
-                            )
-                          }}
-                        >
-                          <span>{isActive ? f.options.find((o) => o.value === f.val)?.text : `${f.label}: All`}</span>
-                          <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16">
-                            <path fillRule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708" />
-                          </svg>
-                        </button>
-                        {openFilter?.label === f.label && (
-                          <>
-                            <div className="position-fixed top-0 start-0 w-100 h-100" style={{ zIndex: 1059 }} onClick={() => setOpenFilter(null)} />
-                            <div
-                              className="position-fixed bg-white border rounded-4 shadow-lg p-1 d-grid gap-1"
-                              style={{ top: openFilter.top, left: openFilter.left, minWidth: '165px', zIndex: 1060 }}
-                            >
-                              <button
-                                type="button"
-                                className={`btn btn-sm text-start rounded-3 px-3 py-2 fw-semibold ${!isActive ? 'bg-official' : 'btn-light bg-transparent border-0 text-secondary'}`}
-                                onClick={() => { f.set('all'); setOpenFilter(null) }}
-                              >
-                                All
-                              </button>
-                              {f.options.map((o) => (
-                                <button
-                                  key={o.value}
-                                  type="button"
-                                  className={`btn btn-sm text-start rounded-3 px-3 py-2 fw-semibold ${f.val === o.value ? 'bg-official' : 'btn-light bg-transparent border-0 text-secondary'}`}
-                                  onClick={() => { f.set(o.value); setOpenFilter(null) }}
-                                >
-                                  {o.text}
-                                </button>
-                              ))}
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
-                <div className="d-grid gap-2">
-                  {hostellers
-                    .filter((h) => {
-                      const q = search.toLowerCase()
-                      const matchesSearch = !q || h.name?.toLowerCase().includes(q) || h.roomNo?.toLowerCase().includes(q) || h.rollNo?.toLowerCase().includes(q)
-                      const matchesStatus = statusFilter === 'all' || h.hostelStatus === statusFilter
-                      const matchesFood = foodFilter === 'all' || matchesFoodFilter(h, foodFilter)
-                      let matchesPayment = true
-                      if (paymentFilter !== 'all') {
-                        const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
-                        let payStatus = 'full_paid'
-                        if (lastTerm) {
-                          const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
-                          const paidForTerm = (data.hostelFeePayments || [])
-                            .filter((fp) => String(fp.studentId) === String(h._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
-                            .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
-                          payStatus = paidForTerm >= termTotal ? 'full_paid' : paidForTerm > 0 ? 'some_due' : 'nothing_paid'
-                        }
-                        matchesPayment = payStatus === paymentFilter
-                      }
-                      const matchesSelection =
-                        !student.isManager ||
-                        selectFilter === 'all' ||
-                        (selectFilter === 'selected' ? selectedIds.includes(h._id) : !selectedIds.includes(h._id))
-                      return matchesSearch && matchesStatus && matchesFood && matchesPayment && matchesSelection
-                    })
-                    .map((h) => {
+                  ]}
+                />
+                {hostellers.length > 0 && shownPeople.length === 0 && (
+                  <p className="card hl-card p-4 text-center text-muted mb-0">No hostellers match these filters.</p>
+                )}
+                <div className="hl-people">
+                  {shownPeople.map((h) => {
                       const isSelected = student.isManager && selectedIds.includes(h._id)
                       return (
                         <div key={h._id} className={`card hl-card p-3 ${isSelected ? 'border-dark' : ''}`} style={isSelected ? { backgroundColor: '#e5e7eb', borderColor: '#111827' } : undefined}>
@@ -624,7 +476,7 @@ export default function StudentDashboard() {
                             {student.isManager && (
                               <button
                                 type="button"
-                                className={`btn btn-sm rounded-3 py-0 px-2 fw-semibold ${isSelected ? 'btn-dark' : 'btn-light border text-secondary'}`}
+                                className={`btn btn-sm rounded-3 py-1 px-2 fw-semibold hl-select ${isSelected ? 'btn-dark' : 'btn-light border text-secondary'}`}
                                 style={{ fontSize: '0.72rem' }}
                                 onClick={() => toggleSelect(h._id)}
                               >
@@ -632,8 +484,8 @@ export default function StudentDashboard() {
                               </button>
                             )}
                           </div>
-                          <div className="d-flex align-items-center justify-content-between">
-                            <div>
+                          <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
+                            <div className="min-w-0">
                               <div
                                 className="fw-semibold color-official d-inline-flex align-items-center gap-1"
                                 style={{ cursor: 'pointer' }}
@@ -680,7 +532,7 @@ export default function StudentDashboard() {
                             </div>
                           </div>
                           {(h.mobile || h.email) && (
-                            <div className="border-top pt-2 mt-2 d-flex justify-content-end gap-2">
+                            <div className="border-top pt-2 hl-actions">
                               {h.mobile && (
                                 <>
                                   <a
@@ -727,7 +579,7 @@ export default function StudentDashboard() {
                 </div>
               </div>
             ) : effectiveTab === 'fees' ? (
-              <div className="d-grid gap-4 mx-auto hl-fees-grid" style={{ maxWidth: '680px' }}>
+              <div className="d-grid gap-4 hl-fees-grid">
                 {hostel?.paymentSettings?.accountNumber && (
                   <>
                     {/* Mobile/Tablet: Modal Opener */}
@@ -760,7 +612,7 @@ export default function StudentDashboard() {
                           ['Branch Name', hostel.paymentSettings.branchName],
                           ...(hostel.paymentSettings.upiId ? [['UPI ID', hostel.paymentSettings.upiId]] : [])
                         ].map(([label, val]) => (
-                          <div key={label} className="d-flex justify-content-between align-items-center py-1 border-bottom">
+                          <div key={label} className="hl-field">
                             <span className="text-muted small">{label}</span>
                             <span className="fw-semibold text-end text-break ms-3 d-inline-flex align-items-center gap-2">
                               <span>{val}</span>
@@ -1026,7 +878,7 @@ export default function StudentDashboard() {
                                           <div className="small text-muted mt-1">Ref. No.: {matchingFp.bankRefNo}</div>
                                         )}
                                       </div>
-                                      <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+                                      <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0 hl-paid-side">
                                         <span className="badge rounded-pill px-2 py-1 text-uppercase bg-info text-dark" style={{ fontSize: '0.68rem' }}>
                                           pending
                                         </span>
@@ -1105,7 +957,7 @@ export default function StudentDashboard() {
                                           <div className="small text-muted mt-1">Ref. No.: {matchingFp.bankRefNo}</div>
                                         )}
                                       </div>
-                                      <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+                                      <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0 hl-paid-side">
                                         <span className="badge rounded-pill px-2 py-1 text-uppercase bg-success" style={{ fontSize: '0.68rem' }}>
                                           paid
                                         </span>
@@ -1138,9 +990,9 @@ export default function StudentDashboard() {
               </div>
             </div>
           ) : (
-            <div className="row g-4 align-items-start">
-              <div className="col-12 col-lg-7">
-            <div className="card hl-card p-4 p-md-5 w-100">
+            <div className="hl-profile-grid">
+              <div>
+            <div className="card hl-card p-3 p-sm-4 w-100">
               <div className="d-flex flex-column align-items-center text-center mb-4 pb-3 border-bottom">
                 <div
                   className="position-relative rounded-circle d-flex align-items-center justify-content-center mb-2 m-0"
@@ -1173,15 +1025,15 @@ export default function StudentDashboard() {
                 </div>
                 <small className="text-muted">{uploadingPhoto ? 'Updating photo...' : 'Tap photo to update'}</small>
               </div>
-              <div className="d-flex flex-column gap-3 mb-4 w-100">
-                <div className="flex-grow-1">
+              <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+                <div>
                   <h5 className="fw-bold mb-1">My Profile</h5>
                   <p className="text-muted small mb-0">Your verified hosteller details</p>
                 </div>
                 {!editingProfile && (
                       <button
                         type="button"
-                        className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 py-sm-1 fw-semibold w-100 w-sm-auto"
+                        className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 fw-semibold w-100 w-sm-auto"
                         onClick={() => {
                           setProfileForm({
                             name: student.name || '',
@@ -1368,7 +1220,7 @@ export default function StudentDashboard() {
                         ['Food Preference', foodChoice(student) || '—'],
                         ["Don't Eat", dontEatList(student).join(', ') || '—']
                       ].map(([label, val]) => (
-                        <div key={label} className="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <div key={label} className="hl-field">
                           <span className="text-muted small">{label}</span>
                           <span className="fw-semibold text-end text-break ms-3">{val}</span>
                         </div>
@@ -1378,8 +1230,8 @@ export default function StudentDashboard() {
                 </div>
 
                 </div>
-                <div className="col-12 col-lg-5 hl-sticky-col">
-                  <div className="card hl-card p-4 mb-4 w-100">
+                <div className="d-grid gap-4 hl-sticky-col">
+                  <div className="card hl-card p-3 p-sm-4 w-100">
                     <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
                       <div>
                         <h6 className="fw-bold mb-1" style={{ color: '#1e1b2e' }}>Account Security</h6>
@@ -1394,7 +1246,7 @@ export default function StudentDashboard() {
                       </button>
                     </div>
                   </div>
-                <div className="card hl-card p-4 p-md-5 w-100">
+                <div className="card hl-card p-3 p-sm-4 w-100">
                   <h5 className="fw-bold mb-1">Hostel Info</h5>
                   <p className="text-muted small mb-4">Your assigned hostel details</p>
                   <div className="d-grid gap-2">
@@ -1405,7 +1257,7 @@ export default function StudentDashboard() {
                       ['Phone', hostel?.phone || '—'],
                       ['Address', hostel?.address || '—']
                     ].map(([label, val]) => (
-                      <div key={label} className="d-flex justify-content-between align-items-center py-2 border-bottom">
+                      <div key={label} className="hl-field">
                         <span className="text-muted small">{label}</span>
                         <span className={`fw-semibold text-end text-break ms-3 ${label === 'Hostel ID' ? 'color-official' : ''}`}>{val}</span>
                       </div>
@@ -1438,7 +1290,7 @@ export default function StudentDashboard() {
                       ['Email', detailStudent.email || '—'],
                       ["Don't Eat", dontEatList(detailStudent).join(', ') || '—']
                     ].map(([label, val]) => (
-                      <div key={label} className="d-flex justify-content-between align-items-center py-2 border-bottom">
+                      <div key={label} className="hl-field">
                         <span className="text-muted">{label}</span>
                         <span className="fw-semibold text-end text-break ms-3">{val}</span>
                       </div>
@@ -1473,8 +1325,8 @@ export default function StudentDashboard() {
                   <button type="button" className="btn btn-sm bg-official rounded-3 fw-semibold" onClick={() => { setFabOpen(false); applyBulkToggle() }}>
                     Toggle Status
                   </button>
-                  <button type="button" className="btn btn-sm btn-outline-dark rounded-3 fw-semibold" onClick={() => { setFabOpen(false); setSelectedIds(hostellers.map((h) => h._id)) }}>
-                    Select All
+                  <button type="button" disabled={shownPeople.length === 0} className="btn btn-sm btn-outline-dark rounded-3 fw-semibold" onClick={() => { setFabOpen(false); setSelectedIds(shownPeople.map((h) => h._id)) }}>
+                    Select All ({shownPeople.length})
                   </button>
                   <button type="button" className="btn btn-sm btn-light border rounded-3" onClick={() => { setFabOpen(false); setSelectedIds([]) }}>
                     Clear
@@ -1920,7 +1772,7 @@ export default function StudentDashboard() {
                   ['Branch Name', hostel.paymentSettings.branchName],
                   ...(hostel.paymentSettings.upiId ? [['UPI ID', hostel.paymentSettings.upiId]] : [])
                 ].map(([label, val]) => (
-                  <div key={label} className="d-flex justify-content-between align-items-center py-1 border-bottom">
+                  <div key={label} className="hl-field">
                     <span className="text-muted small">{label}</span>
                     <span className="fw-semibold text-end text-break ms-3 d-inline-flex align-items-center gap-2">
                       <span>{val}</span>
@@ -1979,7 +1831,7 @@ export default function StudentDashboard() {
                   const oldVal = Array.isArray(oldRaw) ? (oldRaw.length ? oldRaw.join(', ') : '—') : (oldRaw || '—')
                   const isChanged = newVal !== oldVal
                   return (
-                    <div key={k} className="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <div key={k} className="hl-field">
                       <span className="text-muted text-capitalize">{k}</span>
                       <span className={`text-end text-break ms-3 ${isChanged ? 'color-official fw-bold' : 'fw-semibold'}`}>
                         {newVal}
@@ -2024,6 +1876,15 @@ export default function StudentDashboard() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        show={confirmLogout}
+        title="Log out?"
+        message="You will need to sign in again to use hostelLog on this device."
+        confirmText="Logout"
+        onConfirm={logout}
+        onCancel={() => setConfirmLogout(false)}
+      />
 
       <ConfirmModal
         show={confirmDelete}

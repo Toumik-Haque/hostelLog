@@ -3,12 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
 import Inbox from '../components/Inbox'
+import FilterBar from '../components/FilterBar'
+import SearchBox from '../components/SearchBox'
 import PushPrompt from '../components/PushPrompt'
 import DashboardSkeleton from '../components/DashboardSkeleton'
+import { HostelOverview } from '../components/Overview'
 import ConfirmModal from '../components/ConfirmModal'
 import BrandLogo from '../components/BrandLogo'
 import ChangePasswordModal from '../components/ChangePasswordModal'
-import { FOOD_FILTERS, countByFood, dontEatList, foodChoice, foodSummary, matchesFoodFilter } from '../utils/food'
+import { FOOD_FILTERS, dontEatList, foodChoice, foodSummary, matchesFoodFilter } from '../utils/food'
 import { turnOffPush } from '../utils/push'
 import useLive from '../utils/live'
 
@@ -31,9 +34,9 @@ export default function HostelDashboard() {
   const [paymentFilter, setPaymentFilter] = useState('')
   const [foodFilter, setFoodFilter] = useState('')
   const [selectFilter, setSelectFilter] = useState('')
-  const [openFilter, setOpenFilter] = useState(null)
   const [detailStudent, setDetailStudent] = useState(null)
   const [previewPhoto, setPreviewPhoto] = useState(null)
+  const [confirmLogout, setConfirmLogout] = useState(false)
   const [confirmState, setConfirmState] = useState({ show: false, title: '', message: '', onConfirm: null })
   const [profileReqModal, setProfileReqModal] = useState(null)
   const [joinReqModal, setJoinReqModal] = useState(null)
@@ -239,9 +242,26 @@ export default function HostelDashboard() {
 
   if (!hostel) return <DashboardSkeleton role="hostel" tab={activeTab} />
 
-  const presentStudents = students.filter((s) => s.hostelStatus === 'IN')
-  const presentByFood = countByFood(presentStudents)
-  const totalByFood = countByFood(students)
+  const shownPeople = students
+    .filter((s) => {
+      const q = search.toLowerCase()
+      const matchesSearch = !q || s.name?.toLowerCase().includes(q) || s.roomNo?.toLowerCase().includes(q) || s.rollNo?.toLowerCase().includes(q)
+      const matchesStatus = !statusFilter || s.hostelStatus === statusFilter
+      const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
+      let payStatus = 'full_paid'
+      if (lastTerm) {
+        const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
+        const paidForTerm = feePayments
+          .filter((fp) => fp.status === 'paid' && String(fp.studentId?._id || fp.studentId) === String(s._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
+          .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
+        payStatus = paidForTerm >= termTotal ? 'full_paid' : paidForTerm > 0 ? 'some_due' : 'nothing_paid'
+      }
+      const matchesPayment = !paymentFilter || payStatus === paymentFilter
+      const matchesFood = matchesFoodFilter(s, foodFilter)
+      const isSel = selectedIds.includes(s._id)
+      const matchesSelect = !selectFilter || (selectFilter === 'selected' ? isSel : !isSel)
+      return matchesSearch && matchesStatus && matchesFood && matchesSelect && matchesPayment
+    })
 
   return (
     <div className="min-vh-100 hl-auth-bg d-flex flex-column hl-hostel-theme">
@@ -270,7 +290,7 @@ export default function HostelDashboard() {
                 }
               }}
             />
-            <button className="btn btn-link text-danger border-0 p-1 text-decoration-none fw-semibold d-inline-flex align-items-center justify-content-center gap-1" style={{ height: '38px' }} onClick={logout} aria-label="Logout">
+            <button className="btn btn-link text-danger border-0 p-1 text-decoration-none fw-semibold d-inline-flex align-items-center justify-content-center gap-1" style={{ height: '38px' }} onClick={() => setConfirmLogout(true)} aria-label="Logout">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
                 <path fillRule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z" />
                 <path fillRule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z" />
@@ -316,7 +336,7 @@ export default function HostelDashboard() {
               )}
 
               <PushPrompt tokenKey="hostelToken" className="border rounded-3 px-3 py-2 mb-3" />
-              <button className="btn btn-light border w-100" onClick={logout}>Logout</button>
+              <button className="btn btn-light border w-100" onClick={() => setConfirmLogout(true)}>Logout</button>
             </div>
           </div>
         </div>
@@ -411,101 +431,18 @@ export default function HostelDashboard() {
           <main className={`flex-grow-1 w-100 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0 hl-dashboard-main ${activeTab === 'settings' ? 'hl-settings-grid' : ''}`}>
             <PushPrompt tokenKey="hostelToken" className="card hl-card px-3 py-2 mb-3" />
             {activeTab === 'overview' ? (
-              <>
-                <div className="card hl-card p-4 mb-4" style={{ background: 'linear-gradient(135deg, #210064 0%, #8c52ff 100%)', color: '#fff' }}>
-                  <div>
-                    {hostel.hostelLogId && (
-                      <span className="badge bg-white text-dark rounded-pill px-3 py-2 mb-2 d-inline-block fw-semibold">
-                        Hostel ID: {hostel.hostelLogId}
-                      </span>
-                    )}
-                    <h3 className="fw-bold mb-1 mt-1">{hostel.name}</h3>
-                    <div className="text-white-50 small">{hostel.email}</div>
-                  </div>
-                </div>
-
-                <div className="row g-3">
-                  <div className="col-sm-6">
-                    <div className="card hl-card p-3 h-100" style={{ background: 'linear-gradient(135deg, #ebfff5 0%, #dcfaeb 100%)' }}>
-                      <div className="d-flex justify-content-between align-items-center mb-2">
-                        <small className="fw-semibold text-success text-uppercase">Present (Live)</small>
-                        <span className="badge bg-success rounded-pill">IN</span>
-                      </div>
-                      <h2 className="fw-bold mb-2 text-success">{presentStudents.length}</h2>
-                      <div className="small text-secondary d-grid gap-1">
-                        {Object.entries(presentByFood).map(([k, v]) => (
-                          <div key={k} className="d-flex justify-content-between">
-                            <span>{k}</span>
-                            <strong>{v}</strong>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="col-sm-6">
-                    <div className="card hl-card p-3 h-100" style={{ background: 'linear-gradient(135deg, #f6edff 0%, #ede0ff 100%)' }}>
-                      <div className="d-flex justify-content-between align-items-center mb-2">
-                        <small className="fw-semibold color-official text-uppercase">Total Hostellers</small>
-                        <span className="badge bg-official rounded-pill">All</span>
-                      </div>
-                      <h2 className="fw-bold mb-2" style={{ color: '#210064' }}>{students.length}</h2>
-                      <div className="small text-secondary d-grid gap-1">
-                        {Object.entries(totalByFood).map(([k, v]) => (
-                          <div key={k} className="d-flex justify-content-between">
-                            <span>{k}</span>
-                            <strong>{v}</strong>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="row g-3 mt-1">
-                  <div className="col-4">
-                    <div
-                      className="card hl-card p-3 h-100 text-center"
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => setActiveTab('requests')}
-                    >
-                      <small className="text-muted fw-semibold text-uppercase d-block mb-1" style={{ fontSize: '0.7rem' }}>
-                        Join Requests
-                      </small>
-                      <h4 className="fw-bold mb-0 color-official">{pendingStudents.length}</h4>
-                    </div>
-                  </div>
-                  <div className="col-4">
-                    <div
-                      className="card hl-card p-3 h-100 text-center"
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => setActiveTab('fees')}
-                    >
-                      <small className="text-muted fw-semibold text-uppercase d-block mb-1" style={{ fontSize: '0.7rem' }}>
-                        Fee Proofs
-                      </small>
-                      <h4 className="fw-bold mb-0 text-warning">
-                        {feePayments.filter((fp) => fp.status === 'pending').length}
-                      </h4>
-                    </div>
-                  </div>
-                  <div className="col-4">
-                    <div
-                      className="card hl-card p-3 h-100 text-center"
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => setActiveTab('hostellers')}
-                    >
-                      <small className="text-muted fw-semibold text-uppercase d-block mb-1" style={{ fontSize: '0.7rem' }}>
-                        Away / Out
-                      </small>
-                      <h4 className="fw-bold mb-0 text-secondary">
-                        {Math.max(0, students.length - presentStudents.length)}
-                      </h4>
-                    </div>
-                  </div>
-                </div>
-              </>
+              <HostelOverview
+                hostel={hostel}
+                students={students}
+                joinRequests={pendingStudents.length}
+                feeProofs={feePayments.filter((fp) => fp.status === 'pending').length}
+                onOpen={(tab, status) => {
+                  if (status) setStatusFilter(status)
+                  setActiveTab(tab)
+                }}
+              />
             ) : activeTab === 'requests' ? (
-              <div className="mx-auto w-100" style={{ maxWidth: '680px' }}>
+              <div className="w-100">
                 <div className="d-flex align-items-center justify-content-between gap-2 mb-4">
                   <div>
                     <h5 className="fw-bold mb-1">Pending Join Requests</h5>
@@ -516,10 +453,10 @@ export default function HostelDashboard() {
                 {pendingStudents.length === 0 ? (
                   <div className="card hl-card p-5 text-center text-muted small">No pending requests</div>
                 ) : (
-                  <div className="d-grid gap-3">
+                  <div className="hl-people">
                     {pendingStudents.map((s) => (
                       <div key={s._id} className="card hl-card p-3 p-md-4">
-                        <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                        <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 h-100 hl-request">
                           <div className="min-w-0">
                             <div className="d-flex flex-wrap align-items-center gap-2">
                               <span className="fw-bold">{s.name}</span>
@@ -559,28 +496,21 @@ export default function HostelDashboard() {
                 )}
               </div>
             ) : activeTab === 'hostellers' ? (
-              <div className="mx-auto w-100" style={{ maxWidth: '680px' }}>
-                <div className="mb-2">
-                  <input
-                    type="search"
-                    className="form-control rounded-3"
-                    placeholder="Search by name, room or ID"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                </div>
-                <div className="d-flex flex-nowrap overflow-x-auto no-scrollbar gap-2 pb-2 mb-2 w-100">
-                  {[
-                    {
-                      val: paymentFilter,
-                      set: setPaymentFilter,
-                      label: 'Fees',
-                      options: [
-                        { value: 'full_paid', text: 'Full paid' },
-                        { value: 'some_due', text: 'Having due' },
-                        { value: 'nothing_paid', text: 'Nothing paid' }
-                      ]
-                    },
+              <div className="w-100">
+                <SearchBox className="mb-2" placeholder="Search by name, room or ID" value={search} onChange={setSearch} />
+                <FilterBar
+                  none=""
+                  shown={shownPeople.length}
+                  total={students.length}
+                  searching={Boolean(search)}
+                  onClear={() => {
+                    setSearch('')
+                    setStatusFilter('')
+                    setFoodFilter('')
+                    setPaymentFilter('')
+                    setSelectFilter('')
+                  }}
+                  filters={[
                     {
                       val: statusFilter,
                       set: setStatusFilter,
@@ -597,6 +527,16 @@ export default function HostelDashboard() {
                       options: FOOD_FILTERS
                     },
                     {
+                      val: paymentFilter,
+                      set: setPaymentFilter,
+                      label: 'Fees',
+                      options: [
+                        { value: 'full_paid', text: 'Full paid' },
+                        { value: 'some_due', text: 'Having due' },
+                        { value: 'nothing_paid', text: 'Nothing paid' }
+                      ]
+                    },
+                    {
                       val: selectFilter,
                       set: setSelectFilter,
                       label: 'Selection',
@@ -605,83 +545,13 @@ export default function HostelDashboard() {
                         { value: 'non_selected', text: 'Non-Selected' }
                       ]
                     }
-                  ].map((f) => (
-                    <div key={f.label} className="flex-shrink-0">
-                      <button
-                        type="button"
-                        className="btn btn-sm rounded-pill border shadow-sm d-inline-flex align-items-center gap-2 px-3 py-1 fw-semibold"
-                        style={{
-                          backgroundColor: f.val ? 'var(--hl-primary-soft)' : '#ffffff',
-                          borderColor: f.val ? 'var(--hl-primary)' : 'rgba(0,0,0,0.1)',
-                          color: f.val ? 'var(--hl-primary)' : '#4a4458',
-                          fontSize: '0.82rem'
-                        }}
-                        onClick={(e) => {
-                          const rect = e.currentTarget.getBoundingClientRect()
-                          setOpenFilter(
-                            openFilter?.label === f.label
-                              ? null
-                              : { label: f.label, top: rect.bottom + 6, left: Math.max(8, Math.min(rect.left, window.innerWidth - 180)) }
-                          )
-                        }}
-                      >
-                        <span>{f.val ? f.options.find((o) => o.value === f.val)?.text : `${f.label}: All`}</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16">
-                          <path fillRule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708" />
-                        </svg>
-                      </button>
-                      {openFilter?.label === f.label && (
-                        <>
-                          <div className="position-fixed top-0 start-0 w-100 h-100" style={{ zIndex: 1059 }} onClick={() => setOpenFilter(null)} />
-                          <div
-                            className="position-fixed bg-white border rounded-4 shadow-lg p-1 d-grid gap-1"
-                            style={{ top: openFilter.top, left: openFilter.left, minWidth: '165px', zIndex: 1060 }}
-                          >
-                            <button
-                              type="button"
-                              className={`btn btn-sm text-start rounded-3 px-3 py-2 fw-semibold ${!f.val ? 'bg-official' : 'btn-light bg-transparent border-0 text-secondary'}`}
-                              onClick={() => { f.set(''); setOpenFilter(null) }}
-                            >
-                              All
-                            </button>
-                            {f.options.map((o) => (
-                              <button
-                                key={o.value}
-                                type="button"
-                                className={`btn btn-sm text-start rounded-3 px-3 py-2 fw-semibold ${f.val === o.value ? 'bg-official' : 'btn-light bg-transparent border-0 text-secondary'}`}
-                                onClick={() => { f.set(o.value); setOpenFilter(null) }}
-                              >
-                                {o.text}
-                              </button>
-                            ))}
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                <div className="d-grid gap-2">
-                  {students
-                    .filter((s) => {
-                      const q = search.toLowerCase()
-                      const matchesSearch = !q || s.name?.toLowerCase().includes(q) || s.roomNo?.toLowerCase().includes(q) || s.rollNo?.toLowerCase().includes(q)
-                      const matchesStatus = !statusFilter || s.hostelStatus === statusFilter
-                      const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
-                      let payStatus = 'full_paid'
-                      if (lastTerm) {
-                        const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
-                        const paidForTerm = feePayments
-                          .filter((fp) => fp.status === 'paid' && String(fp.studentId?._id || fp.studentId) === String(s._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
-                          .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
-                        payStatus = paidForTerm >= termTotal ? 'full_paid' : paidForTerm > 0 ? 'some_due' : 'nothing_paid'
-                      }
-                      const matchesPayment = !paymentFilter || payStatus === paymentFilter
-                      const matchesFood = matchesFoodFilter(s, foodFilter)
-                      const isSel = selectedIds.includes(s._id)
-                      const matchesSelect = !selectFilter || (selectFilter === 'selected' ? isSel : !isSel)
-                      return matchesSearch && matchesStatus && matchesFood && matchesSelect && matchesPayment
-                    })
-                    .map((s) => {
+                  ]}
+                />
+                {students.length > 0 && shownPeople.length === 0 && (
+                  <p className="card hl-card p-4 text-center text-muted mb-0">No hostellers match these filters.</p>
+                )}
+                <div className="hl-people">
+                  {shownPeople.map((s) => {
                       const isSelected = selectedIds.includes(s._id)
                       return (
                         <div key={s._id} className={`card hl-card p-3 ${isSelected ? 'border-dark' : ''}`} style={isSelected ? { backgroundColor: '#e5e7eb', borderColor: '#111827' } : undefined}>
@@ -694,15 +564,15 @@ export default function HostelDashboard() {
                             </div>
                             <button
                               type="button"
-                              className={`btn btn-sm rounded-3 py-0 px-2 fw-semibold ${isSelected ? 'btn-dark' : 'btn-light border text-secondary'}`}
+                              className={`btn btn-sm rounded-3 py-1 px-2 fw-semibold hl-select ${isSelected ? 'btn-dark' : 'btn-light border text-secondary'}`}
                               style={{ fontSize: '0.72rem' }}
                               onClick={() => toggleSelect(s._id)}
                             >
                               {isSelected ? 'Selected' : 'Select'}
                             </button>
                           </div>
-                          <div className="d-flex align-items-center justify-content-between">
-                            <div>
+                          <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
+                            <div className="min-w-0">
                               <div
                                 className="fw-semibold color-official d-inline-flex align-items-center gap-1"
                                 style={{ cursor: 'pointer' }}
@@ -749,7 +619,7 @@ export default function HostelDashboard() {
                             </div>
                           </div>
                           {(s.mobile || s.email) && (
-                            <div className="border-top pt-2 mt-2 d-flex flex-nowrap justify-content-between justify-content-sm-end gap-1 gap-sm-2 overflow-x-auto no-scrollbar">
+                            <div className="border-top pt-2 hl-actions">
                               {s.mobile && (
                                 <>
                                   <a
@@ -812,14 +682,14 @@ export default function HostelDashboard() {
               <>
                 {activeTab === 'settings' && (
                   <div className="d-grid gap-4">
-                    <div className="card hl-card p-4 p-md-5 w-100">
+                    <div className="card hl-card p-3 p-sm-4 w-100">
                       <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
-                        <div className="w-100">
+                        <div>
                           <h5 className="fw-bold mb-1">Hostel Profile</h5>
                           <p className="text-muted small mb-0">Manage your hostel details</p>
                         </div>
                         {!editingProfile && (
-                          <button type="button" className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 py-sm-1 fw-semibold w-100 w-sm-auto" onClick={() => setEditingProfile(true)}>
+                          <button type="button" className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 fw-semibold w-100 w-sm-auto" onClick={() => setEditingProfile(true)}>
                             Edit Profile
                           </button>
                         )}
@@ -888,7 +758,7 @@ export default function HostelDashboard() {
                             ['Phone', hostel.phone || '—'],
                             ['Address', hostel.address || '—']
                           ].map(([label, val]) => (
-                            <div key={label} className="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <div key={label} className="hl-field">
                               <span className="text-muted small">{label}</span>
                               <span className={`fw-semibold text-end text-break ms-3 ${label === 'Hostel ID' ? 'color-official' : ''}`}>{val}</span>
                             </div>
@@ -897,22 +767,22 @@ export default function HostelDashboard() {
                       )}
                     </div>
 
-                    <div className="card hl-card p-4 p-md-5">
-                      <div className="d-flex flex-column gap-3">
+                    <div className="card hl-card p-3 p-sm-4">
+                      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
                         <div>
                           <h6 className="fw-bold mb-1" style={{ color: '#1e1b2e' }}>Account Security</h6>
                           <p className="text-muted small mb-0">Update your login password anytime</p>
                         </div>
                         <button
                           type="button"
-                          className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 fw-semibold w-100"
+                          className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 fw-semibold w-100 w-sm-auto"
                           onClick={() => setShowPasswordModal(true)}
                         >
                           Change Password
                         </button>
                       </div>
                     </div>
-                    <div className="card hl-card p-4 p-md-5">
+                    <div className="card hl-card p-3 p-sm-4">
                       <div className="mb-4">
                         <h5 className="fw-bold mb-1">Hostel Settings</h5>
                         <p className="text-muted small mb-0">Configure room number range for hostellers</p>
@@ -974,7 +844,7 @@ export default function HostelDashboard() {
                   </div>
                 )}
                 {activeTab === 'fees' && (
-                  <div className="d-grid gap-4 mx-auto hl-fees-grid" style={{ maxWidth: '680px' }}>
+                  <div className="d-grid gap-4 hl-fees-grid">
                     {hostel?.paymentSettings?.accountNumber && (
                       <>
                         {/* Mobile/Tablet: Modal Opener */}
@@ -1009,7 +879,7 @@ export default function HostelDashboard() {
                               ['Branch Name', hostel.paymentSettings.branchName],
                               ...(hostel.paymentSettings.upiId ? [['UPI ID', hostel.paymentSettings.upiId]] : [])
                             ].map(([label, val]) => (
-                              <div key={label} className="d-flex justify-content-between align-items-center py-1 border-bottom">
+                              <div key={label} className="hl-field">
                                 <span className="text-muted small">{label}</span>
                                 <span className="fw-semibold text-end text-break ms-3 d-inline-flex align-items-center gap-2">
                                   <span>{val}</span>
@@ -1093,7 +963,7 @@ export default function HostelDashboard() {
                                       ))}
                                     </div>
                                   </div>
-                                  <div className="d-flex flex-sm-column align-items-center align-items-sm-end justify-content-between gap-2 flex-shrink-0">
+                                  <div className="d-flex flex-wrap flex-sm-column align-items-center align-items-sm-end justify-content-between gap-2 flex-shrink-0">
                                     <button
                                       type="button"
                                       className="btn btn-sm btn-outline-official rounded-3 px-2 py-1 fw-semibold"
@@ -1192,7 +1062,7 @@ export default function HostelDashboard() {
                                       <div className="small text-muted mt-1">Ref. No.: {fp.bankRefNo}</div>
                                     )}
                                   </div>
-                                  <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+                                  <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0 hl-paid-side">
                                     <span className="badge rounded-pill px-2 py-1 text-uppercase bg-success" style={{ fontSize: '0.68rem' }}>
                                       paid
                                     </span>
@@ -1224,7 +1094,7 @@ export default function HostelDashboard() {
 
                 {activeTab === 'settings' && (
                   <div className="d-grid gap-4">
-                    <div className="card hl-card p-4 p-md-5">
+                    <div className="card hl-card p-3 p-sm-4">
                       <div className="mb-4">
                         <h5 className="fw-bold mb-1">Payment Settings</h5>
                         <p className="text-muted small mb-0">Configure bank account and UPI details for fee payments</p>
@@ -1344,16 +1214,16 @@ export default function HostelDashboard() {
                       )}
                     </div>
 
-                    <div className="card hl-card p-4 p-md-5 mt-4">
+                    <div className="card hl-card p-3 p-sm-4">
                       <div className="d-flex flex-column gap-3 mb-4">
                         <div className="w-100">
                           <h5 className="fw-bold mb-1">Fee Settings</h5>
                           <p className="text-muted small mb-0">Set up month-to-month fee terms and additional charges</p>
                         </div>
-                        <div className="d-flex flex-column flex-sm-row gap-2 w-100">
+                        <div className="d-flex flex-wrap gap-2 hl-fill">
                           <button
                             type="button"
-                            className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 fw-semibold w-100 text-nowrap"
+                            className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 fw-semibold"
                             onClick={() => {
                               setFeeTermForm({ fromMonth: '', toMonth: '', amount: '' })
                               setAddingFeeTerm(true)
@@ -1364,7 +1234,7 @@ export default function HostelDashboard() {
                           {(hostel.feeTerms || []).length > 0 && (
                             <button
                               type="button"
-                              className="btn btn-sm bg-official rounded-3 px-3 py-2 fw-semibold w-100 text-nowrap"
+                              className="btn btn-sm bg-official rounded-3 px-3 py-2 fw-semibold"
                               onClick={() => {
                                 const latestTerm = [...(hostel.feeTerms || [])].reverse()[0]
                                 if (latestTerm) {
@@ -1646,170 +1516,6 @@ export default function HostelDashboard() {
                     </div>
                   )
                 })()}
-                {addingFeeTerm && (
-                  <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-                    <div className="modal-dialog modal-dialog-centered">
-                      <div className="modal-content border-0 shadow-lg rounded-4">
-                        <div className="modal-header border-0 pb-0">
-                          <h5 className="modal-title fw-bold">Fee Term</h5>
-                          <button type="button" className="btn-close" aria-label="Close" onClick={() => setAddingFeeTerm(false)} />
-                        </div>
-                        <form
-                          onSubmit={async (e) => {
-                            e.preventDefault()
-                            try {
-                              const res = await api.post('/v2/hostel/fee-terms', feeTermForm, { headers: { Authorization: `Bearer ${token}` } })
-                              setHostel(res.data.hostel)
-                              setFeeTermForm({ fromMonth: '', toMonth: '', amount: '' })
-                              setAddingFeeTerm(false)
-                              toast.success(res.data.message)
-                            } catch (err) {
-                              toast.error(err.response?.data?.message || 'Failed to save fee term')
-                            }
-                          }}
-                        >
-                          <div className="modal-body">
-                            <div className="row g-3">
-                              <div className="col-sm-6">
-                                <label className="form-label small fw-semibold text-secondary">From Month</label>
-                                <input type="month" className="form-control" required value={feeTermForm.fromMonth} onChange={(e) => setFeeTermForm({ ...feeTermForm, fromMonth: e.target.value })} />
-                              </div>
-                              <div className="col-sm-6">
-                                <label className="form-label small fw-semibold text-secondary">To Month</label>
-                                <input type="month" className="form-control" required value={feeTermForm.toMonth} onChange={(e) => setFeeTermForm({ ...feeTermForm, toMonth: e.target.value })} />
-                              </div>
-                              <div className="col-12">
-                                <label className="form-label small fw-semibold text-secondary">Amount</label>
-                                <input type="number" min="0" className="form-control" placeholder="e.g. 5000" required value={feeTermForm.amount} onChange={(e) => setFeeTermForm({ ...feeTermForm, amount: e.target.value })} />
-                              </div>
-                            </div>
-                          </div>
-                          <div className="modal-footer border-0 pt-0">
-                            <button type="button" className="btn btn-light border rounded-3" onClick={() => setAddingFeeTerm(false)}>Cancel</button>
-                            <button type="submit" className="btn bg-official fw-semibold rounded-3 px-4">Save Term</button>
-                          </div>
-                        </form>
-                      </div>
-                    </div>
-                  </div>
-                )}
-                {(() => {
-                  const openEntry = Object.entries(extraFeeForms).find(([, v]) => v?.open)
-                  if (!openEntry) return null
-                  const [termId, extra] = openEntry
-                  const targetTerm = (hostel.feeTerms || []).find((t) => t._id === termId)
-                  const formattedTerm = (targetTerm?.term || '').split(' to ').map((m) => {
-                    const [y, mo] = m.split('-')
-                    if (!y || !mo) return m
-                    const d = new Date(Number(y), Number(mo) - 1)
-                    return `${d.toLocaleString('en-US', { month: 'short' })},${y.slice(-2)}`
-                  }).join(' to ')
-                  return (
-                    <div className="modal show d-block" tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-                      <div className="modal-dialog modal-dialog-centered">
-                        <div className="modal-content border-0 shadow-lg rounded-4">
-                          <div className="modal-header border-0 pb-0">
-                            <div>
-                              <h5 className="modal-title fw-bold">Add Additional Amount</h5>
-                              {formattedTerm && <div className="small text-muted">Term: {formattedTerm}</div>}
-                            </div>
-                            <button
-                              type="button"
-                              className="btn-close"
-                              aria-label="Close"
-                              onClick={() => setExtraFeeForms((prev) => ({ ...prev, [termId]: { ...extra, open: false } }))}
-                            />
-                          </div>
-                          <form
-                            onSubmit={async (e) => {
-                              e.preventDefault()
-                              try {
-                                const isEdit = extra.editIndex !== null && extra.editIndex !== undefined
-                                const res = isEdit
-                                  ? await api.put(`/v2/hostel/fee-terms/${termId}/additional/${extra.editIndex}`, { amount: extra.amount }, { headers: { Authorization: `Bearer ${token}` } })
-                                  : await api.post(`/v2/hostel/fee-terms/${termId}/additional`, extra, { headers: { Authorization: `Bearer ${token}` } })
-                                setHostel((prev) => ({ ...res.data.hostel, lockedFeeKeys: prev?.lockedFeeKeys || [] }))
-                                setExtraFeeForms((prev) => ({ ...prev, [termId]: { title: '', amount: '', open: false, editIndex: null } }))
-                                toast.success(res.data.message)
-                              } catch (err) {
-                                toast.error(err.response?.data?.message || 'Failed to save additional amount')
-                              }
-                            }}
-                          >
-                            <div className="modal-body">
-                              <div className="row g-3">
-                                {(extra.editIndex === null || extra.editIndex === undefined) && (
-                                  <div className="col-12 position-relative">
-                                    <label className="form-label small fw-semibold text-secondary">Select Term</label>
-                                    <button
-                                      type="button"
-                                      className="form-control text-start d-flex align-items-center justify-content-between bg-white rounded-3"
-                                      onClick={() => setTermDropdownOpen((o) => !o)}
-                                    >
-                                      <span className="fw-semibold">{formattedTerm || 'Select term'}</span>
-                                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" className="text-secondary" viewBox="0 0 16 16">
-                                        <path fillRule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708" />
-                                      </svg>
-                                    </button>
-                                    {termDropdownOpen && (
-                                      <div className="position-absolute start-0 end-0 mt-1 bg-white border rounded-4 shadow-lg p-1" style={{ zIndex: 1060, maxHeight: '200px', overflowY: 'auto' }}>
-                                        {[...(hostel.feeTerms || [])].reverse().map((t) => {
-                                          const label = (t.term || '').split(' to ').map((m) => {
-                                            const [y, mo] = m.split('-')
-                                            if (!y || !mo) return m
-                                            const d = new Date(Number(y), Number(mo) - 1)
-                                            return `${d.toLocaleString('en-US', { month: 'short' })},${y.slice(-2)}`
-                                          }).join(' to ')
-                                          const isSelected = t._id === termId
-                                          return (
-                                            <button
-                                              key={t._id}
-                                              type="button"
-                                              className={`btn btn-sm w-100 text-start rounded-3 px-3 py-2 d-flex align-items-center justify-content-between ${isSelected ? 'bg-official fw-semibold' : 'btn-light bg-transparent border-0'}`}
-                                              onClick={() => {
-                                                setExtraFeeForms({ [t._id]: { ...extra, open: true } })
-                                                setTermDropdownOpen(false)
-                                              }}
-                                            >
-                                              <span>{label}</span>
-                                              <span className={`small ${isSelected ? 'text-white-50' : 'text-muted'}`}>₹{t.amount}</span>
-                                            </button>
-                                          )
-                                        })}
-                                      </div>
-                                    )}
-                                  </div>
-                                )}
-                                <div className="col-12">
-                                  <label className="form-label small fw-semibold text-secondary">Amount</label>
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    className="form-control"
-                                    placeholder="Amount"
-                                    required
-                                    value={extra.amount}
-                                    onChange={(e) => setExtraFeeForms((prev) => ({ ...prev, [termId]: { ...extra, amount: e.target.value } }))}
-                                  />
-                                </div>
-                              </div>
-                            </div>
-                            <div className="modal-footer border-0 pt-0">
-                              <button
-                                type="button"
-                                className="btn btn-light border rounded-3"
-                                onClick={() => setExtraFeeForms((prev) => ({ ...prev, [termId]: { ...extra, open: false } }))}
-                              >
-                                Cancel
-                              </button>
-                              <button type="submit" className="btn bg-official fw-semibold rounded-3 px-4">Save</button>
-                            </div>
-                          </form>
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })()}
               </>
             )}
           </main>
@@ -1822,8 +1528,8 @@ export default function HostelDashboard() {
                   <button type="button" className="btn btn-sm bg-official rounded-3 fw-semibold" onClick={() => { setFabOpen(false); applyBulkToggle() }}>
                     Toggle Status
                   </button>
-                  <button type="button" className="btn btn-sm btn-outline-dark rounded-3 fw-semibold" onClick={() => { setFabOpen(false); setSelectedIds(students.map((s) => s._id)) }}>
-                    Select All
+                  <button type="button" disabled={shownPeople.length === 0} className="btn btn-sm btn-outline-dark rounded-3 fw-semibold" onClick={() => { setFabOpen(false); setSelectedIds(shownPeople.map((s) => s._id)) }}>
+                    Select All ({shownPeople.length})
                   </button>
                   <button type="button" className="btn btn-sm btn-outline-danger rounded-3 fw-semibold" onClick={() => { setFabOpen(false); deleteSelected() }}>
                     Delete
@@ -1887,14 +1593,14 @@ export default function HostelDashboard() {
                       ['Food Preference', foodChoice(detailStudent) || '—'],
                       ["Don't Eat", dontEatList(detailStudent).join(', ') || '—']
                     ].map(([label, val]) => (
-                      <div key={label} className="d-flex justify-content-between align-items-center py-2 border-bottom">
+                      <div key={label} className="hl-field">
                         <span className="text-muted">{label}</span>
                         <span className="fw-semibold text-end text-break ms-3">{val}</span>
                       </div>
                     ))}
                   </div>
                   {!detailStudent.readOnly && (
-                    <div className="d-flex flex-nowrap gap-2 mt-3 pt-3 border-top">
+                    <div className="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
                       <button
                         type="button"
                         className={`btn btn-sm flex-grow-1 rounded-3 fw-semibold ${detailStudent.hostelStatus === 'IN' ? 'btn-outline-danger' : 'bg-official'}`}
@@ -1909,7 +1615,7 @@ export default function HostelDashboard() {
                       </button>
                       <button
                         type="button"
-                        className={`btn btn-sm rounded-3 fw-semibold ${detailStudent.isManager ? 'btn-dark' : 'btn-outline-official'}`}
+                        className={`btn btn-sm flex-grow-1 rounded-3 fw-semibold ${detailStudent.isManager ? 'btn-dark' : 'btn-outline-official'}`}
                         onClick={async () => {
                           const res = await api.post(`/v2/hostel/students/${detailStudent._id}/toggle-manager`, {}, { headers: { Authorization: `Bearer ${token}` } })
                           setDetailStudent(res.data)
@@ -1921,7 +1627,7 @@ export default function HostelDashboard() {
                       </button>
                       <button
                         type="button"
-                        className="btn btn-sm btn-outline-danger rounded-3 fw-semibold"
+                        className="btn btn-sm btn-outline-danger flex-grow-1 rounded-3 fw-semibold"
                         onClick={() => {
                           setConfirmState({
                             show: true,
@@ -2113,6 +1819,15 @@ export default function HostelDashboard() {
       )}
 
       <ConfirmModal
+        show={confirmLogout}
+        title="Log out?"
+        message="You will need to sign in again to use hostelLog on this device."
+        confirmText="Logout"
+        onConfirm={logout}
+        onCancel={() => setConfirmLogout(false)}
+      />
+
+      <ConfirmModal
         show={confirmState.show}
         title={confirmState.title}
         message={confirmState.message}
@@ -2182,7 +1897,7 @@ export default function HostelDashboard() {
                   const oldVal = Array.isArray(oldRaw) ? (oldRaw.length ? oldRaw.join(', ') : '—') : (oldRaw || '—')
                   const isChanged = newVal !== oldVal
                   return (
-                    <div key={k} className="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <div key={k} className="hl-field">
                       <span className="text-muted text-capitalize">{k}</span>
                       <span className={`text-end text-break ms-3 ${isChanged ? 'color-official fw-bold' : 'fw-semibold'}`}>
                         {newVal}
@@ -2385,7 +2100,7 @@ export default function HostelDashboard() {
                   ['Branch Name', hostel.paymentSettings.branchName],
                   ...(hostel.paymentSettings.upiId ? [['UPI ID', hostel.paymentSettings.upiId]] : [])
                 ].map(([label, val]) => (
-                  <div key={label} className="d-flex justify-content-between align-items-center py-1 border-bottom">
+                  <div key={label} className="hl-field">
                     <span className="text-muted small">{label}</span>
                     <span className="fw-semibold text-end text-break ms-3 d-inline-flex align-items-center gap-2">
                       <span>{val}</span>

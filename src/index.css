@@ -34,6 +34,7 @@ html, body {
 
 .modal-content {
   max-height: 85vh;
+  max-height: 85dvh;
   overflow-y: auto;
 }
 
@@ -107,6 +108,354 @@ h1, h2, h3, h4, h5, h6, .fw-bold {
 .form-check-input:focus {
   border-color: var(--hl-primary);
   box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--hl-primary) 20%, transparent);
+}
+
+/* Lets text inside a flex row shrink and wrap instead of pushing its neighbours out */
+.min-w-0 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Sticky columns only work when the page area clips instead of scrolling */
+.hl-dashboard-main {
+  overflow-x: clip !important;
+}
+
+/* A label with its value */
+.hl-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+.hl-field + .hl-field {
+  border-top: 1px solid var(--bs-border-color);
+}
+.hl-field > :first-child {
+  flex-shrink: 0;
+  max-width: 45%;
+}
+.hl-field > :last-child {
+  min-width: 0;
+  margin-left: 0 !important;
+}
+
+/* Lists of people: as many columns as fit */
+.hl-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 0.75rem;
+}
+
+/* Call, WhatsApp, Email, Fees */
+.hl-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+.hl-actions .btn {
+  justify-content: center;
+  min-height: 34px;
+}
+.hl-select {
+  flex-shrink: 0;
+  min-width: 60px;
+  min-height: 32px;
+}
+.hl-chips .btn {
+  min-height: 36px;
+}
+
+.hl-search {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  padding-left: 0.9rem;
+  border: 1px solid #dcd6e8;
+  border-radius: 12px;
+  background: #fff;
+  color: #1e1b2e;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.hl-search:hover {
+  border-color: #b9afcf;
+}
+.hl-search:focus-within {
+  border-color: var(--hl-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--hl-primary) 16%, transparent);
+}
+.hl-search > svg {
+  flex-shrink: 0;
+  color: #7a748c;
+}
+.hl-search:focus-within > svg {
+  color: var(--hl-primary);
+}
+.hl-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0.75rem;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+}
+.hl-search input::placeholder {
+  color: #6f6982;
+  opacity: 1;
+}
+.hl-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.hl-search button {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #625d75;
+}
+.hl-search button:hover {
+  background: #f3f0f9;
+}
+.hl-search button:focus-visible {
+  outline: 2px solid var(--hl-primary);
+  outline-offset: -2px;
+}
+
+/* Filters under the search bar */
+.hl-filterbar {
+  margin-bottom: 0.75rem;
+}
+.hl-filters {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-block: 2px;
+}
+.hl-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 38px;
+  padding: 0 0.8rem;
+  border: 1px solid #dcd6e8;
+  border-radius: 10px;
+  background: #fff;
+  color: #4a4458;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.hl-filter:hover,
+.hl-filter[aria-expanded='true'] {
+  border-color: var(--hl-primary);
+}
+.hl-filter.is-active {
+  border-color: var(--hl-primary);
+  background: var(--hl-primary-soft);
+  color: var(--hl-primary-hover);
+}
+.hl-filter strong {
+  font-weight: 600;
+}
+.hl-filter svg {
+  transition: transform 0.15s ease;
+}
+.hl-filter[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.hl-filter:focus-visible,
+.hl-filter-menu button:focus-visible,
+.hl-filter-result button:focus-visible {
+  outline: 2px solid var(--hl-primary);
+  outline-offset: -2px;
+}
+.hl-filter-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1059;
+}
+.hl-filter-menu {
+  position: fixed;
+  z-index: 1060;
+  overflow-y: auto;
+  padding: 0.35rem;
+  border: 1px solid #e6e1f0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(33, 0, 100, 0.16);
+}
+.hl-filter-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #1e1b2e;
+  font-size: 0.9rem;
+  text-align: left;
+}
+.hl-filter-menu button:hover {
+  background: #f6f3fb;
+}
+.hl-filter-menu button[aria-checked='true'] {
+  color: var(--hl-primary-hover);
+  font-weight: 600;
+}
+.hl-filter-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+  color: #625d75;
+}
+.hl-filter-result strong {
+  color: #1e1b2e;
+}
+.hl-filter-result button {
+  min-height: 32px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--hl-primary-hover);
+  font-weight: 600;
+}
+
+/* Settings and profile: one column, then two when both have room */
+.hl-settings-grid,
+.hl-profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.hl-settings-grid > .hl-push-prompt {
+  margin-bottom: 0 !important;
+}
+@media (min-width: 1200px) {
+  .hl-settings-grid,
+  .hl-profile-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+  }
+  .hl-sticky-col {
+    position: sticky;
+    top: 88px;
+  }
+  .hl-request {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .hl-request .btn {
+    flex-grow: 1 !important;
+  }
+}
+
+/* Icon-only buttons are easy to hit */
+.hl-dashboard-main .btn-link:has(> svg:only-child),
+.modal .btn-link:has(> svg:only-child) {
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+}
+.hl-desktop-topbar .btn {
+  min-width: 40px;
+}
+
+.modal .btn-close {
+  flex-shrink: 0;
+  padding: 0.7em;
+  margin: -0.45em -0.45em -0.45em auto;
+}
+.modal .btn {
+  white-space: nowrap;
+}
+
+.hl-inbox {
+  width: min(340px, calc(100vw - 2rem));
+}
+.hl-inbox-list {
+  max-height: min(380px, 60vh);
+}
+
+@media (min-width: 576px) {
+  .w-sm-auto {
+    flex-shrink: 0;
+    width: auto !important;
+  }
+}
+@media (min-width: 992px) {
+  .hl-admin-search {
+    flex: 0 0 320px;
+  }
+}
+@media (max-width: 991.98px) {
+  /* Smaller text makes iPhones zoom in when a field is tapped */
+  .form-control-sm {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 575.98px) {
+  /* On phones the inbox spans the screen instead of hanging from its icon */
+  .hl-inbox {
+    position: fixed !important;
+    top: 46px;
+    right: 0.5rem !important;
+    left: 0.5rem;
+    width: auto;
+  }
+  .hl-actions .btn {
+    flex: 1 1 auto;
+    padding-inline: 0.25rem !important;
+  }
+  .hl-actions {
+    gap: 0.35rem;
+  }
+  .hl-fill .btn {
+    flex: 1 1 auto;
+  }
+  /* Filter pills scroll right up to the edge of the screen */
+  .hl-chips {
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
+  .container > * > .hl-chips {
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+  }
+}
+@media (max-width: 399.98px) {
+  /* Status and "View Proof" move under the payment details */
+  :has(> .hl-paid-side) {
+    flex-wrap: wrap;
+  }
+  .hl-paid-side {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+@media (max-width: 349.98px) {
+  .hl-actions svg {
+    display: none;
+  }
 }
 
 /* Icon row of the dashboard's mobile bottom bar */
@@ -310,7 +659,8 @@ html {
 
   .hl-dashboard-main {
     background: radial-gradient(circle at 90% 10%, rgba(140, 82, 255, 0.045) 0%, transparent 45%), #f5f3fb;
-    padding: calc(60px + 1.75rem) 2.25rem 2.25rem !important;
+    /* Content stays 1160px wide and centred on very wide screens */
+    padding: calc(60px + 1.75rem) max(2.25rem, (100vw - 264px - 1160px) / 2) 2.25rem !important;
     margin-left: 264px !important;
     width: calc(100% - 264px) !important;
     min-height: 100vh;
@@ -346,30 +696,14 @@ html {
     background-color: rgba(140, 82, 255, 0.03);
   }
 
-  .hl-sticky-col {
-    position: sticky;
-    top: 88px;
-    align-self: flex-start;
-  }
-
   .hl-fees-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem !important;
     align-items: start;
-    max-width: 100% !important;
-    margin: 0 !important;
     direction: rtl;
   }
 
   .hl-fees-grid > * {
     direction: ltr;
-  }
-
-  .hl-dashboard-main.hl-settings-grid {
-    display: grid !important;
-    grid-template-columns: 7fr 5fr;
-    gap: 1.5rem !important;
-    align-items: start;
   }
 }

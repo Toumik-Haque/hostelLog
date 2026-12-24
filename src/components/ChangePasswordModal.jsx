@@ -99,7 +99,7 @@ export default function ChangePasswordModal({ token, onClose }) {
                 </div>
               )
             })}
-            <div className="d-flex gap-2 mt-4">
+            <div className="d-flex flex-wrap gap-2 mt-4">
               <button type="button" className="btn btn-light border flex-fill py-2 rounded-3 fw-semibold" disabled={saving} onClick={onClose}>
                 Cancel
               </button>
