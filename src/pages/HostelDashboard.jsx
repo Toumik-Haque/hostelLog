@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
 import NotificationBell from '../components/NotificationBell'
-import PageLoader from '../components/PageLoader'
+import DashboardSkeleton from '../components/DashboardSkeleton'
 import ConfirmModal from '../components/ConfirmModal'
 import BrandLogo from '../components/BrandLogo'
 
@@ -234,7 +234,7 @@ export default function HostelDashboard() {
     }
   }
 
-  if (!hostel) return <PageLoader label="Loading dashboard..." />
+  if (!hostel) return <DashboardSkeleton role="hostel" tab={activeTab} />
 
   const presentStudents = students.filter((s) => s.hostelStatus === 'IN')
   const summarizeByFood = (list) => {

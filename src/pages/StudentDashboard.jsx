@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
 import NotificationBell from '../components/NotificationBell'
-import PageLoader from '../components/PageLoader'
+import DashboardSkeleton from '../components/DashboardSkeleton'
 import PhotoCropModal from '../components/PhotoCropModal'
 import ConfirmModal from '../components/ConfirmModal'
 import ModernSelect from '../components/ModernSelect'
@@ -205,7 +205,7 @@ export default function StudentDashboard() {
     }
   }
 
-  if (!data) return <PageLoader label="Loading dashboard..." />
+  if (!data) return <DashboardSkeleton role="hosteller" tab={activeTab} />
   const { student, hostel, stats, hostellers = [] } = data
   const isPresent = student.hostelStatus === 'IN'
   const isProfileComplete = Boolean(
