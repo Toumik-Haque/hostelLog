@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import api from '../api/api'
 import PushPrompt from './PushPrompt'
+import useLive from '../utils/live'
 
 // Messages may contain <strong>. Everything else is shown as plain text, never run as HTML.
 const withBold = (text) => text.split(/<\/?strong>/).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))
@@ -20,15 +21,18 @@ export default function Inbox({ tokenKey = 'studentToken', onNotificationClick }
       })
       setNotifications(res.data || [])
     } catch {
-      // ignore
+      return false
     }
   }
 
   useEffect(() => {
     fetchNotifications()
-    const interval = setInterval(fetchNotifications, 15000)
+    // Live updates bring new messages at once. This is for when they can't connect.
+    const interval = setInterval(fetchNotifications, 60000)
     return () => clearInterval(interval)
   }, [tokenKey])
+
+  useLive(fetchNotifications)
 
   useEffect(() => {
     // Drop ?inbox=1 so a reload doesn't open the inbox again

@@ -11,6 +11,7 @@ import ModernSelect from '../components/ModernSelect'
 import BrandLogo from '../components/BrandLogo'
 import { DONT_EAT_ITEMS, FOOD_FILTERS, FOOD_OPTIONS, NON_VEG_BUT, dontEatList, foodChoice, foodSummary, matchesFoodFilter, savedDontEat } from '../utils/food'
 import { turnOffPush } from '../utils/push'
+import useLive from '../utils/live'
 
 // Everything this dashboard keeps in the browser, cleared whenever the session ends
 const clearSession = () => {
@@ -162,11 +163,24 @@ export default function StudentDashboard() {
   const navigate = useNavigate()
   const token = localStorage.getItem('studentToken')
 
+  // Loads can overlap. An older answer must not replace a newer one.
+  const loads = useRef({ started: 0, shown: 0 })
+
   const loadMe = async () => {
+    const load = ++loads.current.started
     try {
       const res = await api.get('/v2/student/me', { headers: { Authorization: `Bearer ${token}` } })
+      if (load < loads.current.shown) return
+      loads.current.shown = load
       setData(res.data)
-    } catch {
+      // An open details popup follows the new data, and closes if that hosteller is gone
+      setDetailStudent((open) => {
+        const fresh = open && res.data.hostellers.find((h) => h._id === open._id)
+        return fresh ? { ...open, ...fresh } : null
+      })
+    } catch (err) {
+      // A refresh that fails on a weak connection must not sign anyone out
+      if (loads.current.shown && ![401, 403, 404].includes(err.response?.status)) return false
       clearSession()
       navigate('/login?type=hosteller', { replace: true })
     }
@@ -176,6 +190,8 @@ export default function StudentDashboard() {
     if (!token) return navigate('/login?type=hosteller', { replace: true })
     loadMe()
   }, [])
+
+  useLive(loadMe, token ? 'studentToken' : undefined)
 
   const logout = () => {
     clearSession()

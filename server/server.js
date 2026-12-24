@@ -21,6 +21,10 @@ app.use(express.json())
 //   next()
 // })
 
+// Tells open pages about every change made through the routes below
+import { liveRoute, liveUpdates } from "./utils/live.js"
+app.use('/api', liveUpdates, liveRoute)
+
 import approvedStudentRoutes from "./routes/approvedStudentRoutes.js"
 app.use(
   '/api/approved-students',

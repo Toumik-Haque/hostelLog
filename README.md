@@ -19,6 +19,9 @@
 * Verify or decline submitted hosteller payment proofs
 * Hostel-specific plum-magenta theme (`#a21caf`)
 
+### Live Updates
+* Every open dashboard refreshes by itself, on all devices, as soon as anyone changes attendance, requests, fees, profiles or settings
+
 ### Security & Notifications
 * JWT authentication & role-based protected routes
 * Password hashing with `bcryptjs`

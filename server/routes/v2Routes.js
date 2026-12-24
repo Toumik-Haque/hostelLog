@@ -12,7 +12,7 @@ import ProfileUpdateRequest from "../models/ProfileUpdateRequest.js"
 import Notification from "../models/Notification.js"
 import FeePayment from "../models/FeePayment.js"
 import { joinRequestNotification, sendNotification } from "../utils/notify.js"
-import { countDevices, movePushDevices, pushPublicKey, pushToEveryone, removePushDevices } from "../utils/push.js"
+import { countDevices, pushPublicKey, pushToEveryone, removePushDevices } from "../utils/push.js"
 import { buildEmailHtml } from "../utils/emailTemplate.js"
 import { normalizeFood, countByFood } from "../utils/foodPreference.js"
 
@@ -486,11 +486,12 @@ router.post("/hostel/students/:id/approve", authGuard, async (req, res) => {
   const pending = await UserPending.findOne({ _id: req.params.id, hostelId: req.auth.hostelId })
   if (!pending) return res.status(404).json({ message: "Pending student not found" })
 
+  // Same id as the request, so the waiting hosteller stays signed in
   const student = await User.create({
+    _id: pending._id,
     name: pending.name, email: pending.email, rollNo: pending.rollNo, hostelId: pending.hostelId, hostelLogId: pending.hostelLogId, password: pending.password, status: "active", registered: true, hostelStatus: "OUT"
   })
   await UserPending.findByIdAndDelete(pending._id)
-  await movePushDevices("student", pending._id, student._id)
 
   await sendNotification({
     recipientType: "student", recipientId: student._id, email: student.email,
@@ -849,11 +850,12 @@ router.post("/admin/hostels/:id/approve", authGuard, async (req, res) => {
   let hostelLogId = generateHostelLogId(pending.name)
   while (await Hostel.findOne({ hostelLogId })) hostelLogId = generateHostelLogId(pending.name)
 
+  // Same id as the request, so the waiting hostel stays signed in
   const hostel = await Hostel.create({
+    _id: pending._id,
     name: pending.name, email: pending.email, password: pending.password, hostelLogId, status: "active"
   })
   await HostelPending.findByIdAndDelete(pending._id)
-  await movePushDevices("hostel", pending._id, hostel._id)
 
   await sendNotification({
     recipientType: "hostel", recipientId: hostel._id, email: hostel.email,

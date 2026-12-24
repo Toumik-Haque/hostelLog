@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
 import BrandLogo from '../components/BrandLogo'
 import AnnouncementCard from '../components/AnnouncementCard'
+import useLive from '../utils/live'
 
 export default function AdminDashboard() {
   const [hostels, setHostels] = useState([])
@@ -12,6 +13,7 @@ export default function AdminDashboard() {
   const [search, setSearch] = useState('')
   const navigate = useNavigate()
   const token = localStorage.getItem('superAdminToken')
+  const loaded = useRef(false)
 
   const fetchHostels = async () => {
     try {
@@ -19,9 +21,12 @@ export default function AdminDashboard() {
         api.get('/v2/admin/hostels', { headers: { Authorization: `Bearer ${token}` } }),
         api.get('/v2/site-status')
       ])
+      loaded.current = true
       setHostels(hRes.data)
       setUnderConstruction(sRes.data.underConstruction)
-    } catch {
+    } catch (err) {
+      // A refresh that fails on a weak connection must not sign the admin out
+      if (loaded.current && ![401, 403].includes(err.response?.status)) return false
       localStorage.removeItem('superAdminToken')
       navigate('/admin-login', { replace: true })
     }
@@ -41,6 +46,8 @@ export default function AdminDashboard() {
     if (!token) return navigate('/admin-login', { replace: true })
     fetchHostels()
   }, [])
+
+  useLive(fetchHostels, token ? 'superAdminToken' : undefined)
 
   const handleAction = async (id, action) => {
     try {

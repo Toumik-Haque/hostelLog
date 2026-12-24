@@ -88,16 +88,7 @@ export async function pushToEveryone({ title, message }) {
   return { devices: devices.length, sent }
 }
 
-// Approval creates a new account record, so its devices have to follow it.
-// Never throws: the approval has already been saved by then.
-export async function movePushDevices(recipientType, fromId, toId) {
-  try {
-    await PushSubscription.updateMany({ recipientType, recipientId: fromId }, { $set: { recipientId: toId } })
-  } catch (err) {
-    console.error("Push error:", err.message)
-  }
-}
-
+// Never throws: the account has already been removed by then
 export async function removePushDevices(recipientType, recipientId) {
   try {
     await PushSubscription.deleteMany({ recipientType, recipientId })

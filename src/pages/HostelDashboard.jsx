@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
@@ -9,6 +9,7 @@ import ConfirmModal from '../components/ConfirmModal'
 import BrandLogo from '../components/BrandLogo'
 import { FOOD_FILTERS, countByFood, dontEatList, foodChoice, foodSummary, matchesFoodFilter } from '../utils/food'
 import { turnOffPush } from '../utils/push'
+import useLive from '../utils/live'
 
 // Everything this dashboard keeps in the browser, cleared whenever the session ends
 const clearSession = () => {
@@ -95,32 +96,39 @@ export default function HostelDashboard() {
     }
   }
 
+  // Loads can overlap. An older answer must not replace a newer one.
+  const loads = useRef({ started: 0, shown: 0 })
+
   const loadData = async () => {
+    const load = ++loads.current.started
     try {
       const headers = { Authorization: `Bearer ${token}` }
       const meRes = await api.get('/v2/hostel/me', { headers })
+      const lists = meRes.data.status !== 'active' ? null : await Promise.all([
+        api.get('/v2/hostel/pending-students', { headers }),
+        api.get('/v2/hostel/students', { headers }),
+        api.get('/v2/hostel/fee-payments', { headers })
+      ])
+      if (load < loads.current.shown) return
+      loads.current.shown = load
       setHostel(meRes.data)
-      setProfileForm({
-        hostelLogId: meRes.data.hostelLogId || '',
-        email: meRes.data.email || '',
-        phone: meRes.data.phone || '',
-        address: meRes.data.address || ''
-      })
-      setSettingsForm({
-        roomStart: meRes.data.roomStart ?? 101,
-        roomEnd: meRes.data.roomEnd ?? 130
-      })
-      if (meRes.data.status === 'active') {
-        const [pRes, sRes, fpRes] = await Promise.all([
-          api.get('/v2/hostel/pending-students', { headers }),
-          api.get('/v2/hostel/students', { headers }),
-          api.get('/v2/hostel/fee-payments', { headers })
-        ])
+      if (lists) {
+        const [pRes, sRes, fpRes] = lists
         setPendingStudents(pRes.data)
         setStudents(sRes.data)
         setFeePayments(fpRes.data)
+        // Popups that are open follow the new data, and close if their subject is gone
+        const follow = (open) => {
+          const fresh = open && sRes.data.find((s) => s._id === open._id)
+          return fresh ? { ...open, ...fresh } : null
+        }
+        setDetailStudent(follow)
+        setStudentPaymentsModal(follow)
+        setJoinReqModal((open) => (open && pRes.data.find((p) => p._id === open._id)) || null)
       }
-    } catch {
+    } catch (err) {
+      // A refresh that fails on a weak connection must not sign anyone out
+      if (loads.current.shown && ![401, 403, 404].includes(err.response?.status)) return false
       clearSession()
       navigate('/login?type=hostel', { replace: true })
     }
@@ -134,6 +142,24 @@ export default function HostelDashboard() {
     if (!token) return navigate('/login?type=hostel', { replace: true })
     loadData()
   }, [])
+
+  useLive(loadData, token ? 'hostelToken' : undefined)
+
+  // Forms start from the saved values, and are left alone while someone is typing in them
+  useEffect(() => {
+    if (!hostel || editingProfile) return
+    setProfileForm({
+      hostelLogId: hostel.hostelLogId || '',
+      email: hostel.email || '',
+      phone: hostel.phone || '',
+      address: hostel.address || ''
+    })
+  }, [hostel, editingProfile])
+
+  useEffect(() => {
+    if (!hostel || editingSettings) return
+    setSettingsForm({ roomStart: hostel.roomStart ?? 101, roomEnd: hostel.roomEnd ?? 130 })
+  }, [hostel, editingSettings])
 
   const logout = () => {
     clearSession()
