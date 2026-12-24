@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
@@ -16,6 +16,7 @@ import ChangePasswordModal from '../components/ChangePasswordModal'
 import { DONT_EAT_ITEMS, FOOD_FILTERS, FOOD_OPTIONS, NON_VEG_BUT, dontEatList, foodChoice, foodSummary, matchesFoodFilter, savedDontEat } from '../utils/food'
 import { turnOffPush } from '../utils/push'
 import useLive from '../utils/live'
+import { scrollToTop } from '../utils/scroll'
 
 // Everything this dashboard keeps in the browser, cleared whenever the session ends
 const clearSession = () => {
@@ -30,6 +31,7 @@ export default function StudentDashboard() {
   useEffect(() => {
     localStorage.setItem('studentActiveTab', activeTab)
   }, [activeTab])
+  useLayoutEffect(scrollToTop, [activeTab])
   const [search, setSearch] = useState('')
   const [detailStudent, setDetailStudent] = useState(null)
   const [previewPhoto, setPreviewPhoto] = useState(null)
@@ -465,18 +467,18 @@ export default function StudentDashboard() {
                   {shownPeople.map((h) => {
                       const isSelected = student.isManager && selectedIds.includes(h._id)
                       return (
-                        <div key={h._id} className={`card hl-card p-3 ${isSelected ? 'border-dark' : ''}`} style={isSelected ? { backgroundColor: '#e5e7eb', borderColor: '#111827' } : undefined}>
+                        <div key={h._id} className={`card hl-card hl-person p-3 ${isSelected ? 'is-selected' : ''}`}>
                           <div className="text-muted mb-2 d-flex align-items-center justify-content-between gap-2" style={{ fontSize: '0.75rem' }}>
                             <div className="d-flex align-items-center gap-2">
-                              <span className={`badge rounded-pill ${h.hostelStatus === 'IN' ? 'bg-official' : 'bg-danger'}`}>
+                              <span className={`badge rounded-pill hl-person-status ${h.hostelStatus === 'IN' ? 'is-in' : ''}`}>
                                 {h.hostelStatus === 'IN' ? 'Present' : 'Absent'}
                               </span>
-                              <span>from: {h.lastStatusChange ? new Date(h.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'}</span>
+                              <span>Since: {h.lastStatusChange ? new Date(h.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'}</span>
                             </div>
                             {student.isManager && (
                               <button
                                 type="button"
-                                className={`btn btn-sm rounded-3 py-1 px-2 fw-semibold hl-select ${isSelected ? 'btn-dark' : 'btn-light border text-secondary'}`}
+                                className={`btn btn-sm rounded-3 py-1 px-2 fw-semibold hl-select ${isSelected ? 'btn-official' : ''}`}
                                 style={{ fontSize: '0.72rem' }}
                                 onClick={() => toggleSelect(h._id)}
                               >
@@ -487,12 +489,12 @@ export default function StudentDashboard() {
                           <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
                             <div className="min-w-0">
                               <div
-                                className="fw-semibold color-official d-inline-flex align-items-center gap-1"
+                                className="fw-semibold hl-person-name d-inline-flex align-items-center gap-1"
                                 style={{ cursor: 'pointer' }}
                                 onClick={() => setDetailStudent(h)}
                               >
                                 <span>{h.name}</span>
-                                {h.isManager && <span className="badge bg-dark rounded-pill" style={{ fontSize: '0.65rem' }}>M</span>}
+                                {h.isManager && <span className="badge hl-person-tag rounded-pill" style={{ fontSize: '0.65rem' }}>M</span>}
                               </div>
                               <small className="text-muted d-block">
                                 {h.roomNo ? `Room ${h.roomNo} • ` : ''}{h.department ? `${h.department} • ` : ''}{h.rollNo}
@@ -537,7 +539,7 @@ export default function StudentDashboard() {
                                 <>
                                   <a
                                     href={`tel:${h.mobile}`}
-                                    className="btn btn-sm btn-light border rounded-3 d-inline-flex align-items-center gap-1 text-primary px-2"
+                                    className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
                                     title="Call"
                                   >
                                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
@@ -549,7 +551,7 @@ export default function StudentDashboard() {
                                     href={`https://wa.me/${h.mobile.replace(/[^0-9]/g, '').length === 10 ? '91' + h.mobile.replace(/[^0-9]/g, '') : h.mobile.replace(/[^0-9]/g, '')}`}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="btn btn-sm btn-light border rounded-3 d-inline-flex align-items-center gap-1 text-success px-2"
+                                    className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
                                     title="WhatsApp"
                                   >
                                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
@@ -562,7 +564,7 @@ export default function StudentDashboard() {
                               {h.email && (
                                 <a
                                   href={`mailto:${h.email}`}
-                                  className="btn btn-sm btn-light border rounded-3 d-inline-flex align-items-center gap-1 text-secondary px-2"
+                                  className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
                                   title="Email"
                                 >
                                   <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
@@ -1286,9 +1288,9 @@ export default function StudentDashboard() {
                       ['Room', detailStudent.roomNo || '—'],
                       ['Department', detailStudent.department || '—'],
                       ['Mobile', detailStudent.mobile || '—'],
-                      ['Food Preference', foodChoice(detailStudent) || '—'],
                       ['Email', detailStudent.email || '—'],
-                      ["Don't Eat", dontEatList(detailStudent).join(', ') || '—']
+                      ['Food Preference', foodChoice(detailStudent) || '—'],
+                      ...(dontEatList(detailStudent).length ? [["Don't Eat", dontEatList(detailStudent).join(', ')]] : [])
                     ].map(([label, val]) => (
                       <div key={label} className="hl-field">
                         <span className="text-muted">{label}</span>

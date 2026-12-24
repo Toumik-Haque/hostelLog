@@ -164,6 +164,45 @@ h1, h2, h3, h4, h5, h6, .fw-bold {
   min-width: 60px;
   min-height: 32px;
 }
+/* Colours of a hosteller card */
+.hl-person {
+  --bs-secondary-color: #625d75;
+  --bs-border-color: #ece8f4;
+}
+.hl-person.is-selected {
+  border-color: var(--hl-primary) !important;
+  box-shadow: 0 0 0 1px var(--hl-primary);
+}
+.hl-person-status {
+  background: #fdecee;
+  color: #b4232f;
+}
+.hl-person-status.is-in {
+  background: var(--hl-primary-soft);
+  color: var(--hl-primary-hover);
+}
+.hl-person-name {
+  color: #1e1b2e;
+}
+.hl-person-name:hover > span:first-child {
+  color: var(--hl-primary-hover);
+}
+.hl-person-tag {
+  background: #210064;
+}
+.hl-person .btn:not(.btn-official) {
+  border-color: #dcd6e8;
+  background: #fff;
+  color: #4a4458;
+}
+.hl-person .btn:not(.btn-official):hover {
+  border-color: var(--hl-primary);
+  background: var(--hl-primary-soft);
+  color: var(--hl-primary-hover);
+}
+.hl-person .btn svg {
+  color: var(--hl-primary);
+}
 .hl-chips .btn {
   min-height: 36px;
 }

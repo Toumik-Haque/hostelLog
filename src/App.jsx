@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useEffect } from 'react'
+import { lazy, Suspense, useState, useEffect, useLayoutEffect } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import api from './api/api'
@@ -10,6 +10,7 @@ import NotFound from './pages/NotFound'
 import UnderConstruction from './pages/UnderConstruction'
 import DashboardSkeleton from './components/DashboardSkeleton'
 import { applySeo } from './seo'
+import { scrollToTop } from './utils/scroll'
 
 // Loaded only when opened, so public pages stay light
 const AdminLogin = lazy(() => import('./pages/AdminLogin'))
@@ -21,8 +22,8 @@ const wait = (fallback, page) => <Suspense fallback={fallback}>{page}</Suspense>
 
 function PageChange() {
   const { pathname } = useLocation()
+  useLayoutEffect(scrollToTop, [pathname])
   useEffect(() => {
-    window.scrollTo(0, 0)
     applySeo(pathname)
   }, [pathname])
   return null

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
@@ -14,6 +14,7 @@ import ChangePasswordModal from '../components/ChangePasswordModal'
 import { FOOD_FILTERS, dontEatList, foodChoice, foodSummary, matchesFoodFilter } from '../utils/food'
 import { turnOffPush } from '../utils/push'
 import useLive from '../utils/live'
+import { scrollToTop } from '../utils/scroll'
 
 // Everything this dashboard keeps in the browser, cleared whenever the session ends
 const clearSession = () => {
@@ -29,6 +30,7 @@ export default function HostelDashboard() {
   useEffect(() => {
     localStorage.setItem('hostelActiveTab', activeTab)
   }, [activeTab])
+  useLayoutEffect(scrollToTop, [activeTab])
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [paymentFilter, setPaymentFilter] = useState('')
@@ -554,17 +556,17 @@ export default function HostelDashboard() {
                   {shownPeople.map((s) => {
                       const isSelected = selectedIds.includes(s._id)
                       return (
-                        <div key={s._id} className={`card hl-card p-3 ${isSelected ? 'border-dark' : ''}`} style={isSelected ? { backgroundColor: '#e5e7eb', borderColor: '#111827' } : undefined}>
+                        <div key={s._id} className={`card hl-card hl-person p-3 ${isSelected ? 'is-selected' : ''}`}>
                           <div className="text-muted mb-2 d-flex align-items-center justify-content-between gap-2" style={{ fontSize: '0.75rem' }}>
                             <div className="d-flex align-items-center gap-2">
-                              <span className={`badge rounded-pill ${s.hostelStatus === 'IN' ? 'bg-official' : 'bg-danger'}`}>
+                              <span className={`badge rounded-pill hl-person-status ${s.hostelStatus === 'IN' ? 'is-in' : ''}`}>
                                 {s.hostelStatus === 'IN' ? 'Present' : 'Absent'}
                               </span>
-                              <span>from: {s.lastStatusChange ? new Date(s.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'}</span>
+                              <span>Since: {s.lastStatusChange ? new Date(s.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'}</span>
                             </div>
                             <button
                               type="button"
-                              className={`btn btn-sm rounded-3 py-1 px-2 fw-semibold hl-select ${isSelected ? 'btn-dark' : 'btn-light border text-secondary'}`}
+                              className={`btn btn-sm rounded-3 py-1 px-2 fw-semibold hl-select ${isSelected ? 'btn-official' : ''}`}
                               style={{ fontSize: '0.72rem' }}
                               onClick={() => toggleSelect(s._id)}
                             >
@@ -574,12 +576,12 @@ export default function HostelDashboard() {
                           <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
                             <div className="min-w-0">
                               <div
-                                className="fw-semibold color-official d-inline-flex align-items-center gap-1"
+                                className="fw-semibold hl-person-name d-inline-flex align-items-center gap-1"
                                 style={{ cursor: 'pointer' }}
                                 onClick={() => setDetailStudent(s)}
                               >
                                 <span>{s.name}</span>
-                                {s.isManager && <span className="badge bg-dark rounded-pill" style={{ fontSize: '0.65rem' }}>M</span>}
+                                {s.isManager && <span className="badge hl-person-tag rounded-pill" style={{ fontSize: '0.65rem' }}>M</span>}
                               </div>
                               <small className="text-muted d-block">
                                 {s.roomNo ? `Room ${s.roomNo} • ` : ''}{s.department ? `${s.department} • ` : ''}{s.rollNo}
@@ -624,7 +626,7 @@ export default function HostelDashboard() {
                                 <>
                                   <a
                                     href={`tel:${s.mobile}`}
-                                    className="btn btn-sm btn-light border rounded-3 d-inline-flex align-items-center gap-1 text-primary px-2"
+                                    className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
                                     title="Call"
                                   >
                                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
@@ -636,7 +638,7 @@ export default function HostelDashboard() {
                                     href={`https://wa.me/${s.mobile.replace(/[^0-9]/g, '').length === 10 ? '91' + s.mobile.replace(/[^0-9]/g, '') : s.mobile.replace(/[^0-9]/g, '')}`}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="btn btn-sm btn-light border rounded-3 d-inline-flex align-items-center gap-1 text-success px-2"
+                                    className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
                                     title="WhatsApp"
                                   >
                                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
@@ -649,7 +651,7 @@ export default function HostelDashboard() {
                               {s.email && (
                                 <a
                                   href={`mailto:${s.email}`}
-                                  className="btn btn-sm btn-light border rounded-3 d-inline-flex align-items-center gap-1 text-secondary px-2"
+                                  className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
                                   title="Email"
                                 >
                                   <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
@@ -660,7 +662,7 @@ export default function HostelDashboard() {
                               )}
                               <button
                                 type="button"
-                                className="btn btn-sm btn-light border rounded-3 d-inline-flex align-items-center gap-1 color-official px-2"
+                                className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
                                 title="Verified Fees"
                                 aria-label="Verified Fees"
                                 onClick={() => setStudentPaymentsModal(s)}
@@ -1588,10 +1590,10 @@ export default function HostelDashboard() {
                       ['Room', detailStudent.roomNo || '—'],
                       ['Department', detailStudent.department || '—'],
                       ['Mobile', detailStudent.mobile || '—'],
-                      ['Blood Group', detailStudent.bloodGroup || '—'],
                       ['Email', detailStudent.email || '—'],
+                      ['Blood Group', detailStudent.bloodGroup || '—'],
                       ['Food Preference', foodChoice(detailStudent) || '—'],
-                      ["Don't Eat", dontEatList(detailStudent).join(', ') || '—']
+                      ...(dontEatList(detailStudent).length ? [["Don't Eat", dontEatList(detailStudent).join(', ')]] : [])
                     ].map(([label, val]) => (
                       <div key={label} className="hl-field">
                         <span className="text-muted">{label}</span>
