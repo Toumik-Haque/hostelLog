@@ -8,6 +8,7 @@ import PhotoCropModal from '../components/PhotoCropModal'
 import ConfirmModal from '../components/ConfirmModal'
 import ModernSelect from '../components/ModernSelect'
 import BrandLogo from '../components/BrandLogo'
+import { DONT_EAT_ITEMS, FOOD_FILTERS, FOOD_OPTIONS, NON_VEG_BUT, dontEatList, foodChoice, foodSummary, matchesFoodFilter, savedDontEat } from '../utils/food'
 
 // Everything this dashboard keeps in the browser, cleared whenever the session ends
 const clearSession = () => ['studentToken', 'studentActiveTab', 'managerSelectedIds'].forEach((key) => localStorage.removeItem(key))
@@ -25,6 +26,7 @@ export default function StudentDashboard() {
   const photoInputRef = useRef(null)
   const [profileReqModal, setProfileReqModal] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [suggestVeg, setSuggestVeg] = useState(false)
   const [editingProfile, setEditingProfile] = useState(false)
   const [showPaymentModal, setShowPaymentModal] = useState(false)
   const [selectedFeeKeys, setSelectedFeeKeys] = useState([])
@@ -515,13 +517,7 @@ export default function StudentDashboard() {
                       label: 'Food',
                       val: foodFilter,
                       set: setFoodFilter,
-                      options: [
-                        { value: 'veg', text: 'Veg' },
-                        { value: 'no_chicken', text: 'No Chicken' },
-                        { value: 'no_fish', text: 'No Fish' },
-                        { value: 'no_egg', text: 'No Egg' },
-                        { value: 'non_veg', text: 'Non-Veg' }
-                      ]
+                      options: FOOD_FILTERS
                     },
                     ...(student.isManager
                       ? [
@@ -600,15 +596,7 @@ export default function StudentDashboard() {
                       const q = search.toLowerCase()
                       const matchesSearch = !q || h.name?.toLowerCase().includes(q) || h.roomNo?.toLowerCase().includes(q) || h.rollNo?.toLowerCase().includes(q)
                       const matchesStatus = statusFilter === 'all' || h.hostelStatus === statusFilter
-                      const pref = (h.foodPreference || '').toLowerCase()
-                      const dont = (h.dontEat || []).map((d) => d.toLowerCase())
-                      const matchesFood =
-                        foodFilter === 'all' ||
-                        (foodFilter === 'veg' && pref.includes('veg') && !pref.includes('non')) ||
-                        (foodFilter === 'non_veg' && pref.includes('non')) ||
-                        (foodFilter === 'no_chicken' && dont.some((d) => d.includes('chicken'))) ||
-                        (foodFilter === 'no_fish' && dont.some((d) => d.includes('fish'))) ||
-                        (foodFilter === 'no_egg' && dont.some((d) => d.includes('egg')))
+                      const matchesFood = foodFilter === 'all' || matchesFoodFilter(h, foodFilter)
                       let matchesPayment = true
                       if (paymentFilter !== 'all') {
                         const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
@@ -663,15 +651,11 @@ export default function StudentDashboard() {
                               <small className="text-muted d-block">
                                 {h.roomNo ? `Room ${h.roomNo} • ` : ''}{h.department ? `${h.department} • ` : ''}{h.rollNo}
                               </small>
-                              {h.dontEat?.length > 0 ? (
+                              {h.foodPreference && (
                                 <small className="text-secondary d-block mt-1" style={{ fontSize: '0.75rem' }}>
-                                  Don&apos;t Eat: <span className="fw-semibold">{h.dontEat.join(', ')}</span>
+                                  Food: <span className="fw-semibold">{foodSummary(h)}</span>
                                 </small>
-                              ) : h.foodPreference ? (
-                                <small className="text-secondary d-block mt-1" style={{ fontSize: '0.75rem' }}>
-                                  Food: <span className="fw-semibold">{h.foodPreference}</span>
-                                </small>
-                              ) : null}
+                              )}
                             </div>
                             <div
                               className="rounded-circle bg-light d-flex align-items-center justify-content-center text-secondary flex-shrink-0 overflow-hidden"
@@ -1213,8 +1197,8 @@ export default function StudentDashboard() {
                             department: student.department || '',
                             roomNo: student.roomNo || '',
                             bloodGroup: student.bloodGroup || '',
-                            foodPreference: student.foodPreference || '',
-                            dontEat: (student.dontEat || []).join(', ')
+                            foodPreference: foodChoice(student),
+                            dontEat: foodChoice(student) === NON_VEG_BUT ? savedDontEat(student).join(', ') : ''
                           })
                           setEmailOtpSent(false)
                           setEditingProfile(true)
@@ -1228,6 +1212,12 @@ export default function StudentDashboard() {
                     <form
                       onSubmit={async (e) => {
                         e.preventDefault()
+                        if (profileForm.foodPreference === NON_VEG_BUT && !profileForm.dontEat) {
+                          return toast.error("Select at least one item you don't eat")
+                        }
+                        if (profileForm.dontEat.split(', ').length === DONT_EAT_ITEMS.length) {
+                          return setSuggestVeg(true)
+                        }
                         try {
                           setSendingReq(true)
                           const payload = {
@@ -1308,41 +1298,45 @@ export default function StudentDashboard() {
                           <label className="form-label small fw-semibold text-secondary">Food Preference</label>
                           <ModernSelect
                             value={profileForm.foodPreference}
-                            onChange={(val) => setProfileForm({ ...profileForm, foodPreference: val })}
+                            onChange={(val) => {
+                              if (val === profileForm.foodPreference) return
+                              // Start "Non-Veg but" from what is already saved on the profile
+                              const saved = val === NON_VEG_BUT ? savedDontEat(student) : []
+                              setProfileForm({ ...profileForm, foodPreference: val, dontEat: saved.join(', ') })
+                            }}
                             placeholder="Select Food Preference"
-                            options={[
-                              { value: 'Veg', label: 'Veg' },
-                              { value: 'Non-Veg', label: 'Non-Veg' }
-                            ]}
+                            options={FOOD_OPTIONS.map((food) => ({ value: food, label: food }))}
                           />
                         </div>
-                        {profileForm.foodPreference === 'Non-Veg' && (
-                          <div className="col-12">
-                            <label className="form-label small fw-semibold text-secondary">Don&apos;t Eat <span className="text-muted fw-normal">(optional)</span></label>
-                            <div className="d-flex flex-wrap gap-3 pt-1">
-                              {['Chicken', 'Fish', 'Egg'].map((item) => {
-                                const list = (profileForm.dontEat || '').split(',').map((s) => s.trim()).filter(Boolean)
-                                const checked = list.some((x) => x.toLowerCase() === item.toLowerCase())
-                                return (
-                                  <label key={item} className="form-check d-inline-flex align-items-center gap-2 m-0" style={{ cursor: 'pointer' }}>
-                                    <input
-                                      type="checkbox"
-                                      className="form-check-input m-0"
-                                      checked={checked}
-                                      onChange={() => {
-                                        const next = checked
-                                          ? list.filter((x) => x.toLowerCase() !== item.toLowerCase())
-                                          : [...list, item]
-                                        setProfileForm({ ...profileForm, dontEat: next.join(', ') })
-                                      }}
-                                    />
-                                    <span className="small fw-semibold">{item}</span>
-                                  </label>
-                                )
-                              })}
-                            </div>
+                        <fieldset className="col-12" disabled={profileForm.foodPreference !== NON_VEG_BUT}>
+                          <legend className="form-label small fw-semibold text-secondary float-none w-auto mb-1">
+                            Don&apos;t Eat{' '}
+                            <span className="text-muted fw-normal">
+                              {profileForm.foodPreference === NON_VEG_BUT ? '(required, select at least one)' : `(only for ${NON_VEG_BUT})`}
+                            </span>
+                          </legend>
+                          <div className="d-flex flex-wrap gap-3 pt-1">
+                            {DONT_EAT_ITEMS.map((item) => {
+                              const list = profileForm.dontEat.split(', ').filter(Boolean)
+                              const checked = list.includes(item)
+                              return (
+                                <label key={item} className={`d-inline-flex align-items-center gap-2 m-0 ${profileForm.foodPreference === NON_VEG_BUT ? '' : 'opacity-50'}`}>
+                                  <input
+                                    type="checkbox"
+                                    className="form-check-input m-0"
+                                    checked={checked}
+                                    onChange={() => {
+                                      const next = DONT_EAT_ITEMS.filter((x) => (x === item ? !checked : list.includes(x)))
+                                      if (next.length === DONT_EAT_ITEMS.length) return setSuggestVeg(true)
+                                      setProfileForm({ ...profileForm, dontEat: next.join(', ') })
+                                    }}
+                                  />
+                                  <span className="small fw-semibold">{item}</span>
+                                </label>
+                              )
+                            })}
                           </div>
-                        )}
+                        </fieldset>
                         <div className="col-12 d-flex flex-column flex-sm-row gap-2 pt-2">
                           <button
                             type="submit"
@@ -1354,8 +1348,8 @@ export default function StudentDashboard() {
                                 profileForm.department.trim() === (student.department || '') &&
                                 profileForm.roomNo.trim() === (student.roomNo || '') &&
                                 profileForm.bloodGroup.trim() === (student.bloodGroup || '') &&
-                                profileForm.foodPreference.trim() === (student.foodPreference || '') &&
-                                profileForm.dontEat.trim() === (student.dontEat || []).join(', '))
+                                profileForm.foodPreference === foodChoice(student) &&
+                                profileForm.dontEat === (foodChoice(student) === NON_VEG_BUT ? savedDontEat(student).join(', ') : ''))
                             }
                             className="btn bg-official flex-grow-1 py-2 fw-semibold rounded-3"
                           >
@@ -1377,8 +1371,8 @@ export default function StudentDashboard() {
                         ['Department', student.department || '—'],
                         ['Room No', student.roomNo || '—'],
                         ['Blood Group', student.bloodGroup || '—'],
-                        ['Food Preference', student.foodPreference || '—'],
-                        ["Don't Eat", student.dontEat?.length ? student.dontEat.join(', ') : '—']
+                        ['Food Preference', foodChoice(student) || '—'],
+                        ["Don't Eat", dontEatList(student).join(', ') || '—']
                       ].map(([label, val]) => (
                         <div key={label} className="d-flex justify-content-between align-items-center py-2 border-bottom">
                           <span className="text-muted small">{label}</span>
@@ -1446,9 +1440,9 @@ export default function StudentDashboard() {
                       ['Room', detailStudent.roomNo || '—'],
                       ['Department', detailStudent.department || '—'],
                       ['Mobile', detailStudent.mobile || '—'],
-                      ['Food Preference', detailStudent.foodPreference || '—'],
+                      ['Food Preference', foodChoice(detailStudent) || '—'],
                       ['Email', detailStudent.email || '—'],
-                      ["Don't Eat", detailStudent.dontEat?.length ? detailStudent.dontEat.join(', ') : '—']
+                      ["Don't Eat", dontEatList(detailStudent).join(', ') || '—']
                     ].map(([label, val]) => (
                       <div key={label} className="d-flex justify-content-between align-items-center py-2 border-bottom">
                         <span className="text-muted">{label}</span>
@@ -2124,6 +2118,19 @@ export default function StudentDashboard() {
         message="Are you sure you want to delete your account and register again?"
         onConfirm={executeDeleteAndReregister}
         onCancel={() => setConfirmDelete(false)}
+      />
+
+      <ConfirmModal
+        show={suggestVeg}
+        title="Choose Veg instead?"
+        message="If you don't eat chicken, fish or egg, your food preference is Veg. Select OK to switch to Veg."
+        confirmText="OK"
+        confirmClass="bg-official"
+        onConfirm={() => {
+          setProfileForm((form) => ({ ...form, foodPreference: 'Veg', dontEat: '' }))
+          setSuggestVeg(false)
+        }}
+        onCancel={() => setSuggestVeg(false)}
       />
     </div>
   )

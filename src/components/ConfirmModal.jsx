@@ -1,4 +1,4 @@
-export default function ConfirmModal({ show, title = 'Confirm Action', message, confirmText = 'Delete', onConfirm, onCancel }) {
+export default function ConfirmModal({ show, title = 'Confirm Action', message, confirmText = 'Delete', confirmClass = 'btn-danger', onConfirm, onCancel }) {
   if (!show) return null
 
   return (
@@ -11,7 +11,7 @@ export default function ConfirmModal({ show, title = 'Confirm Action', message, 
             <button type="button" className="btn btn-light border flex-grow-1 rounded-3 fw-semibold" onClick={onCancel}>
               Cancel
             </button>
-            <button type="button" className="btn btn-danger flex-grow-1 rounded-3 fw-semibold" onClick={onConfirm}>
+            <button type="button" className={`btn ${confirmClass} flex-grow-1 rounded-3 fw-semibold`} onClick={onConfirm}>
               {confirmText}
             </button>
           </div>

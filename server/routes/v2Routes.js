@@ -13,6 +13,7 @@ import Notification from "../models/Notification.js"
 import FeePayment from "../models/FeePayment.js"
 import { sendNotification } from "../utils/notify.js"
 import { buildEmailHtml } from "../utils/emailTemplate.js"
+import { normalizeFood, countByFood } from "../utils/foodPreference.js"
 
 const router = express.Router()
 const otpStore = new Map()
@@ -514,13 +515,16 @@ router.post("/student/profile-update-request", authGuard, async (req, res) => {
 
   const { name, email, emailOtp, mobile, department, roomNo, bloodGroup, foodPreference } = req.body
   if (!name?.trim() || !mobile?.trim() || !department?.trim() || !roomNo?.trim() || !bloodGroup?.trim() || !foodPreference?.trim()) {
-    return res.status(400).json({ message: "All fields except Don't Eat are mandatory" })
+    return res.status(400).json({ message: "All fields are required" })
   }
   if (!/^\d{10}$/.test(mobile.trim())) {
     return res.status(400).json({ message: "Mobile number must be exactly 10 digits" })
   }
 
-  const changes = { ...req.body }
+  const food = normalizeFood(foodPreference, req.body.dontEat)
+  if (food.error) return res.status(400).json({ message: food.error })
+
+  const changes = { ...req.body, ...food }
   delete changes.emailOtp
   if (email && email.toLowerCase().trim() !== student.email) {
     const cleanEmail = email.toLowerCase().trim()
@@ -703,18 +707,7 @@ router.get("/student/me", authGuard, async (req, res) => {
     .select("name rollNo roomNo department mobile email hostelStatus foodPreference dontEat lastStatusChange isManager profilePhoto")
     .sort({ lastStatusChange: -1, name: 1 })
 
-  const summarize = (list) => {
-    const byFood = { Veg: 0, "No Chicken": 0, "No Fish": 0, "No Egg": 0 }
-    for (const s of list) {
-      const pref = (s.foodPreference || "").toLowerCase()
-      if (pref.includes("veg") && !pref.includes("non")) byFood.Veg += 1
-      const dont = (s.dontEat || []).map((d) => d.toLowerCase())
-      if (dont.some((d) => d.includes("chicken"))) byFood["No Chicken"] += 1
-      if (dont.some((d) => d.includes("fish"))) byFood["No Fish"] += 1
-      if (dont.some((d) => d.includes("egg"))) byFood["No Egg"] += 1
-    }
-    return { count: list.length, byFood }
-  }
+  const summarize = (list) => ({ count: list.length, byFood: countByFood(list) })
 
   const stats = {
     present: summarize(allStudents.filter((s) => s.hostelStatus === "IN")),

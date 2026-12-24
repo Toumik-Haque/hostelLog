@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 const SAMPLE_REGISTER = [
-  { room: '101', name: 'Arnab Roy', food: 'Non-veg', present: true },
+  { room: '101', name: 'Arnab Roy', food: 'Non-Veg', present: true },
   { room: '104', name: 'Priya Das', food: 'Veg', present: true },
-  { room: '107', name: 'Sourav Barman', food: 'Non-veg', present: false },
+  { room: '107', name: 'Sourav Barman', food: 'Non-Veg', present: false },
   { room: '112', name: 'Neha Sharma', food: 'Veg', present: true },
-  { room: '115', name: 'Rohit Oraon', food: 'Non-veg', present: true }
+  { room: '115', name: 'Rohit Oraon', food: 'Non-Veg', present: true }
 ]
 
 export default function HeroSection() {
@@ -76,7 +76,7 @@ export default function HeroSection() {
             </tbody>
           </table>
           <p className="lp-register-foot">
-            Meals to prepare: <strong>{veg} veg</strong> and <strong>{present.length - veg} non-veg</strong>
+            Meals to prepare: <strong>{veg} Veg</strong> and <strong>{present.length - veg} Non-Veg</strong>
           </p>
         </div>
       </div>

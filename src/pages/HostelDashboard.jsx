@@ -6,6 +6,7 @@ import NotificationBell from '../components/NotificationBell'
 import DashboardSkeleton from '../components/DashboardSkeleton'
 import ConfirmModal from '../components/ConfirmModal'
 import BrandLogo from '../components/BrandLogo'
+import { FOOD_FILTERS, countByFood, dontEatList, foodChoice, foodSummary, matchesFoodFilter } from '../utils/food'
 
 // Everything this dashboard keeps in the browser, cleared whenever the session ends
 const clearSession = () => ['hostelToken', 'hostelActiveTab', 'hostelSelectedIds'].forEach((key) => localStorage.removeItem(key))
@@ -237,20 +238,8 @@ export default function HostelDashboard() {
   if (!hostel) return <DashboardSkeleton role="hostel" tab={activeTab} />
 
   const presentStudents = students.filter((s) => s.hostelStatus === 'IN')
-  const summarizeByFood = (list) => {
-    const map = { Veg: 0, 'No Chicken': 0, 'No Fish': 0, 'No Egg': 0 }
-    for (const s of list) {
-      const pref = (s.foodPreference || '').toLowerCase()
-      if (pref.includes('veg') && !pref.includes('non')) map.Veg += 1
-      const dont = (s.dontEat || []).map((d) => d.toLowerCase())
-      if (dont.some((d) => d.includes('chicken'))) map['No Chicken'] += 1
-      if (dont.some((d) => d.includes('fish'))) map['No Fish'] += 1
-      if (dont.some((d) => d.includes('egg'))) map['No Egg'] += 1
-    }
-    return map
-  }
-  const presentByFood = summarizeByFood(presentStudents)
-  const totalByFood = summarizeByFood(students)
+  const presentByFood = countByFood(presentStudents)
+  const totalByFood = countByFood(students)
 
   return (
     <div className="min-vh-100 hl-auth-bg d-flex flex-column hl-hostel-theme">
@@ -601,13 +590,7 @@ export default function HostelDashboard() {
                       val: foodFilter,
                       set: setFoodFilter,
                       label: 'Food',
-                      options: [
-                        { value: 'veg', text: 'Veg' },
-                        { value: 'no_chicken', text: 'No Chicken' },
-                        { value: 'no_fish', text: 'No Fish' },
-                        { value: 'no_egg', text: 'No Egg' },
-                        { value: 'non_veg', text: 'Non-Veg' }
-                      ]
+                      options: FOOD_FILTERS
                     },
                     {
                       val: selectFilter,
@@ -689,15 +672,7 @@ export default function HostelDashboard() {
                         payStatus = paidForTerm >= termTotal ? 'full_paid' : paidForTerm > 0 ? 'some_due' : 'nothing_paid'
                       }
                       const matchesPayment = !paymentFilter || payStatus === paymentFilter
-                      const pref = (s.foodPreference || '').toLowerCase()
-                      const dont = (s.dontEat || []).map((d) => d.toLowerCase())
-                      const matchesFood =
-                        !foodFilter ||
-                        (foodFilter === 'veg' && pref.includes('veg') && !pref.includes('non')) ||
-                        (foodFilter === 'non_veg' && pref.includes('non')) ||
-                        (foodFilter === 'no_chicken' && dont.some((d) => d.includes('chicken'))) ||
-                        (foodFilter === 'no_fish' && dont.some((d) => d.includes('fish'))) ||
-                        (foodFilter === 'no_egg' && dont.some((d) => d.includes('egg')))
+                      const matchesFood = matchesFoodFilter(s, foodFilter)
                       const isSel = selectedIds.includes(s._id)
                       const matchesSelect = !selectFilter || (selectFilter === 'selected' ? isSel : !isSel)
                       return matchesSearch && matchesStatus && matchesFood && matchesSelect && matchesPayment
@@ -735,15 +710,11 @@ export default function HostelDashboard() {
                               <small className="text-muted d-block">
                                 {s.roomNo ? `Room ${s.roomNo} • ` : ''}{s.department ? `${s.department} • ` : ''}{s.rollNo}
                               </small>
-                              {s.dontEat?.length > 0 ? (
+                              {s.foodPreference && (
                                 <small className="text-secondary d-block mt-1" style={{ fontSize: '0.75rem' }}>
-                                  Don&apos;t Eat: <span className="fw-semibold">{s.dontEat.join(', ')}</span>
+                                  Food: <span className="fw-semibold">{foodSummary(s)}</span>
                                 </small>
-                              ) : s.foodPreference ? (
-                                <small className="text-secondary d-block mt-1" style={{ fontSize: '0.75rem' }}>
-                                  Food: <span className="fw-semibold">{s.foodPreference}</span>
-                                </small>
-                              ) : null}
+                              )}
                             </div>
                             <div
                               className="rounded-circle bg-light d-flex align-items-center justify-content-center text-secondary flex-shrink-0 overflow-hidden"
@@ -1909,8 +1880,8 @@ export default function HostelDashboard() {
                       ['Mobile', detailStudent.mobile || '—'],
                       ['Blood Group', detailStudent.bloodGroup || '—'],
                       ['Email', detailStudent.email || '—'],
-                      ['Food Preference', detailStudent.foodPreference || '—'],
-                      ["Don't Eat", detailStudent.dontEat?.length ? detailStudent.dontEat.join(', ') : '—']
+                      ['Food Preference', foodChoice(detailStudent) || '—'],
+                      ["Don't Eat", dontEatList(detailStudent).join(', ') || '—']
                     ].map(([label, val]) => (
                       <div key={label} className="d-flex justify-content-between align-items-center py-2 border-bottom">
                         <span className="text-muted">{label}</span>

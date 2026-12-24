@@ -99,6 +99,16 @@ h1, h2, h3, h4, h5, h6, .fw-bold {
   box-shadow: 0 0 0 0.2rem rgba(140, 82, 255, 0.16) !important;
 }
 
+.form-check-input:checked {
+  background-color: var(--hl-primary);
+  border-color: var(--hl-primary);
+}
+
+.form-check-input:focus {
+  border-color: var(--hl-primary);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--hl-primary) 20%, transparent);
+}
+
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
