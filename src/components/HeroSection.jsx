@@ -24,8 +24,9 @@ export default function HeroSection() {
         <div>
           <h1>The hostel register, always up to date.</h1>
           <p className="lp-hero-lead">
-            hostelLog keeps attendance, fees and hosteller records in one place for the three
-            campus hostels of Alipurduar Government Engineering and Management College.
+            hostelLog is the hostel management system for the three campus hostels of Alipurduar
+            Government Engineering and Management College (AGEMC). It keeps attendance, fees and
+            hosteller records in one place.
           </p>
           <div className="lp-actions">
             <Link to="/register" className="lp-btn lp-btn-light">Create account</Link>

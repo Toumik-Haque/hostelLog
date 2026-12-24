@@ -32,6 +32,13 @@
 
 Device notifications need `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` in the server environment. Create a pair once with `npx web-push generate-vapid-keys` in `server/`, and keep using the same pair: changing it disconnects every device until its user opens the site again.
 
+### Search Engines
+* The build writes the public pages (`/`, `/login`, `/register`) as ready HTML with their own title, description, share preview and structured data
+* `robots.txt` and `sitemap.xml` are generated, dashboards are kept out of search results, and unknown addresses return a 404 page
+* Page titles, descriptions and the site address are set in `src/seo.js`
+
+A new route also needs a line in `public/_redirects`, or the live site answers it with the 404 page.
+
 ## Tech Stack
 
 ### Frontend
