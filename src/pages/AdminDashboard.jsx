@@ -67,7 +67,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-vh-100 hl-auth-bg d-flex flex-column">
-      <nav className="sticky-top bg-white bg-opacity-75 border-bottom py-3" style={{ backdropFilter: 'blur(12px)' }}>
+      <nav className="sticky-top bg-white bg-opacity-75 border-bottom py-2 py-lg-3" style={{ backdropFilter: 'blur(12px)' }}>
         <div className="container d-flex justify-content-between align-items-center">
           <div className="d-inline-flex align-items-center gap-2" style={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
             <BrandLogo className="fs-5" />

@@ -244,6 +244,10 @@ html:has(.lp-sheet[open]) { overflow: hidden; }
 .lp-footer-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 
 @media (max-width: 991.98px) {
+  .lp { padding-top: 57px; }
+  .lp section { scroll-margin-top: 56px; }
+  .lp .lp-section-flush { scroll-margin-top: 96px; }
+  .lp-bar { min-height: 56px; }
   .lp-nav, .lp-bar-actions { display: none; }
   .lp-menu-btn { display: block; }
   .lp-hero-grid, .lp-split { grid-template-columns: minmax(0, 1fr); }

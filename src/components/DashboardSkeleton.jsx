@@ -184,7 +184,7 @@ export default function DashboardSkeleton({ role, tab }) {
     <div className={`min-vh-100 hl-auth-bg d-flex flex-column ${isHostel ? 'hl-hostel-theme' : ''}`} aria-busy="true">
       <span className="visually-hidden" role="status">Loading your dashboard</span>
 
-      <div className={`sticky-top bg-white bg-opacity-75 border-bottom hl-desktop-topbar ${isHostel ? 'py-2' : 'py-3'}`}>
+      <div className="sticky-top bg-white bg-opacity-75 border-bottom py-1 hl-desktop-topbar">
         <div className="container-fluid px-3 px-lg-4 d-flex justify-content-between align-items-center">
           <BrandLogo className="fs-5" />
           <div className="d-flex align-items-center gap-3" style={{ height: 38 }} aria-hidden="true">
@@ -219,7 +219,7 @@ export default function DashboardSkeleton({ role, tab }) {
         </div>
       </div>
 
-      <div className="d-flex d-lg-none justify-content-around align-items-center fixed-bottom bg-white border-top shadow-lg" style={{ height: isHostel ? 86 : 74, borderTopLeftRadius: '20px', borderTopRightRadius: '20px' }} aria-hidden="true">
+      <div className="d-flex d-lg-none justify-content-around align-items-center fixed-bottom bg-white border-top shadow-lg" style={{ height: isHostel ? 61 : 52 }} aria-hidden="true">
         {times(navItems, (i) => <Bone key={i} w={28} h={28} r={8} />)}
       </div>
     </div>

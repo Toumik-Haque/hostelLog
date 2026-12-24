@@ -243,7 +243,7 @@ export default function HostelDashboard() {
 
   return (
     <div className="min-vh-100 hl-auth-bg d-flex flex-column hl-hostel-theme">
-      <nav className="sticky-top bg-white bg-opacity-75 border-bottom py-2 hl-desktop-topbar" style={{ backdropFilter: 'blur(12px)' }}>
+      <nav className="sticky-top bg-white bg-opacity-75 border-bottom py-1 hl-desktop-topbar" style={{ backdropFilter: 'blur(12px)' }}>
         <div className="container-fluid px-3 px-lg-4 d-flex justify-content-between align-items-center">
           <div className="d-inline-flex align-items-center gap-2" style={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
             <BrandLogo className="fs-5" />
@@ -1812,7 +1812,7 @@ export default function HostelDashboard() {
 
           {/* Floating Pencil Action Button */}
           {activeTab === 'hostellers' && selectedIds.length > 0 && (
-            <div className="position-fixed end-0 me-3 me-md-4" style={{ bottom: '80px', zIndex: 1040 }}>
+            <div className="position-fixed end-0 me-3 me-md-4" style={{ bottom: '72px', zIndex: 1040 }}>
               {fabOpen && (
                 <div className="card hl-card p-2 mb-2 shadow-lg d-grid gap-2" style={{ minWidth: '170px' }}>
                   <button type="button" className="btn btn-sm bg-official rounded-3 fw-semibold" onClick={() => { setFabOpen(false); applyBulkToggle() }}>
@@ -1943,11 +1943,11 @@ export default function HostelDashboard() {
           )}
 
           {/* Mobile Bottom Nav */}
-          <nav className="d-flex flex-column d-lg-none fixed-bottom bg-white border-top pt-2 pb-1 shadow-lg" style={{ borderTopLeftRadius: '20px', borderTopRightRadius: '20px' }}>
+          <nav className="d-flex flex-column d-lg-none fixed-bottom bg-white border-top shadow-lg">
             <div className="d-flex justify-content-around w-100">
               <button
                 type="button"
-                className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-2 flex-fill ${activeTab === 'overview' ? 'color-official fw-semibold' : 'text-secondary'}`}
+                className={`btn btn-sm border-0 hl-tab-btn d-flex flex-column align-items-center gap-0 px-2 flex-fill ${activeTab === 'overview' ? 'color-official fw-semibold' : 'text-secondary'}`}
                 onClick={() => setActiveTab('overview')}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
@@ -1957,7 +1957,7 @@ export default function HostelDashboard() {
               </button>
               <button
                 type="button"
-                className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-2 flex-fill position-relative ${activeTab === 'requests' ? 'color-official fw-semibold' : 'text-secondary'}`}
+                className={`btn btn-sm border-0 hl-tab-btn d-flex flex-column align-items-center gap-0 px-2 flex-fill position-relative ${activeTab === 'requests' ? 'color-official fw-semibold' : 'text-secondary'}`}
                 onClick={() => setActiveTab('requests')}
               >
                 <span className="position-relative d-inline-flex">
@@ -1973,7 +1973,7 @@ export default function HostelDashboard() {
               </button>
               <button
                 type="button"
-                className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-2 flex-fill ${activeTab === 'hostellers' ? 'color-official fw-semibold' : 'text-secondary'}`}
+                className={`btn btn-sm border-0 hl-tab-btn d-flex flex-column align-items-center gap-0 px-2 flex-fill ${activeTab === 'hostellers' ? 'color-official fw-semibold' : 'text-secondary'}`}
                 onClick={() => setActiveTab('hostellers')}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
@@ -1983,7 +1983,7 @@ export default function HostelDashboard() {
               </button>
               <button
                 type="button"
-                className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-2 flex-fill position-relative ${activeTab === 'fees' ? 'color-official fw-semibold' : 'text-secondary'}`}
+                className={`btn btn-sm border-0 hl-tab-btn d-flex flex-column align-items-center gap-0 px-2 flex-fill position-relative ${activeTab === 'fees' ? 'color-official fw-semibold' : 'text-secondary'}`}
                 onClick={() => setActiveTab('fees')}
               >
                 <span className="position-relative d-inline-flex">
@@ -1999,7 +1999,7 @@ export default function HostelDashboard() {
               </button>
               <button
                 type="button"
-                className={`btn btn-sm border-0 d-flex flex-column align-items-center gap-1 px-2 flex-fill ${activeTab === 'settings' ? 'color-official fw-semibold' : 'text-secondary'}`}
+                className={`btn btn-sm border-0 hl-tab-btn d-flex flex-column align-items-center gap-0 px-2 flex-fill ${activeTab === 'settings' ? 'color-official fw-semibold' : 'text-secondary'}`}
                 onClick={() => setActiveTab('settings')}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
@@ -2009,7 +2009,7 @@ export default function HostelDashboard() {
                 <span style={{ fontSize: '0.72rem' }}>Settings</span>
               </button>
             </div>
-            <div className="text-center border-top mt-1 pt-1" style={{ fontSize: '0.68rem' }}>
+            <div className="text-center border-top" style={{ fontSize: '0.68rem', lineHeight: 1, padding: '3px 0 4px' }}>
               <span className="text-muted">Developed by </span>
               <a href="https://www.linkedin.com/in/toumik" target="_blank" rel="noreferrer" className="color-official fw-semibold text-decoration-none">
                 Toumik Haque

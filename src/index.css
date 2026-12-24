@@ -109,6 +109,15 @@ h1, h2, h3, h4, h5, h6, .fw-bold {
   box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--hl-primary) 20%, transparent);
 }
 
+/* Icon row of the dashboard's mobile bottom bar */
+.hl-tab-btn {
+  --bs-btn-padding-y: 6px;
+}
+
+.hl-hostel-theme .hl-tab-btn {
+  --bs-btn-padding-y: 3px;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
