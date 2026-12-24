@@ -438,7 +438,7 @@ export default function HostelDashboard() {
           </aside>
 
           <main className={`flex-grow-1 w-100 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0 hl-dashboard-main ${activeTab === 'settings' ? 'hl-settings-grid' : ''}`}>
-            <PushPrompt tokenKey="hostelToken" className="card hl-card flex-row px-3 py-2 mb-3" />
+            <PushPrompt tokenKey="hostelToken" className="card hl-card px-3 py-2 mb-3" />
             {activeTab === 'overview' ? (
               <>
                 <div className="card hl-card p-4 mb-4" style={{ background: 'linear-gradient(135deg, #210064 0%, #8c52ff 100%)', color: '#fff' }}>

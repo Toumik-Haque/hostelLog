@@ -388,7 +388,7 @@ export default function StudentDashboard() {
           </aside>
 
           <main className="flex-grow-1 w-100 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0 hl-dashboard-main">
-            <PushPrompt tokenKey="studentToken" className="card hl-card flex-row px-3 py-2 mb-3" />
+            <PushPrompt tokenKey="studentToken" className="card hl-card px-3 py-2 mb-3" />
 
             {activeTab === 'overview' ? (
               <>

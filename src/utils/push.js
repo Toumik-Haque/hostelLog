@@ -99,14 +99,28 @@ export const turnOnPush = async (tokenKey) => {
   return status
 }
 
-// True while the browser has not asked this person yet
-export const canAskPush = () => supported() && Notification.permission === 'default'
+// Which steps to show for allowing notifications again
+export const deviceKind = () => (isAppleMobile() ? 'apple' : /Android/.test(navigator.userAgent) ? 'android' : 'computer')
 
-// Asks for permission from the sign-in click, without holding up the sign-in.
-// If the answer comes after signing in, the dashboard's status is updated.
-export const askPushOnLogin = (tokenKey) => {
-  if (!canAskPush()) return
-  Notification.requestPermission().then(() => refresh(tokenKey)).catch(() => {})
+// Follows permission changes made in the browser's settings, so no reload is needed.
+// Not every browser announces them, so it also checks when the user comes back to the page.
+let watchedKey = null
+let seenPermission = null
+const checkPermission = () => {
+  if (Notification.permission === seenPermission) return
+  seenPermission = Notification.permission
+  refresh(watchedKey)
+}
+const watchPermission = (tokenKey) => {
+  const watching = watchedKey !== null
+  watchedKey = tokenKey
+  if (watching || !supported()) return
+  seenPermission = Notification.permission
+  window.addEventListener('focus', checkPermission)
+  document.addEventListener('visibilitychange', checkPermission)
+  navigator.permissions?.query({ name: 'notifications' })
+    .then((permission) => permission.addEventListener('change', checkPermission))
+    .catch(() => {})
 }
 
 // Call before the token is removed. Stops this browser receiving the account's notifications.
@@ -128,6 +142,7 @@ export const turnOffPush = (tokenKey) => {
 let checkedToken = null
 export const usePushStatus = (tokenKey) => {
   useEffect(() => {
+    watchPermission(tokenKey)
     const token = localStorage.getItem(tokenKey)
     if (!token || token === checkedToken) return
     checkedToken = token
