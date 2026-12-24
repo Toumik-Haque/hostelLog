@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
 import BrandLogo from '../components/BrandLogo'
+import AnnouncementCard from '../components/AnnouncementCard'
 
 export default function AdminDashboard() {
   const [hostels, setHostels] = useState([])
@@ -133,6 +134,8 @@ export default function AdminDashboard() {
             />
           </div>
         </div>
+
+        <AnnouncementCard token={token} />
 
         {/* Filter & Search Bar */}
         <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">

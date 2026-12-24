@@ -23,7 +23,11 @@
 * JWT authentication & role-based protected routes
 * Password hashing with `bcryptjs`
 * Email OTP verification for registration, email updates, and password resets
-* In-app notifications and branded HTML transactional emails via Brevo
+* In-app inbox, with a device notification (Web Push) for every new message, even when the site is closed
+* Admin announcements sent as device notifications to all users
+* Branded HTML transactional emails via Brevo
+
+Device notifications need `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` in the server environment. Create a pair once with `npx web-push generate-vapid-keys` in `server/`, and keep using the same pair: changing it disconnects every device until its user opens the site again.
 
 ## Tech Stack
 
@@ -43,7 +47,7 @@
 
 ## Live Application
 
-Frontend: https://hostellog.vercel.app
+Frontend: https://hostellog.netlify.app
 
 ## Author
 

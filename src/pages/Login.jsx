@@ -6,6 +6,7 @@ import AuthLayout, { AccountTypeSwitch } from '../components/AuthLayout'
 import EmailCodeFields from '../components/EmailCodeFields'
 import PasswordInput from '../components/PasswordInput'
 import useEmailCode from '../hooks/useEmailCode'
+import { askPushOnLogin, canAskPush } from '../utils/push'
 
 const PANELS = {
   hosteller: {
@@ -57,6 +58,7 @@ export default function Login() {
 
   const handleLogin = async (e) => {
     e.preventDefault()
+    askPushOnLogin(isHostel ? 'hostelToken' : 'studentToken')
     setError('')
     setLoading(true)
     try {
@@ -179,6 +181,7 @@ export default function Login() {
         <button type="submit" disabled={loading} className="au-btn au-btn-primary">
           {loading ? 'Signing in...' : 'Sign in'}
         </button>
+        {canAskPush() && <p className="au-hint text-center">Allow notifications to get hostel updates on this device.</p>}
       </form>
     </AuthLayout>
   )

@@ -1,9 +1,14 @@
 import { useState, useEffect, useRef } from 'react'
 import api from '../api/api'
+import PushPrompt from './PushPrompt'
 
-export default function NotificationBell({ tokenKey = 'studentToken', onNotificationClick }) {
+// Messages may contain <strong>. Everything else is shown as plain text, never run as HTML.
+const withBold = (text) => text.split(/<\/?strong>/).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))
+
+export default function Inbox({ tokenKey = 'studentToken', onNotificationClick }) {
   const [notifications, setNotifications] = useState([])
-  const [open, setOpen] = useState(false)
+  // A tapped notification opens the dashboard with ?inbox=1
+  const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).has('inbox'))
   const ref = useRef(null)
 
   const fetchNotifications = async () => {
@@ -23,6 +28,19 @@ export default function NotificationBell({ tokenKey = 'studentToken', onNotifica
     fetchNotifications()
     const interval = setInterval(fetchNotifications, 15000)
     return () => clearInterval(interval)
+  }, [tokenKey])
+
+  useEffect(() => {
+    // Drop ?inbox=1 so a reload doesn't open the inbox again
+    if (new URLSearchParams(window.location.search).has('inbox')) {
+      window.history.replaceState(window.history.state, '', window.location.pathname)
+    }
+    const onMessage = (e) => {
+      if (e.data?.type === 'inbox-open') setOpen(true)
+      if (e.data?.type?.startsWith('inbox-')) fetchNotifications()
+    }
+    navigator.serviceWorker?.addEventListener('message', onMessage)
+    return () => navigator.serviceWorker?.removeEventListener('message', onMessage)
   }, [tokenKey])
 
   useEffect(() => {
@@ -82,10 +100,11 @@ export default function NotificationBell({ tokenKey = 'studentToken', onNotifica
         className="btn btn-link text-dark border-0 p-1 position-relative d-inline-flex align-items-center justify-content-center text-decoration-none"
         style={{ height: '38px' }}
         onClick={() => setOpen((o) => !o)}
-        aria-label="Notifications"
+        aria-label={unreadCount ? `Inbox, ${unreadCount} unread` : 'Inbox'}
+        aria-expanded={open}
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2M8 1.918l-.797.161A4 4 0 0 0 4 6c0 .628-.134 2.197-.459 3.742-.16.767-.376 1.566-.663 2.258h10.244c-.287-.692-.502-1.49-.663-2.258C12.134 8.197 12 6.628 12 6a4 4 0 0 0-3.203-3.92zM14.22 12c.223.447.481.801.78 1H1c.299-.199.557-.553.78-1C2.68 10.2 3 6.88 3 6c0-2.42 1.72-4.44 4.005-4.901a1 1 0 1 1 1.99 0A5 5 0 0 1 13 6c0 .88.32 4.2 1.22 6"/>
+          <path d="M4.98 4a.5.5 0 0 0-.39.188L1.54 8H6a.5.5 0 0 1 .5.5 1.5 1.5 0 1 0 3 0A.5.5 0 0 1 10 8h4.46l-3.05-3.812A.5.5 0 0 0 11.02 4zm-1.17-.437A1.5 1.5 0 0 1 4.98 3h6.04a1.5 1.5 0 0 1 1.17.563l3.7 4.625a.5.5 0 0 1 .106.374l-.39 3.124A1.5 1.5 0 0 1 14.117 13H1.883a1.5 1.5 0 0 1-1.489-1.314l-.39-3.124a.5.5 0 0 1 .106-.374z"/>
         </svg>
         {unreadCount > 0 && (
           <span
@@ -98,18 +117,19 @@ export default function NotificationBell({ tokenKey = 'studentToken', onNotifica
       </button>
 
       {open && (
-        <div className="card hl-card position-absolute end-0 mt-2 p-0 overflow-hidden" style={{ width: '300px', zIndex: 1050, maxHeight: '360px' }}>
+        <div className="card hl-card position-absolute end-0 mt-2 p-0 overflow-hidden" style={{ width: '300px', zIndex: 1050, maxHeight: '440px' }}>
           <div className="d-flex align-items-center justify-content-between px-3 py-2 border-bottom bg-light">
-            <span className="fw-bold small">Notifications</span>
+            <span className="fw-bold small">Inbox</span>
             {unreadCount > 0 && (
               <button type="button" className="btn btn-link btn-sm p-0 text-decoration-none color-official" onClick={markAllRead}>
                 Mark all read
               </button>
             )}
           </div>
+          <PushPrompt tokenKey={tokenKey} className="border-bottom px-3 py-2" />
           <div className="overflow-auto" style={{ maxHeight: '300px' }}>
             {notifications.length === 0 ? (
-              <div className="p-4 text-center text-muted small">No notifications yet</div>
+              <div className="p-4 text-center text-muted small">Your inbox is empty</div>
             ) : (
               notifications.map((n) => (
                 <div
@@ -135,7 +155,7 @@ export default function NotificationBell({ tokenKey = 'studentToken', onNotifica
                         type="button"
                         className="btn btn-sm p-0 border-0 text-danger opacity-75"
                         onClick={(e) => deleteOne(e, n._id)}
-                        aria-label="Delete notification"
+                        aria-label="Delete message"
                         title="Delete"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
@@ -145,7 +165,7 @@ export default function NotificationBell({ tokenKey = 'studentToken', onNotifica
                       </button>
                     ) : null}
                   </div>
-                  <div className="text-muted small mt-1" dangerouslySetInnerHTML={{ __html: n.message }} />
+                  <div className="text-muted small mt-1">{withBold(n.message)}</div>
                 </div>
               ))
             )}

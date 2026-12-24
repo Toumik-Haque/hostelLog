@@ -2,16 +2,21 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
-import NotificationBell from '../components/NotificationBell'
+import Inbox from '../components/Inbox'
+import PushPrompt from '../components/PushPrompt'
 import DashboardSkeleton from '../components/DashboardSkeleton'
 import PhotoCropModal from '../components/PhotoCropModal'
 import ConfirmModal from '../components/ConfirmModal'
 import ModernSelect from '../components/ModernSelect'
 import BrandLogo from '../components/BrandLogo'
 import { DONT_EAT_ITEMS, FOOD_FILTERS, FOOD_OPTIONS, NON_VEG_BUT, dontEatList, foodChoice, foodSummary, matchesFoodFilter, savedDontEat } from '../utils/food'
+import { turnOffPush } from '../utils/push'
 
 // Everything this dashboard keeps in the browser, cleared whenever the session ends
-const clearSession = () => ['studentToken', 'studentActiveTab', 'managerSelectedIds'].forEach((key) => localStorage.removeItem(key))
+const clearSession = () => {
+  turnOffPush('studentToken')
+  for (const key of ['studentToken', 'studentActiveTab', 'managerSelectedIds']) localStorage.removeItem(key)
+}
 
 export default function StudentDashboard() {
   const [data, setData] = useState(null)
@@ -228,7 +233,7 @@ export default function StudentDashboard() {
             <BrandLogo className="fs-5" />
           </div>
           <div className="d-flex align-items-center gap-2">
-            <NotificationBell
+            <Inbox
               tokenKey="studentToken"
               onNotificationClick={async (n) => {
                 if (n.meta?.profileRequestId && student.isManager) {
@@ -288,6 +293,7 @@ export default function StudentDashboard() {
                 </div>
               )}
 
+              <PushPrompt tokenKey="studentToken" className="border rounded-3 px-3 py-2 mb-3" />
               <button className="btn btn-light border w-100" onClick={logout}>Logout</button>
             </div>
           </div>
@@ -366,6 +372,7 @@ export default function StudentDashboard() {
           </aside>
 
           <main className="flex-grow-1 w-100 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0 hl-dashboard-main">
+            <PushPrompt tokenKey="studentToken" className="card hl-card flex-row px-3 py-2 mb-3" />
 
             {activeTab === 'overview' ? (
               <>

@@ -111,11 +111,20 @@ h1, h2, h3, h4, h5, h6, .fw-bold {
 
 /* Icon row of the dashboard's mobile bottom bar */
 .hl-tab-btn {
-  --bs-btn-padding-y: 6px;
+  --bs-btn-padding-y: 8px;
 }
 
 .hl-hostel-theme .hl-tab-btn {
-  --bs-btn-padding-y: 3px;
+  --bs-btn-padding-y: 5px;
+}
+
+.hl-push-prompt {
+  line-height: 1.4;
+}
+
+/* Settings lays its cards out in columns; the prompt spans them all */
+.hl-dashboard-main > .hl-push-prompt {
+  grid-column: 1 / -1;
 }
 
 .no-scrollbar {

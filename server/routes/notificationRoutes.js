@@ -3,6 +3,9 @@ import jwt from "jsonwebtoken"
 import Notification from "../models/Notification.js"
 import UserPending from "../models/UserPending.js"
 import ProfileUpdateRequest from "../models/ProfileUpdateRequest.js"
+import PushSubscription from "../models/PushSubscription.js"
+import { joinRequestNotification } from "../utils/notify.js"
+import { isPushEndpoint, pushPublicKey } from "../utils/push.js"
 
 const router = express.Router()
 
@@ -34,14 +37,7 @@ router.get("/", extractRecipient, async (req, res) => {
       for (const p of pendingUsers) {
         const exists = await Notification.findOne({ recipientType: "hostel", recipientId: req.recipientId, "meta.joinRequestId": p._id })
         if (!exists) {
-          await Notification.create({
-            recipientType: "hostel",
-            recipientId: req.recipientId,
-            title: `Join Request: ${p.name}`,
-            message: `${p.name} (${p.rollNo}) requested to join your hostel. Click to review.`,
-            type: "info",
-            meta: { joinRequestId: p._id }
-          })
+          await Notification.create(joinRequestNotification(p))
         }
       }
     }
@@ -51,6 +47,43 @@ router.get("/", extractRecipient, async (req, res) => {
       recipientId: req.recipientId
     }).sort({ createdAt: -1 }).limit(30)
     res.json(notifications)
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
+
+// Device notifications: null key means the server has no push keys set up
+router.get("/push/key", extractRecipient, (req, res) => {
+  res.json({ publicKey: pushPublicKey() })
+})
+
+router.post("/push/subscribe", extractRecipient, async (req, res) => {
+  try {
+    const { endpoint, keys } = req.body?.subscription || {}
+    if (typeof endpoint !== "string" || !isPushEndpoint(endpoint) || typeof keys?.p256dh !== "string" || typeof keys?.auth !== "string") {
+      return res.status(400).json({ message: "Invalid subscription" })
+    }
+    if (await PushSubscription.findOne({ endpoint, expiredAt: { $ne: null } })) {
+      return res.status(410).json({ message: "Subscription expired" })
+    }
+    // Same browser, new account: the device now belongs to whoever is signed in
+    await PushSubscription.findOneAndUpdate(
+      { endpoint, recipientType: req.recipientType },
+      { $set: { recipientId: req.recipientId, keys: { p256dh: keys.p256dh, auth: keys.auth } } },
+      { upsert: true }
+    )
+    res.json({ message: "Notifications turned on" })
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
+
+router.post("/push/unsubscribe", extractRecipient, async (req, res) => {
+  try {
+    const endpoint = req.body?.endpoint
+    if (typeof endpoint !== "string") return res.status(400).json({ message: "Endpoint is required" })
+    await PushSubscription.deleteOne({ endpoint, recipientType: req.recipientType, recipientId: req.recipientId })
+    res.json({ message: "Notifications turned off" })
   } catch (err) {
     res.status(500).json({ message: err.message })
   }

@@ -2,14 +2,19 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
-import NotificationBell from '../components/NotificationBell'
+import Inbox from '../components/Inbox'
+import PushPrompt from '../components/PushPrompt'
 import DashboardSkeleton from '../components/DashboardSkeleton'
 import ConfirmModal from '../components/ConfirmModal'
 import BrandLogo from '../components/BrandLogo'
 import { FOOD_FILTERS, countByFood, dontEatList, foodChoice, foodSummary, matchesFoodFilter } from '../utils/food'
+import { turnOffPush } from '../utils/push'
 
 // Everything this dashboard keeps in the browser, cleared whenever the session ends
-const clearSession = () => ['hostelToken', 'hostelActiveTab', 'hostelSelectedIds'].forEach((key) => localStorage.removeItem(key))
+const clearSession = () => {
+  turnOffPush('hostelToken')
+  for (const key of ['hostelToken', 'hostelActiveTab', 'hostelSelectedIds']) localStorage.removeItem(key)
+}
 
 export default function HostelDashboard() {
   const [hostel, setHostel] = useState(null)
@@ -249,7 +254,7 @@ export default function HostelDashboard() {
             <BrandLogo className="fs-5" />
           </div>
           <div className="d-flex align-items-center gap-2">
-            <NotificationBell
+            <Inbox
               tokenKey="hostelToken"
               onNotificationClick={async (n) => {
                 if (n.meta?.profileRequestId) {
@@ -313,6 +318,7 @@ export default function HostelDashboard() {
                 </div>
               )}
 
+              <PushPrompt tokenKey="hostelToken" className="border rounded-3 px-3 py-2 mb-3" />
               <button className="btn btn-light border w-100" onClick={logout}>Logout</button>
             </div>
           </div>
@@ -406,6 +412,7 @@ export default function HostelDashboard() {
           </aside>
 
           <main className={`flex-grow-1 w-100 min-w-0 overflow-x-hidden p-3 p-md-4 pb-5 mb-5 mb-lg-0 hl-dashboard-main ${activeTab === 'settings' ? 'hl-settings-grid' : ''}`}>
+            <PushPrompt tokenKey="hostelToken" className="card hl-card flex-row px-3 py-2 mb-3" />
             {activeTab === 'overview' ? (
               <>
                 <div className="card hl-card p-4 mb-4" style={{ background: 'linear-gradient(135deg, #210064 0%, #8c52ff 100%)', color: '#fff' }}>

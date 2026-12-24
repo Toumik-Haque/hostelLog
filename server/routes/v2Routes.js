@@ -11,7 +11,8 @@ import SiteSetting from "../models/SiteSetting.js"
 import ProfileUpdateRequest from "../models/ProfileUpdateRequest.js"
 import Notification from "../models/Notification.js"
 import FeePayment from "../models/FeePayment.js"
-import { sendNotification } from "../utils/notify.js"
+import { joinRequestNotification, sendNotification } from "../utils/notify.js"
+import { countDevices, movePushDevices, pushPublicKey, pushToEveryone, removePushDevices } from "../utils/push.js"
 import { buildEmailHtml } from "../utils/emailTemplate.js"
 import { normalizeFood, countByFood } from "../utils/foodPreference.js"
 
@@ -142,6 +143,7 @@ router.post("/auth/register-hosteller", async (req, res) => {
     const pending = await UserPending.create({
       name, email: cleanEmail, rollNo: rollNo.trim(), hostelLogId: hostel.hostelLogId, hostelId: hostel._id, password: hashedPassword, status: "inactive"
     })
+    await sendNotification(joinRequestNotification(pending))
 
     const token = jwt.sign({ role: "student", id: pending._id, isPending: true }, process.env.JWT_SECRET, { expiresIn: "7d" })
     res.status(201).json({ token, status: "inactive" })
@@ -466,6 +468,7 @@ router.post("/hostel/resend-request", authGuard, async (req, res) => {
 
 router.delete("/hostel/delete-pending", authGuard, async (req, res) => {
   await HostelPending.findByIdAndDelete(req.auth.hostelId)
+  await removePushDevices("hostel", req.auth.hostelId)
   res.json({ message: "Account deleted" })
 })
 
@@ -487,6 +490,7 @@ router.post("/hostel/students/:id/approve", authGuard, async (req, res) => {
     name: pending.name, email: pending.email, rollNo: pending.rollNo, hostelId: pending.hostelId, hostelLogId: pending.hostelLogId, password: pending.password, status: "active", registered: true, hostelStatus: "OUT"
   })
   await UserPending.findByIdAndDelete(pending._id)
+  await movePushDevices("student", pending._id, student._id)
 
   await sendNotification({
     recipientType: "student", recipientId: student._id, email: student.email,
@@ -657,6 +661,7 @@ router.post("/hostel/profile-requests/:id/decline", authGuard, async (req, res) 
 router.delete("/hostel/students/:id", authGuard, async (req, res) => {
   const deleted = await User.findOneAndDelete({ _id: req.params.id, hostelId: req.auth.hostelId })
   if (!deleted) return res.status(404).json({ message: "Student not found" })
+  await removePushDevices("student", deleted._id)
   res.json({ message: "Student deleted" })
 })
 
@@ -747,12 +752,18 @@ router.post("/student/fee-payments", authGuard, async (req, res) => {
 })
 
 router.post("/student/resend-request", authGuard, async (req, res) => {
-  await UserPending.findByIdAndUpdate(req.auth.id, { status: "inactive" })
+  const pending = await UserPending.findOneAndUpdate({ _id: req.auth.id, status: "declined" }, { status: "inactive" }, { new: true })
+  if (pending) {
+    // Replace the old request in the hostel's inbox so the new one shows as unread
+    await Notification.deleteMany({ recipientType: "hostel", "meta.joinRequestId": pending._id })
+    await sendNotification(joinRequestNotification(pending))
+  }
   res.json({ message: "Request sent to hostel" })
 })
 
 router.delete("/student/delete-pending", authGuard, async (req, res) => {
   await UserPending.findByIdAndDelete(req.auth.id)
+  await removePushDevices("student", req.auth.id)
   res.json({ message: "Account deleted" })
 })
 
@@ -842,6 +853,7 @@ router.post("/admin/hostels/:id/approve", authGuard, async (req, res) => {
     name: pending.name, email: pending.email, password: pending.password, hostelLogId, status: "active"
   })
   await HostelPending.findByIdAndDelete(pending._id)
+  await movePushDevices("hostel", pending._id, hostel._id)
 
   await sendNotification({
     recipientType: "hostel", recipientId: hostel._id, email: hostel.email,
@@ -860,6 +872,32 @@ router.post("/admin/hostels/:id/decline", authGuard, async (req, res) => {
     title: "Hostel Registration Declined", message: `Your registration for "${pending.name}" was declined.`, type: "declined"
   })
   res.json({ message: "Hostel declined" })
+})
+
+// 9. Developer Admin: announcement to every device. Push only, never saved to an inbox
+router.get("/admin/announcement", authGuard, async (req, res) => {
+  if (req.auth.role !== "superadmin") return res.status(403).json({ message: "Forbidden" })
+  try {
+    res.json({ ready: Boolean(pushPublicKey()), devices: await countDevices() })
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
+
+router.post("/admin/announcement", authGuard, async (req, res) => {
+  if (req.auth.role !== "superadmin") return res.status(403).json({ message: "Forbidden" })
+  const title = String(req.body?.title || "").trim()
+  const message = String(req.body?.message || "").trim()
+  if (!title || !message) return res.status(400).json({ message: "Title and message are required" })
+  if (title.length > 60 || message.length > 240) {
+    return res.status(400).json({ message: "Keep the title within 60 characters and the message within 240" })
+  }
+  if (!pushPublicKey()) return res.status(503).json({ message: "Notifications are not set up on the server" })
+  try {
+    res.json(await pushToEveryone({ title, message }))
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
 })
 
 // 0. Site Status (Under Construction) & Contact
