@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+import { hidePassword } from "../utils/hidePassword.js"
 
 const userPendingSchema = new mongoose.Schema(
   {
@@ -10,7 +11,7 @@ const userPendingSchema = new mongoose.Schema(
     password: { type: String, required: true },
     status: { type: String, enum: ["inactive", "declined"], default: "inactive" }
   },
-  { timestamps: true }
+  { timestamps: true, toJSON: hidePassword }
 )
 
 export default mongoose.model("UserPending", userPendingSchema, "users-pending")

@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+import { hidePassword } from "../utils/hidePassword.js"
 
 const adminSchema = new mongoose.Schema({
 
@@ -13,6 +14,6 @@ const adminSchema = new mongoose.Schema({
     required: true
   }
 
-})
+}, { toJSON: hidePassword })
 
 export default mongoose.model('Admin', adminSchema)

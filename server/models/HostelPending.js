@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+import { hidePassword } from "../utils/hidePassword.js"
 
 const hostelPendingSchema = new mongoose.Schema(
   {
@@ -7,7 +8,7 @@ const hostelPendingSchema = new mongoose.Schema(
     password: { type: String, required: true },
     status: { type: String, enum: ["inactive", "declined"], default: "inactive" }
   },
-  { timestamps: true }
+  { timestamps: true, toJSON: hidePassword }
 )
 
 export default mongoose.model("HostelPending", hostelPendingSchema, "hostels-pending")

@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+import { hidePassword } from "../utils/hidePassword.js"
 
 const hostelSchema = new mongoose.Schema(
   {
@@ -67,7 +68,7 @@ const hostelSchema = new mongoose.Schema(
     ]
   },
   {
-    timestamps: true
+    timestamps: true, toJSON: hidePassword
   }
 )
 

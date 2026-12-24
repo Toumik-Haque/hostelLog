@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+import { hidePassword } from "../utils/hidePassword.js"
 
 const userSchema = new mongoose.Schema(
     {
@@ -89,7 +90,7 @@ const userSchema = new mongoose.Schema(
 
     },
     {
-        timestamps: true
+        timestamps: true, toJSON: hidePassword
     }
 )
 
