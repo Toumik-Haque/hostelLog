@@ -12,6 +12,7 @@ import ConfirmModal from '../components/ConfirmModal'
 import BrandLogo from '../components/BrandLogo'
 import ChangePasswordModal from '../components/ChangePasswordModal'
 import { FOOD_FILTERS, dontEatList, foodChoice, foodSummary, matchesFoodFilter } from '../utils/food'
+import { passoutYearFilters } from '../utils/passout'
 import { turnOffPush } from '../utils/push'
 import useLive from '../utils/live'
 import { scrollToTop } from '../utils/scroll'
@@ -35,6 +36,7 @@ export default function HostelDashboard() {
   const [statusFilter, setStatusFilter] = useState('')
   const [paymentFilter, setPaymentFilter] = useState('')
   const [foodFilter, setFoodFilter] = useState('')
+  const [passoutFilter, setPassoutFilter] = useState('')
   const [selectFilter, setSelectFilter] = useState('')
   const [detailStudent, setDetailStudent] = useState(null)
   const [previewPhoto, setPreviewPhoto] = useState(null)
@@ -260,9 +262,10 @@ export default function HostelDashboard() {
       }
       const matchesPayment = !paymentFilter || payStatus === paymentFilter
       const matchesFood = matchesFoodFilter(s, foodFilter)
+      const matchesPassout = !passoutFilter || s.passoutYear === passoutFilter
       const isSel = selectedIds.includes(s._id)
       const matchesSelect = !selectFilter || (selectFilter === 'selected' ? isSel : !isSel)
-      return matchesSearch && matchesStatus && matchesFood && matchesSelect && matchesPayment
+      return matchesSearch && matchesStatus && matchesFood && matchesPassout && matchesSelect && matchesPayment
     })
 
   return (
@@ -510,6 +513,7 @@ export default function HostelDashboard() {
                     setStatusFilter('')
                     setFoodFilter('')
                     setPaymentFilter('')
+                    setPassoutFilter('')
                     setSelectFilter('')
                   }}
                   filters={[
@@ -537,6 +541,12 @@ export default function HostelDashboard() {
                         { value: 'some_due', text: 'Having due' },
                         { value: 'nothing_paid', text: 'Nothing paid' }
                       ]
+                    },
+                    {
+                      label: 'Passout Year',
+                      val: passoutFilter,
+                      set: setPassoutFilter,
+                      options: passoutYearFilters(students)
                     },
                     {
                       val: selectFilter,
@@ -597,7 +607,7 @@ export default function HostelDashboard() {
                               style={{
                                 width: '42px',
                                 height: '42px',
-                                cursor: s.profilePhoto ? 'pointer' : 'default',
+                                cursor: 'pointer',
                                 border: `3px solid ${(() => {
                                   const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
                                   if (!lastTerm) return '#198754'
@@ -608,7 +618,7 @@ export default function HostelDashboard() {
                                   return paidForTerm >= termTotal ? '#198754' : paidForTerm > 0 ? '#0d6efd' : '#dc3545'
                                 })()}`
                               }}
-                              onClick={() => s.profilePhoto && setPreviewPhoto({ url: s.profilePhoto, name: s.name, student: s })}
+                              onClick={() => setPreviewPhoto({ url: s.profilePhoto || '', name: s.name, student: s })}
                             >
                               {s.profilePhoto ? (
                                 <img src={s.profilePhoto} alt={s.name} className="w-100 h-100 object-fit-cover" />
@@ -1589,6 +1599,7 @@ export default function HostelDashboard() {
                     {[
                       ['Room', detailStudent.roomNo || '—'],
                       ['Department', detailStudent.department || '—'],
+                      ['Passout Year', detailStudent.passoutYear || '—'],
                       ['Mobile', detailStudent.mobile || '—'],
                       ['Email', detailStudent.email || '—'],
                       ['Blood Group', detailStudent.bloodGroup || '—'],
@@ -1740,12 +1751,24 @@ export default function HostelDashboard() {
             <div className="bg-transparent border-0 text-center w-100" style={{ pointerEvents: 'auto' }}>
               {previewPhoto.student ? (
                 <div className="mx-auto overflow-hidden rounded-4 shadow-lg" style={{ width: '85%', maxWidth: '340px' }}>
-                  <img
-                    src={previewPhoto.url}
-                    alt={previewPhoto.name}
-                    className="img-fluid d-block w-100"
-                    style={{ aspectRatio: '1 / 1', objectFit: 'cover' }}
-                  />
+                  {previewPhoto.url ? (
+                    <img
+                      src={previewPhoto.url}
+                      alt={previewPhoto.name}
+                      className="img-fluid d-block w-100"
+                      style={{ aspectRatio: '1 / 1', objectFit: 'cover' }}
+                    />
+                  ) : (
+                    <div
+                      className="d-flex align-items-center justify-content-center w-100 bg-light text-secondary"
+                      style={{ aspectRatio: '1 / 1' }}
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                        <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
+                      </svg>
+                    </div>
+                  )}
                   <div className="d-flex align-items-center justify-content-around bg-white py-2 w-100 border-top">
                     {previewPhoto.student.mobile && (
                       <a

@@ -14,6 +14,7 @@ import ModernSelect from '../components/ModernSelect'
 import BrandLogo from '../components/BrandLogo'
 import ChangePasswordModal from '../components/ChangePasswordModal'
 import { DONT_EAT_ITEMS, FOOD_FILTERS, FOOD_OPTIONS, NON_VEG_BUT, dontEatList, foodChoice, foodSummary, matchesFoodFilter, savedDontEat } from '../utils/food'
+import { passoutYearOptions } from '../utils/passout'
 import { turnOffPush } from '../utils/push'
 import useLive from '../utils/live'
 import { scrollToTop } from '../utils/scroll'
@@ -45,7 +46,7 @@ export default function StudentDashboard() {
   const [selectedFeeKeys, setSelectedFeeKeys] = useState([])
   const [uploadingProof, setUploadingProof] = useState(false)
   const [verifyProofModal, setVerifyProofModal] = useState(null)
-  const [profileForm, setProfileForm] = useState({ name: '', email: '', emailOtp: '', mobile: '', department: '', roomNo: '', bloodGroup: '', foodPreference: '', dontEat: '' })
+  const [profileForm, setProfileForm] = useState({ name: '', email: '', emailOtp: '', mobile: '', department: '', passoutYear: '', roomNo: '', bloodGroup: '', foodPreference: '', dontEat: '' })
   const [emailOtpSent, setEmailOtpSent] = useState(false)
   const [sendingReq, setSendingReq] = useState(false)
 
@@ -210,6 +211,7 @@ export default function StudentDashboard() {
     student.name?.trim() &&
     student.mobile?.trim() &&
     student.department?.trim() &&
+    student.passoutYear &&
     student.roomNo?.trim() &&
     student.bloodGroup?.trim() &&
     student.foodPreference?.trim()
@@ -510,7 +512,7 @@ export default function StudentDashboard() {
                               style={{
                                 width: '42px',
                                 height: '42px',
-                                cursor: h.profilePhoto ? 'pointer' : 'default',
+                                cursor: 'pointer',
                                 border: `3px solid ${(() => {
                                   const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
                                   if (!lastTerm) return '#198754'
@@ -521,7 +523,7 @@ export default function StudentDashboard() {
                                   return paidForTerm >= termTotal ? '#198754' : paidForTerm > 0 ? '#0d6efd' : '#dc3545'
                                 })()}`
                               }}
-                              onClick={() => h.profilePhoto && setPreviewPhoto({ url: h.profilePhoto, name: h.name, student: h })}
+                              onClick={() => setPreviewPhoto({ url: h.profilePhoto || '', name: h.name, student: h })}
                             >
                               {h.profilePhoto ? (
                                 <img src={h.profilePhoto} alt={h.name} className="w-100 h-100 object-fit-cover" />
@@ -1043,6 +1045,7 @@ export default function StudentDashboard() {
                             emailOtp: '',
                             mobile: student.mobile || '',
                             department: student.department || '',
+                            passoutYear: student.passoutYear || '',
                             roomNo: student.roomNo || '',
                             bloodGroup: student.bloodGroup || '',
                             foodPreference: foodChoice(student),
@@ -1117,6 +1120,15 @@ export default function StudentDashboard() {
                         <div className="col-sm-6">
                           <label className="form-label small fw-semibold text-secondary">Department</label>
                           <input className="form-control" required value={profileForm.department} onChange={(e) => setProfileForm({ ...profileForm, department: e.target.value })} />
+                        </div>
+                        <div className="col-sm-6">
+                          <label className="form-label small fw-semibold text-secondary">Passout Year</label>
+                          <ModernSelect
+                            value={profileForm.passoutYear}
+                            onChange={(val) => setProfileForm({ ...profileForm, passoutYear: val })}
+                            placeholder={profileForm.passoutYear ? String(profileForm.passoutYear) : 'Select Passout Year'}
+                            options={passoutYearOptions()}
+                          />
                         </div>
                         <div className="col-sm-6">
                           <label className="form-label small fw-semibold text-secondary">Room No</label>
@@ -1194,6 +1206,7 @@ export default function StudentDashboard() {
                                 profileForm.email.toLowerCase().trim() === (student.email || '') &&
                                 profileForm.mobile.trim() === (student.mobile || '') &&
                                 profileForm.department.trim() === (student.department || '') &&
+                                profileForm.passoutYear === (student.passoutYear || '') &&
                                 profileForm.roomNo.trim() === (student.roomNo || '') &&
                                 profileForm.bloodGroup.trim() === (student.bloodGroup || '') &&
                                 profileForm.foodPreference === foodChoice(student) &&
@@ -1217,6 +1230,7 @@ export default function StudentDashboard() {
                         ['Email', student.email],
                         ['Mobile', student.mobile || '—'],
                         ['Department', student.department || '—'],
+                        ['Passout Year', student.passoutYear || '—'],
                         ['Room No', student.roomNo || '—'],
                         ['Blood Group', student.bloodGroup || '—'],
                         ['Food Preference', foodChoice(student) || '—'],
@@ -1287,6 +1301,7 @@ export default function StudentDashboard() {
                     {[
                       ['Room', detailStudent.roomNo || '—'],
                       ['Department', detailStudent.department || '—'],
+                      ['Passout Year', detailStudent.passoutYear || '—'],
                       ['Mobile', detailStudent.mobile || '—'],
                       ['Email', detailStudent.email || '—'],
                       ['Food Preference', foodChoice(detailStudent) || '—'],

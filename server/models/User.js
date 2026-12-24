@@ -21,6 +21,8 @@ const userSchema = new mongoose.Schema(
 
         department: String,
 
+        passoutYear: Number,
+
         roomNo: String,
 
         foodPreference: String,

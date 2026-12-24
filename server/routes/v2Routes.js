@@ -15,6 +15,7 @@ import { joinRequestNotification, sendNotification } from "../utils/notify.js"
 import { countDevices, pushPublicKey, pushToEveryone, removePushDevices } from "../utils/push.js"
 import { buildEmailHtml } from "../utils/emailTemplate.js"
 import { normalizeFood, countByFood } from "../utils/foodPreference.js"
+import { normalizePassoutYear } from "../utils/passoutYear.js"
 
 const router = express.Router()
 const otpStore = new Map()
@@ -554,7 +555,10 @@ router.post("/student/profile-update-request", authGuard, async (req, res) => {
   const food = normalizeFood(foodPreference, req.body.dontEat)
   if (food.error) return res.status(400).json({ message: food.error })
 
-  const changes = { ...req.body, ...food }
+  const passout = normalizePassoutYear(req.body.passoutYear, student.passoutYear)
+  if (passout.error) return res.status(400).json({ message: passout.error })
+
+  const changes = { ...req.body, ...food, ...passout }
   delete changes.emailOtp
   if (email && email.toLowerCase().trim() !== student.email) {
     const cleanEmail = email.toLowerCase().trim()
@@ -617,7 +621,7 @@ router.get("/hostel/profile-requests/:id", authGuard, async (req, res) => {
   if (!hostelId) return res.status(403).json({ message: "Forbidden" })
   const reqDoc = await ProfileUpdateRequest.findOne({ _id: req.params.id, hostelId }).lean()
   if (!reqDoc) return res.status(404).json({ message: "Request not found" })
-  const current = await User.findById(reqDoc.studentId).select("name email mobile department roomNo bloodGroup foodPreference dontEat").lean()
+  const current = await User.findById(reqDoc.studentId).select("name email mobile department passoutYear roomNo bloodGroup foodPreference dontEat").lean()
   res.json({ ...reqDoc, current: current || {} })
 })
 
@@ -628,7 +632,7 @@ router.post("/hostel/profile-requests/:id/approve", authGuard, async (req, res) 
   if (!reqDoc) return res.status(404).json({ message: "Request not found" })
   if (reqDoc.status !== "pending") return res.status(400).json({ message: "Request already processed" })
 
-  const allowed = ["name", "email", "mobile", "department", "roomNo", "bloodGroup", "foodPreference", "dontEat"]
+  const allowed = ["name", "email", "mobile", "department", "passoutYear", "roomNo", "bloodGroup", "foodPreference", "dontEat"]
   const update = {}
   for (const k of allowed) {
     if (reqDoc.changes?.[k] !== undefined) update[k] = reqDoc.changes[k]
@@ -735,7 +739,7 @@ router.get("/student/me", authGuard, async (req, res) => {
   if (!student) return res.status(404).json({ message: "Student not found" })
   const hostel = await Hostel.findById(student.hostelId).select("name email phone address hostelLogId roomStart roomEnd feeTerms paymentSettings")
   const allStudents = await User.find({ hostelId: student.hostelId, status: "active" })
-    .select("name rollNo roomNo department mobile email hostelStatus foodPreference dontEat lastStatusChange isManager profilePhoto")
+    .select("name rollNo roomNo department passoutYear mobile email hostelStatus foodPreference dontEat lastStatusChange isManager profilePhoto")
     .sort({ lastStatusChange: -1, name: 1 })
 
   const summarize = (list) => ({ count: list.length, byFood: countByFood(list) })
