@@ -7,6 +7,10 @@ import PageLoader from '../components/PageLoader'
 import PhotoCropModal from '../components/PhotoCropModal'
 import ConfirmModal from '../components/ConfirmModal'
 import ModernSelect from '../components/ModernSelect'
+import BrandLogo from '../components/BrandLogo'
+
+// Everything this dashboard keeps in the browser, cleared whenever the session ends
+const clearSession = () => ['studentToken', 'studentActiveTab', 'managerSelectedIds'].forEach((key) => localStorage.removeItem(key))
 
 export default function StudentDashboard() {
   const [data, setData] = useState(null)
@@ -156,7 +160,7 @@ export default function StudentDashboard() {
       const res = await api.get('/v2/student/me', { headers: { Authorization: `Bearer ${token}` } })
       setData(res.data)
     } catch {
-      localStorage.removeItem('studentToken')
+      clearSession()
       navigate('/login?type=hosteller', { replace: true })
     }
   }
@@ -167,7 +171,7 @@ export default function StudentDashboard() {
   }, [])
 
   const logout = () => {
-    localStorage.removeItem('studentToken')
+    clearSession()
     navigate('/login?type=hosteller', { replace: true })
   }
 
@@ -184,7 +188,7 @@ export default function StudentDashboard() {
   const executeDeleteAndReregister = async () => {
     setConfirmDelete(false)
     await api.delete('/v2/student/delete-pending', { headers: { Authorization: `Bearer ${token}` } })
-    localStorage.removeItem('studentToken')
+    clearSession()
     navigate('/register', { replace: true })
   }
 
@@ -219,10 +223,7 @@ export default function StudentDashboard() {
       <nav className="sticky-top bg-white bg-opacity-75 border-bottom py-3 hl-desktop-topbar" style={{ backdropFilter: 'blur(12px)', borderTopLeftRadius: '20px', borderTopRightRadius: '20px' }}>
         <div className="container-fluid px-3 px-lg-4 d-flex justify-content-between align-items-center">
           <div className="d-inline-flex align-items-center gap-2" style={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
-            <img src="/favicon.png" alt="hostelLog" style={{ height: '26px', width: '26px', borderRadius: '6px' }} />
-            <span className="fw-bold fs-5">
-              <span style={{ color: '#210064' }}>hostel</span><span className="color-official">Log</span>
-            </span>
+            <BrandLogo className="fs-5" />
           </div>
           <div className="d-flex align-items-center gap-2">
             <NotificationBell

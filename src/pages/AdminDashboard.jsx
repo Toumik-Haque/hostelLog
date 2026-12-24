@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
+import BrandLogo from '../components/BrandLogo'
 
 export default function AdminDashboard() {
   const [hostels, setHostels] = useState([])
@@ -69,10 +70,7 @@ export default function AdminDashboard() {
       <nav className="sticky-top bg-white bg-opacity-75 border-bottom py-3" style={{ backdropFilter: 'blur(12px)' }}>
         <div className="container d-flex justify-content-between align-items-center">
           <div className="d-inline-flex align-items-center gap-2" style={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
-            <img src="/favicon.png" alt="" style={{ height: '26px', width: '26px', borderRadius: '6px' }} />
-            <span className="fw-bold fs-5">
-              <span style={{ color: '#210064' }}>hostel</span><span className="color-official">Log</span>
-            </span>
+            <BrandLogo className="fs-5" />
             <span className="badge bg-official rounded-pill ms-1">Admin</span>
           </div>
           <button

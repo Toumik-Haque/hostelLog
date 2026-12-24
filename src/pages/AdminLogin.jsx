@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import api from '../api/api'
 import PasswordInput from '../components/PasswordInput'
+import BrandLogo from '../components/BrandLogo'
 
 export default function AdminLogin() {
   const [username, setUsername] = useState('')
@@ -35,11 +36,8 @@ export default function AdminLogin() {
       <div className="col-12 col-sm-9 col-md-6 col-lg-4">
         <div className="card hl-card p-4 p-md-5">
           <div className="text-center mb-4">
-            <div className="d-inline-flex align-items-end gap-2 mb-3" style={{ lineHeight: 0, cursor: 'pointer' }} onClick={() => navigate('/')}>
-              <img src="/favicon.png" alt="hostelLog" style={{ height: '28px', width: '28px', borderRadius: '7px' }} />
-              <span className="fw-bold fs-4" style={{ lineHeight: 1 }}>
-                <span style={{ color: '#210064' }}>hostel</span><span className="color-official">Log</span>
-              </span>
+            <div className="d-inline-flex align-items-center gap-2 mb-3" style={{ lineHeight: 0, cursor: 'pointer' }} onClick={() => navigate('/')}>
+              <BrandLogo className="fs-4" />
             </div>
             <h4 className="fw-bold mb-1" style={{ color: '#1e1b2e' }}>Admin Console</h4>
             <p className="text-muted small mb-0">Sign in to manage hostel approvals</p>

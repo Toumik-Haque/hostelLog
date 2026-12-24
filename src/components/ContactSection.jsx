@@ -20,51 +20,41 @@ export default function ContactSection() {
     }
   }
 
-  return (
-    <section id="contact" className="py-4 py-md-5">
-      <div className="container py-2 py-lg-4">
-        <div className="row align-items-center g-4 g-lg-5">
-          <div className="col-lg-5 text-center text-lg-start">
-            <h2 className="fw-bold mb-3" style={{ color: '#1e1b2e', letterSpacing: '-0.02em' }}>
-              Need help or want to onboard your hostel?
-            </h2>
-            <p className="text-secondary small mb-4 mx-auto mx-lg-0" style={{ lineHeight: 1.65, maxWidth: '420px' }}>
-              Reach out to the hostelLog team for hostel activation, account support, or campus onboarding inquiries.
-            </p>
-            <div className="p-3 rounded-3 bg-white border d-block d-lg-inline-block text-center text-lg-start">
-              <div className="text-muted small mb-1">Support email</div>
-              <a href="mailto:hostellog.agemc@gmail.com" className="fw-semibold color-official text-decoration-none text-break">
-                hostellog.agemc@gmail.com
-              </a>
-            </div>
-          </div>
+  const update = (e) => setContact({ ...contact, [e.target.name]: e.target.value })
 
-          <div className="col-lg-7">
-            <div className="card hl-card p-3 p-sm-4 p-md-5">
-              <form onSubmit={handleContact}>
-                <div className="row g-3">
-                  <div className="col-md-6">
-                    <label className="form-label small fw-semibold text-secondary">Full Name</label>
-                    <input className="form-control" placeholder="Your name" required value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} />
-                  </div>
-                  <div className="col-md-6">
-                    <label className="form-label small fw-semibold text-secondary">Email Address</label>
-                    <input type="email" className="form-control" placeholder="you@example.com" required value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} />
-                  </div>
-                  <div className="col-12">
-                    <label className="form-label small fw-semibold text-secondary">Message</label>
-                    <textarea className="form-control" rows="4" placeholder="Tell us how we can help..." required value={contact.message} onChange={(e) => setContact({ ...contact, message: e.target.value })} />
-                  </div>
-                  <div className="col-12 pt-1">
-                    <button type="submit" disabled={sending} className="btn bg-official w-100 py-2.5 fw-semibold rounded-3">
-                      {sending ? 'Sending...' : 'Send Message'}
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
-          </div>
+  return (
+    <section id="contact" className="lp-section lp-tint">
+      <div className="container lp-split">
+        <div>
+          <h2>Talk to us</h2>
+          <p className="lp-lead">
+            Ask about setting up your hostel, getting your account activated, or a problem you have run into.
+          </p>
+          <p className="mb-0">
+            You can also email{' '}
+            <a href="mailto:hostellog.agemc@gmail.com" className="lp-link text-break">hostellog.agemc@gmail.com</a>
+          </p>
         </div>
+
+        <form className="lp-form" onSubmit={handleContact}>
+          <div>
+            <label htmlFor="contact-name">Full name</label>
+            <input id="contact-name" name="name" autoComplete="name" className="form-control" required value={contact.name} onChange={update} />
+          </div>
+          <div>
+            <label htmlFor="contact-email">Email address</label>
+            <input id="contact-email" name="email" type="email" autoComplete="email" className="form-control" required value={contact.email} onChange={update} />
+          </div>
+          <div className="lp-form-wide">
+            <label htmlFor="contact-message">Message</label>
+            <textarea id="contact-message" name="message" className="form-control" rows="5" required value={contact.message} onChange={update} />
+          </div>
+          <div className="lp-form-wide">
+            <button type="submit" disabled={sending} className="lp-btn lp-btn-primary">
+              {sending ? 'Sending...' : 'Send message'}
+            </button>
+          </div>
+        </form>
       </div>
     </section>
   )

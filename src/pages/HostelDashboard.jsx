@@ -5,6 +5,10 @@ import api from '../api/api'
 import NotificationBell from '../components/NotificationBell'
 import PageLoader from '../components/PageLoader'
 import ConfirmModal from '../components/ConfirmModal'
+import BrandLogo from '../components/BrandLogo'
+
+// Everything this dashboard keeps in the browser, cleared whenever the session ends
+const clearSession = () => ['hostelToken', 'hostelActiveTab', 'hostelSelectedIds'].forEach((key) => localStorage.removeItem(key))
 
 export default function HostelDashboard() {
   const [hostel, setHostel] = useState(null)
@@ -111,7 +115,7 @@ export default function HostelDashboard() {
         setFeePayments(fpRes.data)
       }
     } catch {
-      localStorage.removeItem('hostelToken')
+      clearSession()
       navigate('/login?type=hostel', { replace: true })
     }
   }
@@ -126,7 +130,7 @@ export default function HostelDashboard() {
   }, [])
 
   const logout = () => {
-    localStorage.removeItem('hostelToken')
+    clearSession()
     navigate('/login?type=hostel', { replace: true })
   }
 
@@ -144,7 +148,7 @@ export default function HostelDashboard() {
       onConfirm: async () => {
         setConfirmState((s) => ({ ...s, show: false }))
         await api.delete('/v2/hostel/delete-pending', { headers: { Authorization: `Bearer ${token}` } })
-        localStorage.removeItem('hostelToken')
+        clearSession()
         navigate('/register', { replace: true })
       }
     })
@@ -253,10 +257,7 @@ export default function HostelDashboard() {
       <nav className="sticky-top bg-white bg-opacity-75 border-bottom py-2 hl-desktop-topbar" style={{ backdropFilter: 'blur(12px)' }}>
         <div className="container-fluid px-3 px-lg-4 d-flex justify-content-between align-items-center">
           <div className="d-inline-flex align-items-center gap-2" style={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
-            <img src="/favicon.png" alt="hostelLog" style={{ height: '26px', width: '26px', borderRadius: '6px' }} />
-            <span className="fw-bold fs-5">
-              <span style={{ color: '#210064' }}>hostel</span><span style={{ color: '#8c52ff' }}>Log</span>
-            </span>
+            <BrandLogo className="fs-5" />
           </div>
           <div className="d-flex align-items-center gap-2">
             <NotificationBell

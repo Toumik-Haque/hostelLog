@@ -1,0 +1,91 @@
+/* Sign in, sign up and password reset. Everything is scoped under .au */
+.au {
+  --accent: #7638f5;
+  --accent-dark: #5f22db;
+  --accent-soft: #f2ebff;
+  --panel: #210064;
+  --panel-text: #d9cdf5;
+  --ink: #1e1b2e;
+  --muted: #5b566e;
+  --line: #e2dcf0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #fff;
+  color: var(--ink);
+  line-height: 1.55;
+}
+.au-hostel {
+  --accent: #a21caf;
+  --accent-dark: #86198f;
+  --accent-soft: #fbeefd;
+  --panel: #570f5f;
+  --panel-text: #f0d3f5;
+}
+
+.au-main { display: flex; flex-direction: column; padding: 1.75rem clamp(1.25rem, 5vw, 4rem) 3rem; }
+.au-home { display: inline-flex; text-decoration: none; }
+.au-form { width: 100%; max-width: 440px; margin: auto; padding-top: 2.5rem; }
+.au h1 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.125rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
+.au-intro { margin: 0.6rem 0 1.75rem; color: var(--muted); text-wrap: pretty; }
+
+/* Account type */
+.au-types { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 1.5rem; padding: 4px; border-radius: 10px; background: var(--accent-soft); }
+.au-types legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.au-types label { position: relative; cursor: pointer; }
+.au-types input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.au-types span { display: grid; place-items: center; min-height: 44px; padding: 0.25rem 0.5rem; border-radius: 7px; color: var(--muted); font-size: 0.94rem; font-weight: 600; line-height: 1.2; text-align: center; }
+.au-types input:checked + span { background: #fff; color: var(--accent-dark); box-shadow: 0 1px 3px rgba(33, 0, 100, 0.18); }
+.au-types input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 1px; }
+
+/* Fields */
+.au-field { margin-bottom: 1.15rem; }
+.au-field > label { display: block; font-size: 0.94rem; font-weight: 600; margin-bottom: 0.4rem; }
+.au .form-control { min-height: 48px; border-color: #8f86a8; border-radius: 8px; background: #fff; color: var(--ink); }
+.au .form-control:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent) !important; }
+.au .input-group .form-control { border-radius: 8px 0 0 8px; }
+.au .input-group .btn { min-width: 48px; border-color: #8f86a8 !important; border-radius: 0 8px 8px 0; background: #fff; }
+.au-hint { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.875rem; }
+.au-email { display: flex; gap: 0.5rem; }
+.au-email .form-control { flex: 1; min-width: 0; }
+.au-otp { max-width: 11rem; font-size: 1.25rem; font-weight: 600; letter-spacing: 0.25em; font-variant-numeric: tabular-nums; }
+.au-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+.au-error { margin: 1rem 0 0; padding: 0.75rem 1rem; border-radius: 8px; background: #fdecec; color: #9b1c1c; font-size: 0.94rem; font-weight: 500; }
+
+/* Buttons and links */
+.au-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.1rem; border: 1px solid var(--accent); border-radius: 8px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; transition: background-color 0.15s ease; }
+.au-btn-primary { width: 100%; margin-top: 0.35rem; background: var(--accent); color: #fff; }
+.au-btn-primary:hover { background: var(--accent-dark); }
+.au-btn-outline { background: #fff; color: var(--accent-dark); font-size: 0.94rem; }
+.au-btn-outline:hover { background: var(--accent-soft); }
+.au-btn:disabled { opacity: 0.65; }
+.au-link { padding: 0; border: 0; background: none; color: var(--accent-dark); font-weight: 600; text-decoration: none; }
+.au-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.au :is(a, button):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.au-footer { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); }
+
+/* Panel */
+.au-panel { display: flex; flex-direction: column; justify-content: space-between; gap: 3rem; padding: clamp(2.5rem, 7vw, 6rem) clamp(2rem, 5vw, 5rem) 2rem; background: var(--panel); color: #fff; }
+.au-panel h2 { max-width: 14em; margin: 0 0 2rem; font-size: clamp(1.6rem, 2.6vw, 2.25rem); font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; text-wrap: balance; }
+.au-panel :is(ul, ol) { max-width: 26rem; margin: 0; padding: 0; list-style: none; }
+.au-panel li { padding: 0.95rem 0; border-top: 1px solid rgba(255, 255, 255, 0.18); color: var(--panel-text); }
+.au-panel li strong { display: block; color: #fff; font-weight: 600; }
+.au-panel ol { counter-reset: step; }
+.au-panel ol li { position: relative; padding-left: 2.5rem; counter-increment: step; }
+.au-panel ol li::before { content: counter(step); position: absolute; left: 0; color: #fff; font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+.au-college { margin: 0; color: var(--panel-text); font-size: 0.875rem; }
+
+@media (max-width: 991.98px) {
+  .au { grid-template-columns: minmax(0, 1fr); }
+  .au-panel { display: none; }
+  .au-form { margin-top: 0; }
+}
+@media (max-width: 479.98px) {
+  .au-main { padding-top: 1.25rem; }
+  .au-form { padding-top: 2rem; }
+  .au-pair { grid-template-columns: 1fr; }
+  .au-email { flex-direction: column; }
+  .au-email .form-control { flex: none; }
+}
+@media (prefers-reduced-motion: reduce) { .au * { transition: none !important; } }

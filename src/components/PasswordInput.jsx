@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export default function PasswordInput({ className = 'mb-3', placeholder = 'Password', value, onChange, required = true }) {
+export default function PasswordInput({ className = 'mb-3', placeholder = 'Password', value, onChange, required = true, ...inputProps }) {
   const [show, setShow] = useState(false)
 
   return (
@@ -12,6 +12,7 @@ export default function PasswordInput({ className = 'mb-3', placeholder = 'Passw
         required={required}
         value={value}
         onChange={onChange}
+        {...inputProps}
       />
       <button
         type="button"
