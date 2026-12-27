@@ -41,6 +41,9 @@ export default function HostelDashboard() {
   const [detailStudent, setDetailStudent] = useState(null)
   const [previewPhoto, setPreviewPhoto] = useState(null)
   const [feeSubTab, setFeeSubTab] = useState('pending')
+  useEffect(() => {
+    if (activeTab === 'fees') setFeeSubTab('pending')
+  }, [activeTab])
   const [feeSearch, setFeeSearch] = useState('')
   const [showTermFeesModal, setShowTermFeesModal] = useState(false)
   const feesRightColRef = useRef(null)
@@ -96,7 +99,7 @@ export default function HostelDashboard() {
   const [idStatus, setIdStatus] = useState(null) // null | 'checking' | 'available' | 'taken'
   const [showPasswordModal, setShowPasswordModal] = useState(false)
   const navigate = useNavigate()
-  const token = localStorage.getItem('hostelToken')
+  const [token, setToken] = useState(() => localStorage.getItem('hostelToken'))
 
   // Loads can overlap. An older answer must not replace a newer one.
   const loads = useRef({ started: 0, shown: 0 })
@@ -1569,6 +1572,48 @@ export default function HostelDashboard() {
                           })}
                         </div>
                       )}
+                    </div>
+                    <div className="card hl-card p-3 p-md-4">
+                      <div className="mb-3">
+                        <h5 className="fw-bold mb-1">Session Management</h5>
+                        <p className="text-muted small mb-0">Manage active login sessions across your devices</p>
+                      </div>
+                      <div className="d-flex flex-column flex-sm-row gap-2">
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 fw-semibold flex-fill"
+                          onClick={async () => {
+                            try {
+                              const res = await api.post('/v2/hostel/logout-others', {}, { headers: { Authorization: `Bearer ${token}` } })
+                              if (res.data?.token) {
+                                localStorage.setItem('hostelToken', res.data.token)
+                                setToken(res.data.token)
+                              }
+                              toast.success(res.data?.message || 'Logged out from other devices')
+                            } catch (err) {
+                              toast.error(err.response?.data?.message || 'Failed to log out other devices')
+                            }
+                          }}
+                        >
+                          Log out from other devices
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-danger rounded-3 px-3 py-2 fw-semibold flex-fill"
+                          onClick={async () => {
+                            try {
+                              await api.post('/v2/hostel/logout-all', {}, { headers: { Authorization: `Bearer ${token}` } })
+                              localStorage.removeItem('hostelToken')
+                              toast.success('Logged out from all devices')
+                              navigate('/login?type=hostel')
+                            } catch (err) {
+                              toast.error(err.response?.data?.message || 'Failed to log out all devices')
+                            }
+                          }}
+                        >
+                          Log out from all devices
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )}

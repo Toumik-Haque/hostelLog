@@ -35,11 +35,17 @@ const isEmailTaken = async (email) => {
   return Boolean(h || hp || u || up)
 }
 
-const authGuard = (req, res, next) => {
+const authGuard = async (req, res, next) => {
   const token = req.headers.authorization?.split(" ")[1]
   if (!token) return res.status(401).json({ message: "Unauthorized" })
   try {
     req.auth = jwt.verify(token, process.env.JWT_SECRET)
+    if (req.auth.role === "hostel" && !req.auth.isPending) {
+      const h = await Hostel.findById(req.auth.hostelId).select("tokenVersion")
+      if (!h || (req.auth.tokenVersion ?? 0) !== (h.tokenVersion ?? 0)) {
+        return res.status(401).json({ message: "Session expired. Please sign in again." })
+      }
+    }
     next()
   } catch {
     res.status(401).json({ message: "Invalid token" })
@@ -169,7 +175,7 @@ router.post("/auth/login-hostel", async (req, res) => {
     if (!hostel) return res.status(400).json({ message: "Hostel account not found" })
     if (!(await bcrypt.compare(password, hostel.password))) return res.status(400).json({ message: "Invalid credentials" })
 
-    const token = jwt.sign({ role: "hostel", hostelId: hostel._id, isPending }, process.env.JWT_SECRET, { expiresIn: "7d" })
+    const token = jwt.sign({ role: "hostel", hostelId: hostel._id, isPending, tokenVersion: hostel.tokenVersion || 0 }, process.env.JWT_SECRET, { expiresIn: "7d" })
     res.json({ token, status: hostel.status })
   } catch (err) {
     res.status(500).json({ message: err.message })
@@ -639,11 +645,12 @@ router.post("/hostel/profile-requests/:id/approve", authGuard, async (req, res) 
   }
   const student = await User.findByIdAndUpdate(reqDoc.studentId, { $set: update }, { new: true })
   reqDoc.status = "approved"
+  reqDoc.actedAt = new Date()
   await reqDoc.save()
 
   await Notification.updateMany(
     { "meta.profileRequestId": reqDoc._id },
-    { $set: { read: true, title: `Profile Update Approved: ${reqDoc.studentName}` } }
+    { $set: { read: true, readAt: new Date(), title: `Profile Update Approved: ${reqDoc.studentName}` } }
   )
 
   if (student) {
@@ -667,11 +674,12 @@ router.post("/hostel/profile-requests/:id/decline", authGuard, async (req, res) 
   if (reqDoc.status !== "pending") return res.status(400).json({ message: "Request already processed" })
 
   reqDoc.status = "declined"
+  reqDoc.actedAt = new Date()
   await reqDoc.save()
 
   await Notification.updateMany(
     { "meta.profileRequestId": reqDoc._id },
-    { $set: { read: true, title: `Profile Update Declined: ${reqDoc.studentName}` } }
+    { $set: { read: true, readAt: new Date(), title: `Profile Update Declined: ${reqDoc.studentName}` } }
   )
 
   const student = await User.findById(reqDoc.studentId)
@@ -974,6 +982,38 @@ router.post("/admin/site-status", authGuard, async (req, res) => {
     { upsert: true, new: true }
   )
   res.json({ underConstruction: setting.underConstruction, message: setting.message })
+})
+
+// Hostel session management
+router.post("/hostel/logout-others", authGuard, async (req, res) => {
+  try {
+    if (req.auth.role !== "hostel") return res.status(403).json({ message: "Forbidden" })
+    const hostel = await Hostel.findById(req.auth.hostelId)
+    if (!hostel) return res.status(404).json({ message: "Hostel not found" })
+    hostel.tokenVersion = (hostel.tokenVersion || 0) + 1
+    await hostel.save()
+    const token = jwt.sign(
+      { role: "hostel", hostelId: hostel._id, isPending: false, tokenVersion: hostel.tokenVersion },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    )
+    res.json({ token, message: "Logged out from all other devices" })
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
+
+router.post("/hostel/logout-all", authGuard, async (req, res) => {
+  try {
+    if (req.auth.role !== "hostel") return res.status(403).json({ message: "Forbidden" })
+    const hostel = await Hostel.findById(req.auth.hostelId)
+    if (!hostel) return res.status(404).json({ message: "Hostel not found" })
+    hostel.tokenVersion = (hostel.tokenVersion || 0) + 1
+    await hostel.save()
+    res.json({ message: "Logged out from all devices" })
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
 })
 
 export default router

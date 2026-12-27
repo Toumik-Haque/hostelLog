@@ -7,7 +7,8 @@ const profileUpdateRequestSchema = new mongoose.Schema(
     studentName: { type: String, required: true },
     rollNo: { type: String, required: true },
     changes: { type: mongoose.Schema.Types.Mixed, required: true },
-    status: { type: String, enum: ["pending", "approved", "declined"], default: "pending" }
+    status: { type: String, enum: ["pending", "approved", "declined"], default: "pending" },
+    actedAt: { type: Date, default: null, expires: 15 * 24 * 60 * 60 }
   },
   { timestamps: true }
 )

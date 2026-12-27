@@ -28,6 +28,11 @@ const notificationSchema = new mongoose.Schema(
       type: Boolean,
       default: false
     },
+    readAt: {
+      type: Date,
+      default: null,
+      expires: 15 * 24 * 60 * 60
+    },
     meta: {
       type: mongoose.Schema.Types.Mixed,
       default: null

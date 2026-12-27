@@ -30,6 +30,10 @@ const hostelSchema = new mongoose.Schema(
       enum: ["inactive", "active", "declined"],
       default: "inactive"
     },
+    tokenVersion: {
+      type: Number,
+      default: 0
+    },
     phone: {
       type: String,
       default: ""
