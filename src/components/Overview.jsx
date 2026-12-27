@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { foodCounts } from '../utils/food'
 import './Overview.css'
 
@@ -31,11 +32,16 @@ function FoodMark({ veg }) {
   )
 }
 
-function Panel({ title, hint, className = '', children }) {
+function Panel({ title, hint, headerRight, className = '', children }) {
   return (
     <section className={`card hl-card ov-panel ${className}`}>
-      <h2 className="ov-h">{title}</h2>
-      {hint && <p className="ov-hint">{hint}</p>}
+      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-start gap-2">
+        <div>
+          <h2 className="ov-h">{title}</h2>
+          {hint && <p className="ov-hint">{hint}</p>}
+        </div>
+        {headerRight}
+      </div>
       <div className="ov-body">{children}</div>
     </section>
   )
@@ -98,11 +104,105 @@ function Food({ people, className = '' }) {
   )
 }
 
-export function HostelOverview({ hostel, students, joinRequests, feeProofs, onOpen }) {
+export function CurrentTermFeesPanel({ hostel, students, feePayments = [] }) {
+  const terms = hostel.feeTerms || []
+  const defaultTerm = terms.length ? terms[terms.length - 1] : null
+  const [selectedTermId, setSelectedTermId] = useState('')
+  const activeTerm = terms.find((t) => String(t._id) === String(selectedTermId)) || defaultTerm
+  const currentTermFee = activeTerm
+    ? Number(activeTerm.amount || 0) + (activeTerm.additionalAmounts || []).reduce((a, x) => a + Number(x.amount || 0), 0)
+    : 0
+  const isSelectedTermPayment = (fp) =>
+    fp.status === 'paid' &&
+    activeTerm &&
+    (fp.items || []).some(
+      (it) => String(it.feeTermId) === String(activeTerm._id) || it.term === activeTerm.term
+    )
+  const totalCollected = feePayments
+    .filter(isSelectedTermPayment)
+    .reduce((s, fp) => s + Number(fp.paidAmount || 0), 0)
+  const totalDue = currentTermFee <= 0
+    ? 0
+    : students.reduce((sum, st) => {
+        const paid = feePayments
+          .filter((fp) => isSelectedTermPayment(fp) && String(fp.studentId?._id || fp.studentId) === String(st._id))
+          .reduce((s, fp) => s + Number(fp.paidAmount || 0), 0)
+        return sum + Math.max(0, currentTermFee - paid)
+      }, 0)
+
+  return (
+    <Panel
+      title="Current term fees"
+      hint={activeTerm?.term ? `Term: ${activeTerm.term}` : 'No fee terms configured'}
+      headerRight={
+        terms.length > 0 && (
+          <select
+            className="form-select form-select-sm w-auto rounded-3"
+            aria-label="Select fee term"
+            value={activeTerm?._id || ''}
+            onChange={(e) => setSelectedTermId(e.target.value)}
+          >
+            {[...terms].reverse().map((ft) => (
+              <option key={ft._id} value={ft._id}>
+                {ft.term}
+              </option>
+            ))}
+          </select>
+        )
+      }
+    >
+      <div className="d-grid gap-2 small">
+        <div className="d-flex justify-content-between align-items-center py-1 border-bottom">
+          <span className="text-muted">Total Collected</span>
+          <strong className="text-success">₹{totalCollected}</strong>
+        </div>
+        <div className="d-flex justify-content-between align-items-center py-1 border-bottom">
+          <span className="text-muted">Total Due</span>
+          <strong className="text-danger">₹{totalDue}</strong>
+        </div>
+        <div className="d-flex justify-content-between align-items-center py-1 border-bottom">
+          <span className="text-muted">Per Hosteller</span>
+          <strong style={{ color: '#1e1b2e' }}>₹{currentTermFee}</strong>
+        </div>
+        <div className="d-flex justify-content-between align-items-center py-1">
+          <span className="text-muted">Total Expected</span>
+          <strong className="color-official">₹{currentTermFee * students.length}</strong>
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
+export function HostelOverview({ hostel, students, feePayments = [], joinRequests, feeProofs, onOpen }) {
   const latest = students
     .filter((s) => s.lastStatusChange)
     .sort((a, b) => new Date(b.lastStatusChange) - new Date(a.lastStatusChange))
     .slice(0, 5)
+
+  const terms = hostel.feeTerms || []
+  const defaultTerm = terms.length ? terms[terms.length - 1] : null
+  const [selectedTermId, setSelectedTermId] = useState('')
+  const activeTerm = terms.find((t) => String(t._id) === String(selectedTermId)) || defaultTerm
+  const currentTermFee = activeTerm
+    ? Number(activeTerm.amount || 0) + (activeTerm.additionalAmounts || []).reduce((a, x) => a + Number(x.amount || 0), 0)
+    : 0
+  const isSelectedTermPayment = (fp) =>
+    fp.status === 'paid' &&
+    activeTerm &&
+    (fp.items || []).some(
+      (it) => String(it.feeTermId) === String(activeTerm._id) || it.term === activeTerm.term
+    )
+  const totalCollected = feePayments
+    .filter(isSelectedTermPayment)
+    .reduce((s, fp) => s + Number(fp.paidAmount || 0), 0)
+  const totalDue = currentTermFee <= 0
+    ? 0
+    : students.reduce((sum, st) => {
+        const paid = feePayments
+          .filter((fp) => isSelectedTermPayment(fp) && String(fp.studentId?._id || fp.studentId) === String(st._id))
+          .reduce((s, fp) => s + Number(fp.paidAmount || 0), 0)
+        return sum + Math.max(0, currentTermFee - paid)
+      }, 0)
 
   return (
     <div className="ov">
@@ -134,6 +234,8 @@ export function HostelOverview({ hostel, students, joinRequests, feeProofs, onOp
       </div>
 
       <Food people={students} />
+
+      <CurrentTermFeesPanel hostel={hostel} students={students} feePayments={feePayments} />
 
       <Panel title="Latest attendance" hint="The most recent changes in your hostel">
         {latest.length === 0 ? (

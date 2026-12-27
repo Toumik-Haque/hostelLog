@@ -7,7 +7,7 @@ import FilterBar from '../components/FilterBar'
 import SearchBox from '../components/SearchBox'
 import PushPrompt from '../components/PushPrompt'
 import DashboardSkeleton from '../components/DashboardSkeleton'
-import { HostelOverview } from '../components/Overview'
+import { HostelOverview, CurrentTermFeesPanel } from '../components/Overview'
 import ConfirmModal from '../components/ConfirmModal'
 import BrandLogo from '../components/BrandLogo'
 import ChangePasswordModal from '../components/ChangePasswordModal'
@@ -40,6 +40,30 @@ export default function HostelDashboard() {
   const [selectFilter, setSelectFilter] = useState('')
   const [detailStudent, setDetailStudent] = useState(null)
   const [previewPhoto, setPreviewPhoto] = useState(null)
+  const [feeSubTab, setFeeSubTab] = useState('pending')
+  const [feeSearch, setFeeSearch] = useState('')
+  const [showTermFeesModal, setShowTermFeesModal] = useState(false)
+  const feesRightColRef = useRef(null)
+  const [feesLeftMaxH, setFeesLeftMaxH] = useState(null)
+
+  useEffect(() => {
+    if (activeTab !== 'fees') return
+    const update = () => {
+      if (window.innerWidth >= 992 && feesRightColRef.current) {
+        setFeesLeftMaxH(feesRightColRef.current.offsetHeight)
+      } else {
+        setFeesLeftMaxH(null)
+      }
+    }
+    update()
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null
+    if (ro && feesRightColRef.current) ro.observe(feesRightColRef.current)
+    window.addEventListener('resize', update)
+    return () => {
+      ro?.disconnect()
+      window.removeEventListener('resize', update)
+    }
+  }, [activeTab])
   const [confirmLogout, setConfirmLogout] = useState(false)
   const [confirmState, setConfirmState] = useState({ show: false, title: '', message: '', onConfirm: null })
   const [profileReqModal, setProfileReqModal] = useState(null)
@@ -439,6 +463,7 @@ export default function HostelDashboard() {
               <HostelOverview
                 hostel={hostel}
                 students={students}
+                feePayments={feePayments}
                 joinRequests={pendingStudents.length}
                 feeProofs={feePayments.filter((fp) => fp.status === 'pending').length}
                 onOpen={(tab, status) => {
@@ -564,130 +589,130 @@ export default function HostelDashboard() {
                 )}
                 <div className="hl-people">
                   {shownPeople.map((s) => {
-                      const isSelected = selectedIds.includes(s._id)
-                      return (
-                        <div key={s._id} className={`card hl-card hl-person p-3 ${isSelected ? 'is-selected' : ''}`}>
-                          <div className="text-muted mb-2 d-flex align-items-center justify-content-between gap-2" style={{ fontSize: '0.75rem' }}>
-                            <div className="d-flex align-items-center gap-2">
-                              <span className={`badge rounded-pill hl-person-status ${s.hostelStatus === 'IN' ? 'is-in' : ''}`}>
-                                {s.hostelStatus === 'IN' ? 'Present' : 'Absent'}
-                              </span>
-                              <span>Since: {s.lastStatusChange ? new Date(s.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'}</span>
-                            </div>
-                            <button
-                              type="button"
-                              className={`btn btn-sm rounded-3 py-1 px-2 fw-semibold hl-select ${isSelected ? 'btn-official' : ''}`}
-                              style={{ fontSize: '0.72rem' }}
-                              onClick={() => toggleSelect(s._id)}
-                            >
-                              {isSelected ? 'Selected' : 'Select'}
-                            </button>
+                    const isSelected = selectedIds.includes(s._id)
+                    return (
+                      <div key={s._id} className={`card hl-card hl-person p-3 ${isSelected ? 'is-selected' : ''}`}>
+                        <div className="text-muted mb-2 d-flex align-items-center justify-content-between gap-2" style={{ fontSize: '0.75rem' }}>
+                          <div className="d-flex align-items-center gap-2">
+                            <span className={`badge rounded-pill hl-person-status ${s.hostelStatus === 'IN' ? 'is-in' : ''}`}>
+                              {s.hostelStatus === 'IN' ? 'Present' : 'Absent'}
+                            </span>
+                            <span>Since: {s.lastStatusChange ? new Date(s.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'}</span>
                           </div>
-                          <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
-                            <div className="min-w-0">
-                              <div
-                                className="fw-semibold hl-person-name d-inline-flex align-items-center gap-1"
-                                style={{ cursor: 'pointer' }}
-                                onClick={() => setDetailStudent(s)}
-                              >
-                                <span>{s.name}</span>
-                                {s.isManager && <span className="badge hl-person-tag rounded-pill" style={{ fontSize: '0.65rem' }}>M</span>}
-                              </div>
-                              <small className="text-muted d-block">
-                                {s.roomNo ? `Room ${s.roomNo} • ` : ''}{s.department ? `${s.department} • ` : ''}{s.rollNo}
-                              </small>
-                              {s.foodPreference && (
-                                <small className="text-secondary d-block mt-1" style={{ fontSize: '0.75rem' }}>
-                                  Food: <span className="fw-semibold">{foodSummary(s)}</span>
-                                </small>
-                              )}
-                            </div>
+                          <button
+                            type="button"
+                            className={`btn btn-sm rounded-3 py-1 px-2 fw-semibold hl-select ${isSelected ? 'btn-official' : ''}`}
+                            style={{ fontSize: '0.72rem' }}
+                            onClick={() => toggleSelect(s._id)}
+                          >
+                            {isSelected ? 'Selected' : 'Select'}
+                          </button>
+                        </div>
+                        <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
+                          <div className="min-w-0">
                             <div
-                              className="rounded-circle bg-light d-flex align-items-center justify-content-center text-secondary flex-shrink-0 overflow-hidden"
-                              style={{
-                                width: '42px',
-                                height: '42px',
-                                cursor: 'pointer',
-                                border: `3px solid ${(() => {
-                                  const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
-                                  if (!lastTerm) return '#198754'
-                                  const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
-                                  const paidForTerm = feePayments
-                                    .filter((fp) => fp.status === 'paid' && String(fp.studentId?._id || fp.studentId) === String(s._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
-                                    .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
-                                  return paidForTerm >= termTotal ? '#198754' : paidForTerm > 0 ? '#0d6efd' : '#dc3545'
-                                })()}`
-                              }}
-                              onClick={() => setPreviewPhoto({ url: s.profilePhoto || '', name: s.name, student: s })}
+                              className="fw-semibold hl-person-name d-inline-flex align-items-center gap-1"
+                              style={{ cursor: 'pointer' }}
+                              onClick={() => setDetailStudent(s)}
                             >
-                              {s.profilePhoto ? (
-                                <img src={s.profilePhoto} alt={s.name} className="w-100 h-100 object-fit-cover" />
-                              ) : (
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
-                                  <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
-                                  <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
-                                </svg>
-                              )}
+                              <span>{s.name}</span>
+                              {s.isManager && <span className="badge hl-person-tag rounded-pill" style={{ fontSize: '0.65rem' }}>M</span>}
                             </div>
+                            <small className="text-muted d-block">
+                              {s.roomNo ? `Room ${s.roomNo} • ` : ''}{s.department ? `${s.department} • ` : ''}{s.rollNo}
+                            </small>
+                            {s.foodPreference && (
+                              <small className="text-secondary d-block mt-1" style={{ fontSize: '0.75rem' }}>
+                                Food: <span className="fw-semibold">{foodSummary(s)}</span>
+                              </small>
+                            )}
                           </div>
-                          {(s.mobile || s.email) && (
-                            <div className="border-top pt-2 hl-actions">
-                              {s.mobile && (
-                                <>
-                                  <a
-                                    href={`tel:${s.mobile}`}
-                                    className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
-                                    title="Call"
-                                  >
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                                      <path fillRule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z" />
-                                    </svg>
-                                    <span style={{ fontSize: '0.75rem' }}>Call</span>
-                                  </a>
-                                  <a
-                                    href={`https://wa.me/${s.mobile.replace(/[^0-9]/g, '').length === 10 ? '91' + s.mobile.replace(/[^0-9]/g, '') : s.mobile.replace(/[^0-9]/g, '')}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
-                                    title="WhatsApp"
-                                  >
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                                      <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347s-.445-1.076-.612-1.47c-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.921.81 2.054c.098.133 1.397 2.133 3.386 2.992.473.205.843.326 1.132.418.475.152.908.13 1.25.079.381-.056 1.17-.478 1.335-.94.164-.461.164-.857.114-.94-.049-.085-.182-.134-.38-.233" />
-                                    </svg>
-                                    <span style={{ fontSize: '0.75rem' }}>WhatsApp</span>
-                                  </a>
-                                </>
-                              )}
-                              {s.email && (
+                          <div
+                            className="rounded-circle bg-light d-flex align-items-center justify-content-center text-secondary flex-shrink-0 overflow-hidden"
+                            style={{
+                              width: '42px',
+                              height: '42px',
+                              cursor: 'pointer',
+                              border: `3px solid ${(() => {
+                                const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
+                                if (!lastTerm) return '#198754'
+                                const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
+                                const paidForTerm = feePayments
+                                  .filter((fp) => fp.status === 'paid' && String(fp.studentId?._id || fp.studentId) === String(s._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
+                                  .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
+                                return paidForTerm >= termTotal ? '#198754' : paidForTerm > 0 ? '#0d6efd' : '#dc3545'
+                              })()}`
+                            }}
+                            onClick={() => setPreviewPhoto({ url: s.profilePhoto || '', name: s.name, student: s })}
+                          >
+                            {s.profilePhoto ? (
+                              <img src={s.profilePhoto} alt={s.name} className="w-100 h-100 object-fit-cover" />
+                            ) : (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                                <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
+                              </svg>
+                            )}
+                          </div>
+                        </div>
+                        {(s.mobile || s.email) && (
+                          <div className="border-top pt-2 hl-actions">
+                            {s.mobile && (
+                              <>
                                 <a
-                                  href={`mailto:${s.email}`}
+                                  href={`tel:${s.mobile}`}
                                   className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
-                                  title="Email"
+                                  title="Call"
                                 >
                                   <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                                    <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z" />
+                                    <path fillRule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z" />
                                   </svg>
-                                  <span style={{ fontSize: '0.75rem' }}>Email</span>
+                                  <span style={{ fontSize: '0.75rem' }}>Call</span>
                                 </a>
-                              )}
-                              <button
-                                type="button"
+                                <a
+                                  href={`https://wa.me/${s.mobile.replace(/[^0-9]/g, '').length === 10 ? '91' + s.mobile.replace(/[^0-9]/g, '') : s.mobile.replace(/[^0-9]/g, '')}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
+                                  title="WhatsApp"
+                                >
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347s-.445-1.076-.612-1.47c-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.921.81 2.054c.098.133 1.397 2.133 3.386 2.992.473.205.843.326 1.132.418.475.152.908.13 1.25.079.381-.056 1.17-.478 1.335-.94.164-.461.164-.857.114-.94-.049-.085-.182-.134-.38-.233" />
+                                  </svg>
+                                  <span style={{ fontSize: '0.75rem' }}>WhatsApp</span>
+                                </a>
+                              </>
+                            )}
+                            {s.email && (
+                              <a
+                                href={`mailto:${s.email}`}
                                 className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
-                                title="Verified Fees"
-                                aria-label="Verified Fees"
-                                onClick={() => setStudentPaymentsModal(s)}
+                                title="Email"
                               >
                                 <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                                  <path d="M1.5 2A1.5 1.5 0 0 0 0 3.5v2h6a.5.5 0 0 1 .5.5c0 .253.08.644.306.958.207.288.557.542 1.194.542s.987-.254 1.194-.542C9.42 6.644 9.5 6.253 9.5 6a.5.5 0 0 1 .5-.5h6v-2A1.5 1.5 0 0 0 14.5 2z" />
-                                  <path d="M16 6.5h-5.551a2.7 2.7 0 0 1-.443 1.042C9.613 8.088 8.963 8.5 8 8.5s-1.613-.412-2.006-.958A2.7 2.7 0 0 1 5.551 6.5H0v6A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5z" />
+                                  <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z" />
                                 </svg>
-                                <span style={{ fontSize: '0.75rem' }}>Fees</span>
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      )
-                    })}
+                                <span style={{ fontSize: '0.75rem' }}>Email</span>
+                              </a>
+                            )}
+                            <button
+                              type="button"
+                              className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
+                              title="Verified Fees"
+                              aria-label="Verified Fees"
+                              onClick={() => setStudentPaymentsModal(s)}
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M1.5 2A1.5 1.5 0 0 0 0 3.5v2h6a.5.5 0 0 1 .5.5c0 .253.08.644.306.958.207.288.557.542 1.194.542s.987-.254 1.194-.542C9.42 6.644 9.5 6.253 9.5 6a.5.5 0 0 1 .5-.5h6v-2A1.5 1.5 0 0 0 14.5 2z" />
+                                <path d="M16 6.5h-5.551a2.7 2.7 0 0 1-.443 1.042C9.613 8.088 8.963 8.5 8 8.5s-1.613-.412-2.006-.958A2.7 2.7 0 0 1 5.551 6.5H0v6A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5z" />
+                              </svg>
+                              <span style={{ fontSize: '0.75rem' }}>Fees</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
                 </div>
               </div>
             ) : (
@@ -856,229 +881,220 @@ export default function HostelDashboard() {
                   </div>
                 )}
                 {activeTab === 'fees' && (
-                  <div className="d-grid gap-4 hl-fees-grid">
-                    {hostel?.paymentSettings?.accountNumber && (
-                      <>
-                        {/* Mobile/Tablet: Modal Opener */}
-                        <div
-                          className="card hl-card p-3 p-md-4 d-flex d-lg-none flex-row align-items-center justify-content-between gap-2"
-                          style={{ cursor: 'pointer' }}
-                          onClick={() => setShowPaymentModal(true)}
-                        >
-                          <div>
-                            <div className="fw-bold">Bank Account Info</div>
-                            <div className="small text-muted">
-                              {hostel.paymentSettings.bankName} · {hostel.paymentSettings.upiId ? 'Bank & UPI QR available' : 'View bank account details'}
-                            </div>
+                  <div className="d-grid gap-3 gap-lg-4 hl-fees-grid">
+                    <div ref={feesRightColRef} className="d-grid gap-3 gap-lg-4">
+                      <div
+                        className="card hl-card p-3 p-md-4 d-flex d-lg-none flex-row align-items-center justify-content-between gap-2"
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => setShowTermFeesModal(true)}
+                      >
+                        <div>
+                          <div className="fw-bold">Current Term Fees</div>
+                          <div className="small text-muted">
+                            {(hostel.feeTerms || []).length > 0
+                              ? `Term: ${(hostel.feeTerms || [])[(hostel.feeTerms || []).length - 1].term}`
+                              : 'No fee terms configured'}
                           </div>
-                          <button type="button" className="btn btn-sm btn-outline-official rounded-3 px-3 fw-semibold flex-shrink-0">
-                            View
-                          </button>
                         </div>
-
-                        {/* Large Screen: Inline Bank Account Info */}
-                        <div className="card hl-card p-4 d-none d-lg-block">
-                          <div className="mb-3">
-                            <h5 className="fw-bold mb-0">Bank Account Info</h5>
-                            <small className="text-muted">{hostel.name}</small>
-                          </div>
-                          <div className="p-3 rounded-3 bg-light border d-grid gap-2">
-                            {[
-                              ['Account Name', hostel.paymentSettings.accountName],
-                              ['Account Number', hostel.paymentSettings.accountNumber],
-                              ['IFSC Code', hostel.paymentSettings.ifsc],
-                              ['Bank Name', hostel.paymentSettings.bankName],
-                              ['Branch Name', hostel.paymentSettings.branchName],
-                              ...(hostel.paymentSettings.upiId ? [['UPI ID', hostel.paymentSettings.upiId]] : [])
-                            ].map(([label, val]) => (
-                              <div key={label} className="hl-field">
-                                <span className="text-muted small">{label}</span>
-                                <span className="fw-semibold text-end text-break ms-3 d-inline-flex align-items-center gap-2">
-                                  <span>{val}</span>
-                                  {(label === 'Account Number' || label === 'UPI ID') && (
-                                    <button
-                                      type="button"
-                                      className="btn btn-sm btn-link color-official p-0 border-0 d-inline-flex align-items-center"
-                                      title={`Copy ${label}`}
-                                      aria-label={`Copy ${label}`}
-                                      onClick={() => {
-                                        navigator.clipboard.writeText(val)
-                                        toast.success(`${label} copied`)
-                                      }}
-                                    >
-                                      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                                        <path fillRule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z" />
-                                      </svg>
-                                    </button>
-                                  )}
-                                </span>
+                        <button type="button" className="btn btn-sm btn-outline-official rounded-3 px-3 fw-semibold flex-shrink-0">
+                          View
+                        </button>
+                      </div>
+                      <div className="d-none d-lg-block">
+                        <CurrentTermFeesPanel hostel={hostel} students={students} feePayments={feePayments} />
+                      </div>
+                      {hostel?.paymentSettings?.accountNumber && (
+                        <>
+                          {/* Mobile/Tablet: Modal Opener */}
+                          <div
+                            className="card hl-card p-3 p-md-4 d-flex d-lg-none flex-row align-items-center justify-content-between gap-2"
+                            style={{ cursor: 'pointer' }}
+                            onClick={() => setShowPaymentModal(true)}
+                          >
+                            <div>
+                              <div className="fw-bold">Bank Account Info</div>
+                              <div className="small text-muted">
+                                {hostel.paymentSettings.bankName} · {hostel.paymentSettings.upiId ? 'Bank & UPI QR available' : 'View bank account details'}
                               </div>
-                            ))}
-                          </div>
-                          {hostel.paymentSettings.upiId && (
-                            <div className="text-center p-3 mt-3 rounded-3 bg-light border">
-                              <img
-                                src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(`upi://pay?pa=${hostel.paymentSettings.upiId}&pn=${hostel.paymentSettings.accountName || hostel.name}&cu=INR`)}`}
-                                alt="UPI QR Code"
-                                className="img-fluid rounded-2 bg-white p-2 border"
-                                style={{ maxWidth: '180px' }}
-                              />
-                              <div className="small text-muted mt-2">Scan with any UPI app to pay</div>
                             </div>
-                          )}
-                        </div>
-                      </>
-                    )}
-                    <div className="d-grid gap-4">
-                      <div>
-                        <h5 className="fw-bold mb-1">Pending Fee Verifications</h5>
-                        <p className="text-muted small mb-3">Review and verify payment proofs submitted by hostellers</p>
-                        {feePayments.filter((fp) => fp.status === 'pending').length === 0 ? (
-                          <div className="text-muted small text-center py-3">No pending payment proofs to verify.</div>
-                        ) : (
-                          <div className="d-grid gap-3">
-                            {feePayments
-                              .filter((fp) => fp.status === 'pending')
-                              .map((fp) => (
-                                <div key={fp._id} className="p-3 rounded-3 bg-light border d-flex flex-column flex-sm-row justify-content-between gap-3">
-                                  <div className="min-w-0">
-                                    <div className="fw-bold">
+                            <button type="button" className="btn btn-sm btn-outline-official rounded-3 px-3 fw-semibold flex-shrink-0">
+                              View
+                            </button>
+                          </div>
+
+                          {/* Large Screen: Inline Bank Account Info */}
+                          <div className="card hl-card p-4 d-none d-lg-block">
+                            <div className="mb-3">
+                              <h5 className="fw-bold mb-0">Bank Account Info</h5>
+                              <small className="text-muted">{hostel.name}</small>
+                            </div>
+                            <div className="p-3 rounded-3 bg-light border d-grid gap-2">
+                              {[
+                                ['Account Name', hostel.paymentSettings.accountName],
+                                ['Account Number', hostel.paymentSettings.accountNumber],
+                                ['IFSC Code', hostel.paymentSettings.ifsc],
+                                ['Bank Name', hostel.paymentSettings.bankName],
+                                ['Branch Name', hostel.paymentSettings.branchName],
+                                ...(hostel.paymentSettings.upiId ? [['UPI ID', hostel.paymentSettings.upiId]] : [])
+                              ].map(([label, val]) => (
+                                <div key={label} className="hl-field">
+                                  <span className="text-muted small">{label}</span>
+                                  <span className="fw-semibold text-end text-break ms-3 d-inline-flex align-items-center gap-2">
+                                    <span>{val}</span>
+                                    {(label === 'Account Number' || label === 'UPI ID') && (
                                       <button
                                         type="button"
-                                        className="btn btn-link p-0 fw-bold color-official text-decoration-none text-start"
+                                        className="btn btn-sm btn-link color-official p-0 border-0 d-inline-flex align-items-center"
+                                        title={`Copy ${label}`}
+                                        aria-label={`Copy ${label}`}
                                         onClick={() => {
-                                          const full = students.find((s) => s._id === (fp.studentId?._id || fp.studentId)) || fp.studentId
-                                          if (full) setDetailStudent({ ...full, readOnly: true })
+                                          navigator.clipboard.writeText(val)
+                                          toast.success(`${label} copied`)
                                         }}
                                       >
-                                        {fp.studentId?.name || 'Hosteller'}
-                                      </button>{' '}
-                                      <span className="small text-muted fw-normal">
-                                        (Room {fp.studentId?.roomNo || '—'})
-                                      </span>
-                                    </div>
-                                    <div className="d-flex flex-wrap align-items-baseline gap-2 mt-1">
-                                      <span className="fw-bold text-dark">₹{fp.paidAmount}</span>
-                                      {Number(fp.paidAmount) < Number(fp.totalAmount) && (
-                                        <span className="small text-danger text-decoration-line-through">₹{fp.totalAmount}</span>
-                                      )}
-                                      <span className="small text-muted">
-                                        {fp.transactionDate ? `Date: ${fp.transactionDate.split('-').reverse().join('-')}` : ''}
-                                        {fp.bankRefNo ? ` · Ref: ${fp.bankRefNo}` : ''}
-                                      </span>
-                                    </div>
-                                    <div className="d-flex flex-wrap gap-1 mt-2">
-                                      {(fp.items || []).map((it, idx) => (
-                                        <span key={idx} className="badge bg-white text-secondary border rounded-pill px-2 py-1 text-capitalize">
-                                          {it.type} · ₹{it.amount}
-                                        </span>
-                                      ))}
-                                    </div>
-                                  </div>
-                                  <div className="d-flex flex-wrap flex-sm-column align-items-center align-items-sm-end justify-content-between gap-2 flex-shrink-0">
-                                    <button
-                                      type="button"
-                                      className="btn btn-sm btn-outline-official rounded-3 px-2 py-1 fw-semibold"
-                                      onClick={() =>
-                                        setPreviewProof({
-                                          url: fp.proofUrl,
-                                          name: `${fp.studentId?.name || 'Payment Proof'} · ₹${fp.paidAmount}`,
-                                          transactionDate: fp.transactionDate,
-                                          bankRefNo: fp.bankRefNo
-                                        })
-                                      }
-                                    >
-                                      View Proof
-                                    </button>
-                                    <div className="d-flex gap-2">
-                                      <button
-                                        type="button"
-                                        className="btn btn-sm bg-official rounded-3 px-3 py-1 fw-semibold"
-                                        onClick={async () => {
-                                          try {
-                                            await api.post(`/v2/hostel/fee-payments/${fp._id}/verify`, {}, { headers: { Authorization: `Bearer ${token}` } })
-                                            toast.success('Payment verified')
-                                            loadData()
-                                          } catch (err) {
-                                            toast.error(err.response?.data?.message || 'Failed to verify')
-                                          }
-                                        }}
-                                      >
-                                        Verify
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                                          <path fillRule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z" />
+                                        </svg>
                                       </button>
-                                      <button
-                                        type="button"
-                                        className="btn btn-sm btn-outline-danger rounded-3 px-2 py-1 fw-semibold"
-                                        onClick={() => setDeclineModal({ id: fp._id, studentName: fp.studentId?.name || 'Hosteller', reason: '' })}
-                                      >
-                                        Decline
-                                      </button>
-                                    </div>
-                                  </div>
+                                    )}
+                                  </span>
                                 </div>
                               ))}
+                            </div>
+                            {hostel.paymentSettings.upiId && (
+                              <div className="text-center p-3 mt-3 rounded-3 bg-light border">
+                                <img
+                                  src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(`upi://pay?pa=${hostel.paymentSettings.upiId}&pn=${hostel.paymentSettings.accountName || hostel.name}&cu=INR`)}`}
+                                  alt="UPI QR Code"
+                                  className="img-fluid rounded-2 bg-white p-2 border"
+                                  style={{ maxWidth: '180px' }}
+                                />
+                                <div className="small text-muted mt-2">Scan with any UPI app to pay</div>
+                              </div>
+                            )}
                           </div>
-                        )}
+                        </>
+                      )}
+                    </div>
+                    <div
+                      className="d-grid gap-3 hl-fees-scroll-col"
+                      style={feesLeftMaxH ? { maxHeight: `${feesLeftMaxH}px`, overflowY: 'auto', paddingRight: '4px' } : undefined}
+                    >
+                      <div className="p-1 rounded-3 bg-light border d-flex gap-1">
+                        <button
+                          type="button"
+                          className={`btn btn-sm flex-fill rounded-2 fw-semibold d-flex align-items-center justify-content-center gap-2 ${feeSubTab === 'pending' ? 'bg-official shadow-sm' : 'btn-light border-0 text-secondary'}`}
+                          onClick={() => setFeeSubTab('pending')}
+                        >
+                          <span>Pending</span>
+                          <span className={`badge rounded-pill ${feeSubTab === 'pending' ? 'bg-white text-dark' : 'bg-warning text-dark'}`}>
+                            {feePayments.filter((fp) => fp.status === 'pending').length}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          className={`btn btn-sm flex-fill rounded-2 fw-semibold d-flex align-items-center justify-content-center gap-2 ${feeSubTab === 'verified' ? 'bg-official shadow-sm' : 'btn-light border-0 text-secondary'}`}
+                          onClick={() => setFeeSubTab('verified')}
+                        >
+                          <span>Verified</span>
+                          <span className={`badge rounded-pill ${feeSubTab === 'verified' ? 'bg-white text-dark' : 'bg-success'}`}>
+                            {feePayments.filter((fp) => fp.status === 'paid').length}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          className={`btn btn-sm flex-fill rounded-2 fw-semibold d-flex align-items-center justify-content-center gap-2 ${feeSubTab === 'due' ? 'bg-official shadow-sm' : 'btn-light border-0 text-secondary'}`}
+                          onClick={() => setFeeSubTab('due')}
+                        >
+                          <span>Due</span>
+                          <span className={`badge rounded-pill ${feeSubTab === 'due' ? 'bg-white text-dark' : 'bg-danger'}`}>
+                            {(() => {
+                              const terms = hostel.feeTerms || []
+                              const totalFee = terms.reduce((s, ft) => s + Number(ft.amount || 0) + (ft.additionalAmounts || []).reduce((a, x) => a + Number(x.amount || 0), 0), 0)
+                              if (totalFee <= 0) return 0
+                              return students.filter((st) => {
+                                const paid = feePayments
+                                  .filter((fp) => fp.status === 'paid' && String(fp.studentId?._id || fp.studentId) === String(st._id))
+                                  .reduce((s, fp) => s + Number(fp.paidAmount || 0), 0)
+                                return totalFee - paid > 0
+                              }).length
+                            })()}
+                          </span>
+                        </button>
                       </div>
 
-                      {feePayments.some((fp) => fp.status === 'paid') && (
+                      <SearchBox
+                        placeholder={feeSubTab === 'due' ? 'Search by name or room' : 'Search by name, room or ref no'}
+                        value={feeSearch}
+                        onChange={setFeeSearch}
+                      />
+
+                      {feeSubTab === 'pending' ? (
                         <div>
-                          <h5 className="fw-bold mb-1">Verified Fees</h5>
-                          <p className="text-muted small mb-3">Recently verified hosteller payments</p>
-                          <div className="d-grid gap-2">
-                            {feePayments
-                              .filter((fp) => fp.status === 'paid')
-                              .map((fp) => (
-                                <div key={fp._id} className="p-3 rounded-3 bg-light border d-flex align-items-center justify-content-between gap-2">
-                                  <div className="min-w-0">
-                                    <div className="fw-bold">
-                                      <button
-                                        type="button"
-                                        className="btn btn-link p-0 fw-bold color-official text-decoration-none text-start"
-                                        onClick={() => {
-                                          const full = students.find((s) => s._id === (fp.studentId?._id || fp.studentId)) || fp.studentId
-                                          if (full) setDetailStudent({ ...full, readOnly: true })
-                                        }}
-                                      >
-                                        {fp.studentId?.name || 'Hosteller'}
-                                      </button>{' '}
-                                      <span className="small text-muted fw-normal">(Room {fp.studentId?.roomNo || '—'})</span>
-                                    </div>
-                                    <div className="d-flex flex-wrap align-items-baseline gap-2 mt-1">
-                                      <span className="fw-bold text-dark">₹{fp.paidAmount}</span>
-                                      {Number(fp.paidAmount) < Number(fp.totalAmount) && (
-                                        <span className="small text-danger text-decoration-line-through">₹{fp.totalAmount}</span>
-                                      )}
-                                      {fp.items?.[0]?.term && (
-                                        <span className="small text-muted">
-                                          {fp.items[0].term.split(' to ').map((m) => {
-                                            const [y, mo] = m.split('-')
-                                            if (!y || !mo) return m
-                                            const d = new Date(Number(y), Number(mo) - 1)
-                                            return `${d.toLocaleString('en-US', { month: 'short' })},${y.slice(-2)}`
-                                          }).join(' to ')}
+                          <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                              <h5 className="fw-bold mb-1">Pending Fee Verifications</h5>
+                              <p className="text-muted small mb-0">Review and verify payment proofs submitted by hostellers</p>
+                            </div>
+                            <span className="badge rounded-pill px-3 py-2 fw-semibold flex-shrink-0" style={{ backgroundColor: 'var(--hl-primary-soft)', color: 'var(--hl-primary)' }}>
+                              Total: ₹{feePayments.filter((fp) => fp.status === 'pending').reduce((s, fp) => s + Number(fp.paidAmount || 0), 0)}
+                            </span>
+                          </div>
+                          {feePayments.filter((fp) => fp.status === 'pending').length === 0 ? (
+                            <div className="text-muted small text-center py-3">No pending payment proofs to verify.</div>
+                          ) : (
+                            <div
+                      className="d-grid gap-3 hl-fees-scroll-col"
+                      style={feesLeftMaxH ? { maxHeight: `${feesLeftMaxH}px`, overflowY: 'auto', paddingRight: '4px' } : undefined}
+                    >
+                              {feePayments
+                                .filter((fp) => {
+                                  if (fp.status !== 'pending') return false
+                                  const q = feeSearch.trim().toLowerCase()
+                                  if (!q) return true
+                                  return (
+                                    (fp.studentId?.name || '').toLowerCase().includes(q) ||
+                                    String(fp.studentId?.roomNo || '').toLowerCase().includes(q) ||
+                                    (fp.bankRefNo || '').toLowerCase().includes(q)
+                                  )
+                                })
+                                .map((fp) => (
+                                  <div key={fp._id} className="p-3 rounded-3 bg-light border d-flex flex-column flex-sm-row justify-content-between gap-3">
+                                    <div className="min-w-0">
+                                      <div className="fw-bold">
+                                        <button
+                                          type="button"
+                                          className="btn btn-link p-0 fw-bold color-official text-decoration-none text-start"
+                                          onClick={() => {
+                                            const full = students.find((s) => s._id === (fp.studentId?._id || fp.studentId)) || fp.studentId
+                                            if (full) setDetailStudent({ ...full, readOnly: true })
+                                          }}
+                                        >
+                                          {fp.studentId?.name || 'Hosteller'}
+                                        </button>{' '}
+                                        <span className="small text-muted fw-normal">
+                                          (Room {fp.studentId?.roomNo || '—'})
                                         </span>
-                                      )}
-                                    </div>
-                                    {fp.transactionDate && (
-                                      <div className="small text-muted mt-1">
-                                        Payment Date: {(() => {
-                                          const [y, m, d] = fp.transactionDate.split('-')
-                                          if (!y || !m || !d) return fp.transactionDate
-                                          const dt = new Date(Number(y), Number(m) - 1, Number(d))
-                                          return `${d}-${dt.toLocaleString('en-US', { month: 'short' })}-${y}`
-                                        })()}
                                       </div>
-                                    )}
-                                    {fp.bankRefNo && (
-                                      <div className="small text-muted mt-1">Ref. No.: {fp.bankRefNo}</div>
-                                    )}
-                                  </div>
-                                  <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0 hl-paid-side">
-                                    <span className="badge rounded-pill px-2 py-1 text-uppercase bg-success" style={{ fontSize: '0.68rem' }}>
-                                      paid
-                                    </span>
-                                    {fp.proofUrl && (
+                                      <div className="d-flex flex-wrap align-items-baseline gap-2 mt-1">
+                                        <span className="fw-bold text-dark">₹{fp.paidAmount}</span>
+                                        {Number(fp.paidAmount) < Number(fp.totalAmount) && (
+                                          <span className="small text-danger text-decoration-line-through">₹{fp.totalAmount}</span>
+                                        )}
+                                        <span className="small text-muted">
+                                          {fp.transactionDate ? `Date: ${fp.transactionDate.split('-').reverse().join('-')}` : ''}
+                                          {fp.bankRefNo ? ` · Ref: ${fp.bankRefNo}` : ''}
+                                        </span>
+                                      </div>
+                                      <div className="d-flex flex-wrap gap-1 mt-2">
+                                        {(fp.items || []).map((it, idx) => (
+                                          <span key={idx} className="badge bg-white text-secondary border rounded-pill px-2 py-1 text-capitalize">
+                                            {it.type} · ₹{it.amount}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    </div>
+                                    <div className="d-flex flex-wrap flex-sm-column align-items-center align-items-sm-end justify-content-between gap-2 flex-shrink-0">
                                       <button
                                         type="button"
                                         className="btn btn-sm btn-outline-official rounded-3 px-2 py-1 fw-semibold"
@@ -1093,11 +1109,203 @@ export default function HostelDashboard() {
                                       >
                                         View Proof
                                       </button>
-                                    )}
+                                      <div className="d-flex gap-2">
+                                        <button
+                                          type="button"
+                                          className="btn btn-sm bg-official rounded-3 px-3 py-1 fw-semibold"
+                                          onClick={async () => {
+                                            try {
+                                              await api.post(`/v2/hostel/fee-payments/${fp._id}/verify`, {}, { headers: { Authorization: `Bearer ${token}` } })
+                                              toast.success('Payment verified')
+                                              loadData()
+                                            } catch (err) {
+                                              toast.error(err.response?.data?.message || 'Failed to verify')
+                                            }
+                                          }}
+                                        >
+                                          Verify
+                                        </button>
+                                        <button
+                                          type="button"
+                                          className="btn btn-sm btn-outline-danger rounded-3 px-2 py-1 fw-semibold"
+                                          onClick={() => setDeclineModal({ id: fp._id, studentName: fp.studentId?.name || 'Hosteller', reason: '' })}
+                                        >
+                                          Decline
+                                        </button>
+                                      </div>
+                                    </div>
                                   </div>
-                                </div>
-                              ))}
+                                ))}
+                            </div>
+                          )}
+                        </div>
+                      ) : feeSubTab === 'verified' ? (
+                        <div>
+                          <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                              <h5 className="fw-bold mb-1">Verified Fees</h5>
+                              <p className="text-muted small mb-0">Recently verified hosteller payments</p>
+                            </div>
+                            <span className="badge bg-success rounded-pill px-3 py-2 fw-semibold flex-shrink-0">
+                              Total: ₹{feePayments.filter((fp) => fp.status === 'paid').reduce((s, fp) => s + Number(fp.paidAmount || 0), 0)}
+                            </span>
                           </div>
+                          {feePayments.filter((fp) => {
+                            if (fp.status !== 'paid') return false
+                            const q = feeSearch.trim().toLowerCase()
+                            if (!q) return true
+                            return (
+                              (fp.studentId?.name || '').toLowerCase().includes(q) ||
+                              String(fp.studentId?.roomNo || '').toLowerCase().includes(q) ||
+                              (fp.bankRefNo || '').toLowerCase().includes(q)
+                            )
+                          }).length === 0 ? (
+                            <div className="text-muted small text-center py-3">No verified payments yet.</div>
+                          ) : (
+                            <div className="d-grid gap-2">
+                              {feePayments
+                                .filter((fp) => {
+                                  if (fp.status !== 'paid') return false
+                                  const q = feeSearch.trim().toLowerCase()
+                                  if (!q) return true
+                                  return (
+                                    (fp.studentId?.name || '').toLowerCase().includes(q) ||
+                                    String(fp.studentId?.roomNo || '').toLowerCase().includes(q) ||
+                                    (fp.bankRefNo || '').toLowerCase().includes(q)
+                                  )
+                                })
+                                .map((fp) => (
+                                  <div key={fp._id} className="p-3 rounded-3 bg-light border d-flex align-items-center justify-content-between gap-2">
+                                    <div className="min-w-0">
+                                      <div className="fw-bold">
+                                        <button
+                                          type="button"
+                                          className="btn btn-link p-0 fw-bold color-official text-decoration-none text-start"
+                                          onClick={() => {
+                                            const full = students.find((s) => s._id === (fp.studentId?._id || fp.studentId)) || fp.studentId
+                                            if (full) setDetailStudent({ ...full, readOnly: true })
+                                          }}
+                                        >
+                                          {fp.studentId?.name || 'Hosteller'}
+                                        </button>{' '}
+                                        <span className="small text-muted fw-normal">(Room {fp.studentId?.roomNo || '—'})</span>
+                                      </div>
+                                      <div className="d-flex flex-wrap align-items-baseline gap-2 mt-1">
+                                        <span className="fw-bold text-dark">₹{fp.paidAmount}</span>
+                                        {Number(fp.paidAmount) < Number(fp.totalAmount) && (
+                                          <span className="small text-danger text-decoration-line-through">₹{fp.totalAmount}</span>
+                                        )}
+                                        {fp.items?.[0]?.term && (
+                                          <span className="small text-muted">
+                                            {fp.items[0].term.split(' to ').map((m) => {
+                                              const [y, mo] = m.split('-')
+                                              if (!y || !mo) return m
+                                              const d = new Date(Number(y), Number(mo) - 1)
+                                              return `${d.toLocaleString('en-US', { month: 'short' })},${y.slice(-2)}`
+                                            }).join(' to ')}
+                                          </span>
+                                        )}
+                                      </div>
+                                      {fp.transactionDate && (
+                                        <div className="small text-muted mt-1">
+                                          Payment Date: {(() => {
+                                            const [y, m, d] = fp.transactionDate.split('-')
+                                            if (!y || !m || !d) return fp.transactionDate
+                                            const dt = new Date(Number(y), Number(m) - 1, Number(d))
+                                            return `${d}-${dt.toLocaleString('en-US', { month: 'short' })}-${y}`
+                                          })()}
+                                        </div>
+                                      )}
+                                      {fp.bankRefNo && (
+                                        <div className="small text-muted mt-1">Ref. No.: {fp.bankRefNo}</div>
+                                      )}
+                                    </div>
+                                    <div className="d-flex flex-column align-items-end gap-1 flex-shrink-0 hl-paid-side">
+                                      <span className="badge rounded-pill px-2 py-1 text-uppercase bg-success" style={{ fontSize: '0.68rem' }}>
+                                        paid
+                                      </span>
+                                      {fp.proofUrl && (
+                                        <button
+                                          type="button"
+                                          className="btn btn-sm btn-outline-official rounded-3 px-2 py-1 fw-semibold"
+                                          onClick={() =>
+                                            setPreviewProof({
+                                              url: fp.proofUrl,
+                                              name: `${fp.studentId?.name || 'Payment Proof'} · ₹${fp.paidAmount}`,
+                                              transactionDate: fp.transactionDate,
+                                              bankRefNo: fp.bankRefNo
+                                            })
+                                          }
+                                        >
+                                          View Proof
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                ))}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div>
+                          {(() => {
+                            const terms = hostel.feeTerms || []
+                            const totalFee = terms.reduce((s, ft) => s + Number(ft.amount || 0) + (ft.additionalAmounts || []).reduce((a, x) => a + Number(x.amount || 0), 0), 0)
+                            const dueStudents = totalFee <= 0 ? [] : students
+                              .map((st) => {
+                                const paid = feePayments
+                                  .filter((fp) => fp.status === 'paid' && String(fp.studentId?._id || fp.studentId) === String(st._id))
+                                  .reduce((s, fp) => s + Number(fp.paidAmount || 0), 0)
+                                return { ...st, dueAmount: totalFee - paid }
+                              })
+                              .filter((st) => {
+                                if (st.dueAmount <= 0) return false
+                                const q = feeSearch.trim().toLowerCase()
+                                if (!q) return true
+                                return (
+                                  (st.name || '').toLowerCase().includes(q) ||
+                                  String(st.roomNo || '').toLowerCase().includes(q)
+                                )
+                              })
+                            const totalDue = dueStudents.reduce((s, st) => s + st.dueAmount, 0)
+
+                            return (
+                              <>
+                                <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                  <div>
+                                    <h5 className="fw-bold mb-1">Due Fees</h5>
+                                    <p className="text-muted small mb-0">Hostellers with remaining fee balance</p>
+                                  </div>
+                                  <span className="badge bg-danger rounded-pill px-3 py-2 fw-semibold flex-shrink-0">
+                                    Total: ₹{totalDue}
+                                  </span>
+                                </div>
+                                {dueStudents.length === 0 ? (
+                                  <div className="text-muted small text-center py-3">No hostellers have due fees.</div>
+                                ) : (
+                                  <div className="d-grid gap-2">
+                                    {dueStudents.map((st) => (
+                                      <div key={st._id} className="p-3 rounded-3 bg-light border d-flex align-items-center justify-content-between gap-2">
+                                        <div className="min-w-0">
+                                          <button
+                                            type="button"
+                                            className="btn btn-link p-0 fw-bold color-official text-decoration-none text-start"
+                                            onClick={() => setDetailStudent({ ...st, readOnly: true })}
+                                          >
+                                            {st.name}
+                                          </button>
+                                          <div className="small text-muted">Room {st.roomNo || '—'}</div>
+                                        </div>
+                                        <span className="badge bg-danger rounded-pill px-3 py-2 fw-semibold">
+                                          ₹{st.dueAmount} due
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                )}
+                              </>
+                            )
+                          })()}
                         </div>
                       )}
                     </div>
@@ -2101,6 +2309,28 @@ export default function HostelDashboard() {
                   {previewProof.bankRefNo && <span>Ref No: {previewProof.bankRefNo}</span>}
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+      {showTermFeesModal && (
+        <div
+          className="modal d-block"
+          style={{ backgroundColor: 'rgba(0,0,0,0.6)', zIndex: 1055 }}
+          onClick={() => setShowTermFeesModal(false)}
+        >
+          <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-content border-0 bg-transparent">
+              <div className="position-relative">
+                <button
+                  type="button"
+                  className="btn-close position-absolute top-0 end-0 m-3"
+                  style={{ zIndex: 2 }}
+                  aria-label="Close"
+                  onClick={() => setShowTermFeesModal(false)}
+                />
+                <CurrentTermFeesPanel hostel={hostel} students={students} feePayments={feePayments} />
+              </div>
             </div>
           </div>
         </div>
