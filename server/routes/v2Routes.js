@@ -1004,13 +1004,19 @@ async function applyDueScheduledAttendances(student) {
   if (!due.length) return false
 
   for (const item of due) {
-    student.prevLastStatusChange = student.lastStatusChange
+    const schedTime = new Date(item.scheduledAt)
+    const within12Hours = student.lastStatusChange && (schedTime - new Date(student.lastStatusChange)) < 12 * 60 * 60 * 1000
     student.hostelStatus = item.status
-    student.lastStatusChange = new Date(item.scheduledAt)
+    if (within12Hours && student.prevLastStatusChange) {
+      student.lastStatusChange = student.prevLastStatusChange
+    } else {
+      student.prevLastStatusChange = student.lastStatusChange
+      student.lastStatusChange = schedTime
+    }
     student.lastUpdatedBy = "scheduled"
     student.attendanceHistory = [
       ...(student.attendanceHistory || []).slice(-9),
-      { status: item.status, updatedAt: new Date(item.scheduledAt), updatedBy: "scheduled" }
+      { status: item.status, updatedAt: schedTime, updatedBy: "scheduled" }
     ]
   }
   student.scheduledAttendances = list.filter((s) => new Date(s.scheduledAt) > now)
@@ -1033,7 +1039,11 @@ router.post("/student/scheduled-attendance", authGuard, async (req, res) => {
     const { status, scheduledAt } = req.body
     if (!["IN", "OUT"].includes(status)) return res.status(400).json({ message: "Status must be IN or OUT" })
     const dt = new Date(scheduledAt)
-    if (!scheduledAt || Number.isNaN(dt.getTime()) || dt <= new Date()) {
+    if (!scheduledAt || Number.isNaN(dt.getTime())) {
+      return res.status(400).json({ message: "Please choose a valid date and time" })
+    }
+    dt.setSeconds(0, 0)
+    if (dt <= new Date()) {
       return res.status(400).json({ message: "Please choose a future date and time" })
     }
     const student = await User.findById(req.auth.id)

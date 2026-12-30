@@ -881,3 +881,15 @@ html {
   animation: hlShimmer 1.4s ease-in-out infinite;
   border-radius: 8px;
 }
+
+input[type="datetime-local"].form-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+input[type="datetime-local"].form-control::-webkit-datetime-edit {
+  padding: 0;
+  text-align: center;
+}

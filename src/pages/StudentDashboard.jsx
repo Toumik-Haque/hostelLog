@@ -353,7 +353,7 @@ export default function StudentDashboard() {
                   style={activeTab === 'attendance' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
                   onClick={() => setActiveTab('attendance')}
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z" /><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0" /></svg>
                   <span>Attendance</span>
                 </button>
                 <button
@@ -459,11 +459,11 @@ export default function StudentDashboard() {
                           className="p-3 rounded-3 border d-flex flex-row align-items-center justify-content-between gap-2"
                           style={{ backgroundColor: 'var(--hl-primary-soft)', borderColor: 'var(--hl-border)' }}
                         >
-                          <div className="d-flex flex-wrap align-items-center gap-2">
-                            <span className={`badge rounded-pill px-2 py-1 ${item.status === 'IN' ? 'bg-official' : 'bg-danger'}`}>
+                          <div className="d-flex flex-nowrap align-items-center gap-2 min-w-0">
+                            <span className={`badge rounded-pill px-2 py-1 flex-shrink-0 ${item.status === 'IN' ? 'bg-official' : 'bg-danger'}`}>
                               {item.status === 'IN' ? 'Present' : 'Absent'}
                             </span>
-                            <span className="small fw-semibold text-dark">
+                            <span className="small fw-semibold text-dark text-nowrap">
                               {new Date(item.scheduledAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })}
                             </span>
                           </div>
@@ -482,7 +482,7 @@ export default function StudentDashboard() {
                               }}
                             >
                               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                                <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
+                                <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325" />
                               </svg>
                             </button>
                             <button
@@ -493,8 +493,8 @@ export default function StudentDashboard() {
                               onClick={() => setConfirmRemoveSchedule(item._id)}
                             >
                               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                                <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
-                                <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+                                <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                                <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
                               </svg>
                             </button>
                           </div>
@@ -565,119 +565,119 @@ export default function StudentDashboard() {
                 )}
                 <div className="hl-people">
                   {shownPeople.map((h) => {
-                      const isSelected = student.isManager && selectedIds.includes(h._id)
-                      return (
-                        <div key={h._id} className={`card hl-card hl-person p-3 ${isSelected ? 'is-selected' : ''}`}>
-                          <div className="text-muted mb-2 d-flex align-items-center justify-content-between gap-2" style={{ fontSize: '0.75rem' }}>
-                            <div className="d-flex align-items-center gap-2">
-                              <span className={`badge rounded-pill hl-person-status ${h.hostelStatus === 'IN' ? 'is-in' : ''}`}>
-                                {h.hostelStatus === 'IN' ? 'Present' : 'Absent'}
-                              </span>
-                              <span>Since: {h.lastStatusChange ? new Date(h.lastStatusChange).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }) : '—'}</span>
-                            </div>
-                            {student.isManager && (
-                              <button
-                                type="button"
-                                className={`btn btn-sm rounded-3 py-1 px-2 fw-semibold hl-select ${isSelected ? 'btn-official' : ''}`}
-                                style={{ fontSize: '0.72rem' }}
-                                onClick={() => toggleSelect(h._id)}
-                              >
-                                {isSelected ? 'Selected' : 'Select'}
-                              </button>
-                            )}
+                    const isSelected = student.isManager && selectedIds.includes(h._id)
+                    return (
+                      <div key={h._id} className={`card hl-card hl-person p-3 ${isSelected ? 'is-selected' : ''}`}>
+                        <div className="text-muted mb-2 d-flex align-items-center justify-content-between gap-2" style={{ fontSize: '0.75rem' }}>
+                          <div className="d-flex align-items-center gap-2">
+                            <span className={`badge rounded-pill hl-person-status ${h.hostelStatus === 'IN' ? 'is-in' : ''}`}>
+                              {h.hostelStatus === 'IN' ? 'Present' : 'Absent'}
+                            </span>
+                            <span>Since: {h.lastStatusChange ? new Date(h.lastStatusChange).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }) : '—'}</span>
                           </div>
-                          <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
-                            <div className="min-w-0">
-                              <div
-                                className="fw-semibold hl-person-name d-inline-flex align-items-center gap-1"
-                                style={{ cursor: 'pointer' }}
-                                onClick={() => setDetailStudent(h)}
-                              >
-                                <span>{h.name}</span>
-                                {h.isManager && <span className="badge hl-person-tag rounded-pill" style={{ fontSize: '0.65rem' }}>M</span>}
-                              </div>
-                              <small className="text-muted d-block">
-                                {h.roomNo ? `Room ${h.roomNo} • ` : ''}{h.department ? `${h.department} • ` : ''}{h.rollNo}
-                              </small>
-                              {h.foodPreference && (
-                                <small className="text-secondary d-block mt-1" style={{ fontSize: '0.75rem' }}>
-                                  Food: <span className="fw-semibold">{foodSummary(h)}</span>
-                                </small>
-                              )}
-                            </div>
-                            <div
-                              className="rounded-circle bg-light d-flex align-items-center justify-content-center text-secondary flex-shrink-0 overflow-hidden"
-                              style={{
-                                width: '42px',
-                                height: '42px',
-                                cursor: 'pointer',
-                                border: `3px solid ${(() => {
-                                  const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
-                                  if (!lastTerm) return '#198754'
-                                  const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
-                                  const paidForTerm = (data.hostelFeePayments || [])
-                                    .filter((fp) => String(fp.studentId) === String(h._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
-                                    .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
-                                  return paidForTerm >= termTotal ? '#198754' : paidForTerm > 0 ? '#0d6efd' : '#dc3545'
-                                })()}`
-                              }}
-                              onClick={() => setPreviewPhoto({ url: h.profilePhoto || '', name: h.name, student: h })}
+                          {student.isManager && (
+                            <button
+                              type="button"
+                              className={`btn btn-sm rounded-3 py-1 px-2 fw-semibold hl-select ${isSelected ? 'btn-official' : ''}`}
+                              style={{ fontSize: '0.72rem' }}
+                              onClick={() => toggleSelect(h._id)}
                             >
-                              {h.profilePhoto ? (
-                                <img src={h.profilePhoto} alt={h.name} className="w-100 h-100 object-fit-cover" />
-                              ) : (
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
-                                  <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
-                                  <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
-                                </svg>
-                              )}
-                            </div>
-                          </div>
-                          {(h.mobile || h.email) && (
-                            <div className="border-top pt-2 hl-actions">
-                              {h.mobile && (
-                                <>
-                                  <a
-                                    href={`tel:${h.mobile}`}
-                                    className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
-                                    title="Call"
-                                  >
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                                      <path fillRule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z" />
-                                    </svg>
-                                    <span style={{ fontSize: '0.75rem' }}>Call</span>
-                                  </a>
-                                  <a
-                                    href={`https://wa.me/${h.mobile.replace(/[^0-9]/g, '').length === 10 ? '91' + h.mobile.replace(/[^0-9]/g, '') : h.mobile.replace(/[^0-9]/g, '')}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
-                                    title="WhatsApp"
-                                  >
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                                      <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347s-.445-1.076-.612-1.47c-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.921.81 2.054c.098.133 1.397 2.133 3.386 2.992.473.205.843.326 1.132.418.475.152.908.13 1.25.079.381-.056 1.17-.478 1.335-.94.164-.461.164-.857.114-.94-.049-.085-.182-.134-.38-.233" />
-                                    </svg>
-                                    <span style={{ fontSize: '0.75rem' }}>WhatsApp</span>
-                                  </a>
-                                </>
-                              )}
-                              {h.email && (
-                                <a
-                                  href={`mailto:${h.email}`}
-                                  className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
-                                  title="Email"
-                                >
-                                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                                    <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z" />
-                                  </svg>
-                                  <span style={{ fontSize: '0.75rem' }}>Email</span>
-                                </a>
-                              )}
-                            </div>
+                              {isSelected ? 'Selected' : 'Select'}
+                            </button>
                           )}
                         </div>
-                      )
-                    })}
+                        <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
+                          <div className="min-w-0">
+                            <div
+                              className="fw-semibold hl-person-name d-inline-flex align-items-center gap-1"
+                              style={{ cursor: 'pointer' }}
+                              onClick={() => setDetailStudent(h)}
+                            >
+                              <span>{h.name}</span>
+                              {h.isManager && <span className="badge hl-person-tag rounded-pill" style={{ fontSize: '0.65rem' }}>M</span>}
+                            </div>
+                            <small className="text-muted d-block">
+                              {h.roomNo ? `Room ${h.roomNo} • ` : ''}{h.department ? `${h.department} • ` : ''}{h.rollNo}
+                            </small>
+                            {h.foodPreference && (
+                              <small className="text-secondary d-block mt-1" style={{ fontSize: '0.75rem' }}>
+                                Food: <span className="fw-semibold">{foodSummary(h)}</span>
+                              </small>
+                            )}
+                          </div>
+                          <div
+                            className="rounded-circle bg-light d-flex align-items-center justify-content-center text-secondary flex-shrink-0 overflow-hidden"
+                            style={{
+                              width: '42px',
+                              height: '42px',
+                              cursor: 'pointer',
+                              border: `3px solid ${(() => {
+                                const lastTerm = (hostel?.feeTerms || []).slice(-1)[0]
+                                if (!lastTerm) return '#198754'
+                                const termTotal = Number(lastTerm.amount || 0) + (lastTerm.additionalAmounts || []).reduce((sum, a) => sum + Number(a.amount || 0), 0)
+                                const paidForTerm = (data.hostelFeePayments || [])
+                                  .filter((fp) => String(fp.studentId) === String(h._id) && (fp.items || []).some((it) => String(it.feeTermId) === String(lastTerm._id) || it.term === lastTerm.term))
+                                  .reduce((sum, fp) => sum + Number(fp.paidAmount || 0), 0)
+                                return paidForTerm >= termTotal ? '#198754' : paidForTerm > 0 ? '#0d6efd' : '#dc3545'
+                              })()}`
+                            }}
+                            onClick={() => setPreviewPhoto({ url: h.profilePhoto || '', name: h.name, student: h })}
+                          >
+                            {h.profilePhoto ? (
+                              <img src={h.profilePhoto} alt={h.name} className="w-100 h-100 object-fit-cover" />
+                            ) : (
+                              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                                <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
+                              </svg>
+                            )}
+                          </div>
+                        </div>
+                        {(h.mobile || h.email) && (
+                          <div className="border-top pt-2 hl-actions">
+                            {h.mobile && (
+                              <>
+                                <a
+                                  href={`tel:${h.mobile}`}
+                                  className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
+                                  title="Call"
+                                >
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                                    <path fillRule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z" />
+                                  </svg>
+                                  <span style={{ fontSize: '0.75rem' }}>Call</span>
+                                </a>
+                                <a
+                                  href={`https://wa.me/${h.mobile.replace(/[^0-9]/g, '').length === 10 ? '91' + h.mobile.replace(/[^0-9]/g, '') : h.mobile.replace(/[^0-9]/g, '')}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
+                                  title="WhatsApp"
+                                >
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347s-.445-1.076-.612-1.47c-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.921.81 2.054c.098.133 1.397 2.133 3.386 2.992.473.205.843.326 1.132.418.475.152.908.13 1.25.079.381-.056 1.17-.478 1.335-.94.164-.461.164-.857.114-.94-.049-.085-.182-.134-.38-.233" />
+                                  </svg>
+                                  <span style={{ fontSize: '0.75rem' }}>WhatsApp</span>
+                                </a>
+                              </>
+                            )}
+                            {h.email && (
+                              <a
+                                href={`mailto:${h.email}`}
+                                className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
+                                title="Email"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                                  <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z" />
+                                </svg>
+                                <span style={{ fontSize: '0.75rem' }}>Email</span>
+                              </a>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
                 </div>
               </div>
             ) : effectiveTab === 'fees' ? (
@@ -1085,263 +1085,263 @@ export default function StudentDashboard() {
                                 })}
                             </div>
                           </div>
-                      )}
-                    </>
-                  )
-                })()}
-              </div>
-            </div>
-          ) : (
-            <div className="hl-profile-grid">
-              <div>
-            <div className="card hl-card p-3 p-sm-4 w-100">
-              <div className="d-flex flex-column align-items-center text-center mb-4 pb-3 border-bottom">
-                <div
-                  className="position-relative rounded-circle d-flex align-items-center justify-content-center mb-2 m-0"
-                  style={{ width: '96px', height: '96px', backgroundColor: '#f6f3fe', border: '3px solid var(--hl-primary)', cursor: 'pointer' }}
-                  title={student.profilePhoto ? 'View profile photo' : 'Upload profile photo'}
-                  onClick={() =>
-                    student.profilePhoto
-                      ? setPreviewPhoto({ url: student.profilePhoto, name: student.name, isProfileActions: true })
-                      : photoInputRef.current?.click()
-                  }
-                >
-                  <input ref={photoInputRef} type="file" accept="image/*" className="d-none" onChange={handleFileSelect} disabled={uploadingPhoto} />
-                  {student.profilePhoto ? (
-                    <img src={student.profilePhoto} alt={student.name} className="w-100 h-100 rounded-circle object-fit-cover" />
-                  ) : (
-                    <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" fill="currentColor" className="color-official" viewBox="0 0 16 16">
-                      <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
-                      <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/>
-                    </svg>
-                  )}
-                  <span
-                    className="position-absolute bottom-0 end-0 bg-official text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm"
-                    style={{ width: '28px', height: '28px', border: '2px solid #fff' }}
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                      <path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
-                      <path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1m9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"/>
-                    </svg>
-                  </span>
+                        )}
+                      </>
+                    )
+                  })()}
                 </div>
-                <small className="text-muted">{uploadingPhoto ? 'Updating photo...' : 'Tap photo to update'}</small>
               </div>
-              <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+            ) : (
+              <div className="hl-profile-grid">
                 <div>
-                  <h5 className="fw-bold mb-1">My Profile</h5>
-                  <p className="text-muted small mb-0">Your verified hosteller details</p>
-                </div>
-                {!editingProfile && (
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 fw-semibold w-100 w-sm-auto"
-                        onClick={() => {
-                          setProfileForm({
-                            name: student.name || '',
-                            email: student.email || '',
-                            emailOtp: '',
-                            mobile: student.mobile || '',
-                            department: student.department || '',
-                            passoutYear: student.passoutYear || '',
-                            roomNo: student.roomNo || '',
-                            bloodGroup: student.bloodGroup || '',
-                            foodPreference: foodChoice(student),
-                            dontEat: foodChoice(student) === NON_VEG_BUT ? savedDontEat(student).join(', ') : ''
-                          })
-                          setEmailOtpSent(false)
-                          setEditingProfile(true)
+                  <div className="card hl-card p-3 p-sm-4 w-100">
+                    <div className="d-flex flex-column align-items-center text-center mb-4 pb-3 border-bottom">
+                      <div
+                        className="position-relative rounded-circle d-flex align-items-center justify-content-center mb-2 m-0"
+                        style={{ width: '96px', height: '96px', backgroundColor: '#f6f3fe', border: '3px solid var(--hl-primary)', cursor: 'pointer' }}
+                        title={student.profilePhoto ? 'View profile photo' : 'Upload profile photo'}
+                        onClick={() =>
+                          student.profilePhoto
+                            ? setPreviewPhoto({ url: student.profilePhoto, name: student.name, isProfileActions: true })
+                            : photoInputRef.current?.click()
+                        }
+                      >
+                        <input ref={photoInputRef} type="file" accept="image/*" className="d-none" onChange={handleFileSelect} disabled={uploadingPhoto} />
+                        {student.profilePhoto ? (
+                          <img src={student.profilePhoto} alt={student.name} className="w-100 h-100 rounded-circle object-fit-cover" />
+                        ) : (
+                          <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" fill="currentColor" className="color-official" viewBox="0 0 16 16">
+                            <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                            <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
+                          </svg>
+                        )}
+                        <span
+                          className="position-absolute bottom-0 end-0 bg-official text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                          style={{ width: '28px', height: '28px', border: '2px solid #fff' }}
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0" />
+                            <path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1m9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0" />
+                          </svg>
+                        </span>
+                      </div>
+                      <small className="text-muted">{uploadingPhoto ? 'Updating photo...' : 'Tap photo to update'}</small>
+                    </div>
+                    <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+                      <div>
+                        <h5 className="fw-bold mb-1">My Profile</h5>
+                        <p className="text-muted small mb-0">Your verified hosteller details</p>
+                      </div>
+                      {!editingProfile && (
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-official rounded-3 px-3 py-2 fw-semibold w-100 w-sm-auto"
+                          onClick={() => {
+                            setProfileForm({
+                              name: student.name || '',
+                              email: student.email || '',
+                              emailOtp: '',
+                              mobile: student.mobile || '',
+                              department: student.department || '',
+                              passoutYear: student.passoutYear || '',
+                              roomNo: student.roomNo || '',
+                              bloodGroup: student.bloodGroup || '',
+                              foodPreference: foodChoice(student),
+                              dontEat: foodChoice(student) === NON_VEG_BUT ? savedDontEat(student).join(', ') : ''
+                            })
+                            setEmailOtpSent(false)
+                            setEditingProfile(true)
+                          }}
+                        >
+                          Request Update
+                        </button>
+                      )}
+                    </div>
+                    {editingProfile ? (
+                      <form
+                        onSubmit={async (e) => {
+                          e.preventDefault()
+                          if (profileForm.foodPreference === NON_VEG_BUT && !profileForm.dontEat) {
+                            return toast.error("Select at least one item you don't eat")
+                          }
+                          if (profileForm.dontEat.split(', ').length === DONT_EAT_ITEMS.length) {
+                            return setSuggestVeg(true)
+                          }
+                          try {
+                            setSendingReq(true)
+                            const payload = {
+                              ...profileForm,
+                              dontEat: profileForm.dontEat.split(',').map((s) => s.trim()).filter(Boolean)
+                            }
+                            const res = await api.post('/v2/student/profile-update-request', payload, {
+                              headers: { Authorization: `Bearer ${token}` }
+                            })
+                            toast.success(res.data.message)
+                            setEditingProfile(false)
+                          } catch (err) {
+                            toast.error(err.response?.data?.message || 'Failed to send request')
+                          } finally {
+                            setSendingReq(false)
+                          }
                         }}
                       >
-                        Request Update
-                      </button>
+                        <div className="row g-3">
+                          <div className="col-sm-6">
+                            <label className="form-label small fw-semibold text-secondary">Full Name</label>
+                            <input className="form-control" required value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} />
+                          </div>
+                          <div className="col-12">
+                            <label className="form-label small fw-semibold text-secondary">Email</label>
+                            <div className="input-group">
+                              <input type="email" className="form-control" required value={profileForm.email} onChange={(e) => { setProfileForm({ ...profileForm, email: e.target.value }); setEmailOtpSent(false) }} />
+                              {profileForm.email.toLowerCase().trim() !== student.email && (
+                                <button type="button" className="btn btn-outline-official" onClick={sendEmailOtp}>Send OTP</button>
+                              )}
+                            </div>
+                            {profileForm.email.toLowerCase().trim() !== student.email && (
+                              <input className="form-control mt-2" placeholder="Enter OTP sent to new email" required disabled={!emailOtpSent} value={profileForm.emailOtp || ''} onChange={(e) => setProfileForm({ ...profileForm, emailOtp: e.target.value })} />
+                            )}
+                          </div>
+                          <div className="col-sm-6">
+                            <label className="form-label small fw-semibold text-secondary">Mobile (10 digits)</label>
+                            <input
+                              type="tel"
+                              className="form-control"
+                              required
+                              maxLength={10}
+                              pattern="[0-9]{10}"
+                              placeholder="10-digit mobile number"
+                              value={profileForm.mobile}
+                              onChange={(e) => setProfileForm({ ...profileForm, mobile: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+                            />
+                          </div>
+                          <div className="col-sm-6">
+                            <label className="form-label small fw-semibold text-secondary">Department</label>
+                            <input className="form-control" required value={profileForm.department} onChange={(e) => setProfileForm({ ...profileForm, department: e.target.value })} />
+                          </div>
+                          <div className="col-sm-6">
+                            <label className="form-label small fw-semibold text-secondary">Passout Year</label>
+                            <ModernSelect
+                              value={profileForm.passoutYear}
+                              onChange={(val) => setProfileForm({ ...profileForm, passoutYear: val })}
+                              placeholder={profileForm.passoutYear ? String(profileForm.passoutYear) : 'Select Passout Year'}
+                              options={passoutYearOptions()}
+                            />
+                          </div>
+                          <div className="col-sm-6">
+                            <label className="form-label small fw-semibold text-secondary">Room No</label>
+                            <ModernSelect
+                              value={profileForm.roomNo}
+                              onChange={(val) => setProfileForm({ ...profileForm, roomNo: val })}
+                              placeholder="Select Room No"
+                              options={Array.from(
+                                { length: Math.max(0, (hostel?.roomEnd ?? 130) - (hostel?.roomStart ?? 101) + 1) },
+                                (_, i) => {
+                                  const r = String((hostel?.roomStart ?? 101) + i)
+                                  return { value: r, label: r }
+                                }
+                              )}
+                            />
+                          </div>
+                          <div className="col-sm-6">
+                            <label className="form-label small fw-semibold text-secondary">Blood Group</label>
+                            <ModernSelect
+                              value={profileForm.bloodGroup}
+                              onChange={(val) => setProfileForm({ ...profileForm, bloodGroup: val })}
+                              placeholder="Select Blood Group"
+                              options={['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => ({ value: bg, label: bg }))}
+                            />
+                          </div>
+                          <div className="col-sm-6">
+                            <label className="form-label small fw-semibold text-secondary">Food Preference</label>
+                            <ModernSelect
+                              value={profileForm.foodPreference}
+                              onChange={(val) => {
+                                if (val === profileForm.foodPreference) return
+                                // Start "Non-Veg but" from what is already saved on the profile
+                                const saved = val === NON_VEG_BUT ? savedDontEat(student) : []
+                                setProfileForm({ ...profileForm, foodPreference: val, dontEat: saved.join(', ') })
+                              }}
+                              placeholder="Select Food Preference"
+                              options={FOOD_OPTIONS.map((food) => ({ value: food, label: food }))}
+                            />
+                          </div>
+                          <fieldset className="col-12" disabled={profileForm.foodPreference !== NON_VEG_BUT}>
+                            <legend className="form-label small fw-semibold text-secondary float-none w-auto mb-1">
+                              Don&apos;t Eat{' '}
+                              <span className="text-muted fw-normal">
+                                {profileForm.foodPreference === NON_VEG_BUT ? '(required, select at least one)' : `(only for ${NON_VEG_BUT})`}
+                              </span>
+                            </legend>
+                            <div className="d-flex flex-wrap gap-3 pt-1">
+                              {DONT_EAT_ITEMS.map((item) => {
+                                const list = profileForm.dontEat.split(', ').filter(Boolean)
+                                const checked = list.includes(item)
+                                return (
+                                  <label key={item} className={`d-inline-flex align-items-center gap-2 m-0 ${profileForm.foodPreference === NON_VEG_BUT ? '' : 'opacity-50'}`}>
+                                    <input
+                                      type="checkbox"
+                                      className="form-check-input m-0"
+                                      checked={checked}
+                                      onChange={() => {
+                                        const next = DONT_EAT_ITEMS.filter((x) => (x === item ? !checked : list.includes(x)))
+                                        if (next.length === DONT_EAT_ITEMS.length) return setSuggestVeg(true)
+                                        setProfileForm({ ...profileForm, dontEat: next.join(', ') })
+                                      }}
+                                    />
+                                    <span className="small fw-semibold">{item}</span>
+                                  </label>
+                                )
+                              })}
+                            </div>
+                          </fieldset>
+                          <div className="col-12 d-flex flex-column flex-sm-row gap-2 pt-2">
+                            <button
+                              type="submit"
+                              disabled={
+                                sendingReq ||
+                                (profileForm.name.trim() === (student.name || '') &&
+                                  profileForm.email.toLowerCase().trim() === (student.email || '') &&
+                                  profileForm.mobile.trim() === (student.mobile || '') &&
+                                  profileForm.department.trim() === (student.department || '') &&
+                                  profileForm.passoutYear === (student.passoutYear || '') &&
+                                  profileForm.roomNo.trim() === (student.roomNo || '') &&
+                                  profileForm.bloodGroup.trim() === (student.bloodGroup || '') &&
+                                  profileForm.foodPreference === foodChoice(student) &&
+                                  profileForm.dontEat === (foodChoice(student) === NON_VEG_BUT ? savedDontEat(student).join(', ') : ''))
+                              }
+                              className="btn bg-official flex-grow-1 py-2 fw-semibold rounded-3"
+                            >
+                              {sendingReq ? 'Sending...' : 'Send Update Request'}
+                            </button>
+                            <button type="button" className="btn btn-light border flex-grow-1 py-2 rounded-3" onClick={() => setEditingProfile(false)}>
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      </form>
+                    ) : (
+                      <div className="d-grid gap-2">
+                        {[
+                          ['Full Name', student.name],
+                          ['Hosteller ID / Roll No', student.rollNo],
+                          ['Email', student.email],
+                          ['Mobile', student.mobile || '—'],
+                          ['Department', student.department || '—'],
+                          ['Passout Year', student.passoutYear || '—'],
+                          ['Room No', student.roomNo || '—'],
+                          ['Blood Group', student.bloodGroup || '—'],
+                          ['Food Preference', foodChoice(student) || '—'],
+                          ["Don't Eat", dontEatList(student).join(', ') || '—']
+                        ].map(([label, val]) => (
+                          <div key={label} className="hl-field">
+                            <span className="text-muted small">{label}</span>
+                            <span className="fw-semibold text-end text-break ms-3">{val}</span>
+                          </div>
+                        ))}
+                      </div>
                     )}
                   </div>
-                  {editingProfile ? (
-                    <form
-                      onSubmit={async (e) => {
-                        e.preventDefault()
-                        if (profileForm.foodPreference === NON_VEG_BUT && !profileForm.dontEat) {
-                          return toast.error("Select at least one item you don't eat")
-                        }
-                        if (profileForm.dontEat.split(', ').length === DONT_EAT_ITEMS.length) {
-                          return setSuggestVeg(true)
-                        }
-                        try {
-                          setSendingReq(true)
-                          const payload = {
-                            ...profileForm,
-                            dontEat: profileForm.dontEat.split(',').map((s) => s.trim()).filter(Boolean)
-                          }
-                          const res = await api.post('/v2/student/profile-update-request', payload, {
-                            headers: { Authorization: `Bearer ${token}` }
-                          })
-                          toast.success(res.data.message)
-                          setEditingProfile(false)
-                        } catch (err) {
-                          toast.error(err.response?.data?.message || 'Failed to send request')
-                        } finally {
-                          setSendingReq(false)
-                        }
-                      }}
-                    >
-                      <div className="row g-3">
-                        <div className="col-sm-6">
-                          <label className="form-label small fw-semibold text-secondary">Full Name</label>
-                          <input className="form-control" required value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} />
-                        </div>
-                        <div className="col-12">
-                          <label className="form-label small fw-semibold text-secondary">Email</label>
-                          <div className="input-group">
-                            <input type="email" className="form-control" required value={profileForm.email} onChange={(e) => { setProfileForm({ ...profileForm, email: e.target.value }); setEmailOtpSent(false) }} />
-                            {profileForm.email.toLowerCase().trim() !== student.email && (
-                              <button type="button" className="btn btn-outline-official" onClick={sendEmailOtp}>Send OTP</button>
-                            )}
-                          </div>
-                          {profileForm.email.toLowerCase().trim() !== student.email && (
-                            <input className="form-control mt-2" placeholder="Enter OTP sent to new email" required disabled={!emailOtpSent} value={profileForm.emailOtp || ''} onChange={(e) => setProfileForm({ ...profileForm, emailOtp: e.target.value })} />
-                          )}
-                        </div>
-                        <div className="col-sm-6">
-                          <label className="form-label small fw-semibold text-secondary">Mobile (10 digits)</label>
-                          <input
-                            type="tel"
-                            className="form-control"
-                            required
-                            maxLength={10}
-                            pattern="[0-9]{10}"
-                            placeholder="10-digit mobile number"
-                            value={profileForm.mobile}
-                            onChange={(e) => setProfileForm({ ...profileForm, mobile: e.target.value.replace(/\D/g, '').slice(0, 10) })}
-                          />
-                        </div>
-                        <div className="col-sm-6">
-                          <label className="form-label small fw-semibold text-secondary">Department</label>
-                          <input className="form-control" required value={profileForm.department} onChange={(e) => setProfileForm({ ...profileForm, department: e.target.value })} />
-                        </div>
-                        <div className="col-sm-6">
-                          <label className="form-label small fw-semibold text-secondary">Passout Year</label>
-                          <ModernSelect
-                            value={profileForm.passoutYear}
-                            onChange={(val) => setProfileForm({ ...profileForm, passoutYear: val })}
-                            placeholder={profileForm.passoutYear ? String(profileForm.passoutYear) : 'Select Passout Year'}
-                            options={passoutYearOptions()}
-                          />
-                        </div>
-                        <div className="col-sm-6">
-                          <label className="form-label small fw-semibold text-secondary">Room No</label>
-                          <ModernSelect
-                            value={profileForm.roomNo}
-                            onChange={(val) => setProfileForm({ ...profileForm, roomNo: val })}
-                            placeholder="Select Room No"
-                            options={Array.from(
-                              { length: Math.max(0, (hostel?.roomEnd ?? 130) - (hostel?.roomStart ?? 101) + 1) },
-                              (_, i) => {
-                                const r = String((hostel?.roomStart ?? 101) + i)
-                                return { value: r, label: r }
-                              }
-                            )}
-                          />
-                        </div>
-                        <div className="col-sm-6">
-                          <label className="form-label small fw-semibold text-secondary">Blood Group</label>
-                          <ModernSelect
-                            value={profileForm.bloodGroup}
-                            onChange={(val) => setProfileForm({ ...profileForm, bloodGroup: val })}
-                            placeholder="Select Blood Group"
-                            options={['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => ({ value: bg, label: bg }))}
-                          />
-                        </div>
-                        <div className="col-sm-6">
-                          <label className="form-label small fw-semibold text-secondary">Food Preference</label>
-                          <ModernSelect
-                            value={profileForm.foodPreference}
-                            onChange={(val) => {
-                              if (val === profileForm.foodPreference) return
-                              // Start "Non-Veg but" from what is already saved on the profile
-                              const saved = val === NON_VEG_BUT ? savedDontEat(student) : []
-                              setProfileForm({ ...profileForm, foodPreference: val, dontEat: saved.join(', ') })
-                            }}
-                            placeholder="Select Food Preference"
-                            options={FOOD_OPTIONS.map((food) => ({ value: food, label: food }))}
-                          />
-                        </div>
-                        <fieldset className="col-12" disabled={profileForm.foodPreference !== NON_VEG_BUT}>
-                          <legend className="form-label small fw-semibold text-secondary float-none w-auto mb-1">
-                            Don&apos;t Eat{' '}
-                            <span className="text-muted fw-normal">
-                              {profileForm.foodPreference === NON_VEG_BUT ? '(required, select at least one)' : `(only for ${NON_VEG_BUT})`}
-                            </span>
-                          </legend>
-                          <div className="d-flex flex-wrap gap-3 pt-1">
-                            {DONT_EAT_ITEMS.map((item) => {
-                              const list = profileForm.dontEat.split(', ').filter(Boolean)
-                              const checked = list.includes(item)
-                              return (
-                                <label key={item} className={`d-inline-flex align-items-center gap-2 m-0 ${profileForm.foodPreference === NON_VEG_BUT ? '' : 'opacity-50'}`}>
-                                  <input
-                                    type="checkbox"
-                                    className="form-check-input m-0"
-                                    checked={checked}
-                                    onChange={() => {
-                                      const next = DONT_EAT_ITEMS.filter((x) => (x === item ? !checked : list.includes(x)))
-                                      if (next.length === DONT_EAT_ITEMS.length) return setSuggestVeg(true)
-                                      setProfileForm({ ...profileForm, dontEat: next.join(', ') })
-                                    }}
-                                  />
-                                  <span className="small fw-semibold">{item}</span>
-                                </label>
-                              )
-                            })}
-                          </div>
-                        </fieldset>
-                        <div className="col-12 d-flex flex-column flex-sm-row gap-2 pt-2">
-                          <button
-                            type="submit"
-                            disabled={
-                              sendingReq ||
-                              (profileForm.name.trim() === (student.name || '') &&
-                                profileForm.email.toLowerCase().trim() === (student.email || '') &&
-                                profileForm.mobile.trim() === (student.mobile || '') &&
-                                profileForm.department.trim() === (student.department || '') &&
-                                profileForm.passoutYear === (student.passoutYear || '') &&
-                                profileForm.roomNo.trim() === (student.roomNo || '') &&
-                                profileForm.bloodGroup.trim() === (student.bloodGroup || '') &&
-                                profileForm.foodPreference === foodChoice(student) &&
-                                profileForm.dontEat === (foodChoice(student) === NON_VEG_BUT ? savedDontEat(student).join(', ') : ''))
-                            }
-                            className="btn bg-official flex-grow-1 py-2 fw-semibold rounded-3"
-                          >
-                            {sendingReq ? 'Sending...' : 'Send Update Request'}
-                          </button>
-                          <button type="button" className="btn btn-light border flex-grow-1 py-2 rounded-3" onClick={() => setEditingProfile(false)}>
-                            Cancel
-                          </button>
-                        </div>
-                      </div>
-                    </form>
-                  ) : (
-                    <div className="d-grid gap-2">
-                      {[
-                        ['Full Name', student.name],
-                        ['Hosteller ID / Roll No', student.rollNo],
-                        ['Email', student.email],
-                        ['Mobile', student.mobile || '—'],
-                        ['Department', student.department || '—'],
-                        ['Passout Year', student.passoutYear || '—'],
-                        ['Room No', student.roomNo || '—'],
-                        ['Blood Group', student.bloodGroup || '—'],
-                        ['Food Preference', foodChoice(student) || '—'],
-                        ["Don't Eat", dontEatList(student).join(', ') || '—']
-                      ].map(([label, val]) => (
-                        <div key={label} className="hl-field">
-                          <span className="text-muted small">{label}</span>
-                          <span className="fw-semibold text-end text-break ms-3">{val}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
 
                 </div>
                 <div className="d-grid gap-4 hl-sticky-col">
@@ -1360,26 +1360,26 @@ export default function StudentDashboard() {
                       </button>
                     </div>
                   </div>
-                <div className="card hl-card p-3 p-sm-4 w-100">
-                  <h5 className="fw-bold mb-1">Hostel Info</h5>
-                  <p className="text-muted small mb-4">Your assigned hostel details</p>
-                  <div className="d-grid gap-2">
-                    {[
-                      ['Hostel Name', hostel?.name || '—'],
-                      ['Hostel ID', student.hostelLogId || '—'],
-                      ['Hostel Contact Email', hostel?.email || '—'],
-                      ['Phone', hostel?.phone || '—'],
-                      ['Address', hostel?.address || '—']
-                    ].map(([label, val]) => (
-                      <div key={label} className="hl-field">
-                        <span className="text-muted small">{label}</span>
-                        <span className={`fw-semibold text-end text-break ms-3 ${label === 'Hostel ID' ? 'color-official' : ''}`}>{val}</span>
-                      </div>
-                    ))}
+                  <div className="card hl-card p-3 p-sm-4 w-100">
+                    <h5 className="fw-bold mb-1">Hostel Info</h5>
+                    <p className="text-muted small mb-4">Your assigned hostel details</p>
+                    <div className="d-grid gap-2">
+                      {[
+                        ['Hostel Name', hostel?.name || '—'],
+                        ['Hostel ID', student.hostelLogId || '—'],
+                        ['Hostel Contact Email', hostel?.email || '—'],
+                        ['Phone', hostel?.phone || '—'],
+                        ['Address', hostel?.address || '—']
+                      ].map(([label, val]) => (
+                        <div key={label} className="hl-field">
+                          <span className="text-muted small">{label}</span>
+                          <span className={`fw-semibold text-end text-break ms-3 ${label === 'Hostel ID' ? 'color-official' : ''}`}>{val}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
             )}
           </main>
 
@@ -1484,8 +1484,8 @@ export default function StudentDashboard() {
                 onClick={() => setActiveTab('attendance')}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
-                  <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/>
-                  <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/>
+                  <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z" />
+                  <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0" />
                 </svg>
                 <span style={{ fontSize: '0.72rem' }}>Attendance</span>
               </button>
@@ -1587,8 +1587,8 @@ export default function StudentDashboard() {
                           }}
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
-                            <path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"/>
-                            <path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1m9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"/>
+                            <path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0" />
+                            <path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1m9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0" />
                           </svg>
                         </button>
                         <span className="border-end" style={{ height: '18px' }} />
@@ -1604,8 +1604,8 @@ export default function StudentDashboard() {
                           }}
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16">
-                            <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
-                            <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+                            <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
+                            <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
                           </svg>
                         </button>
                       </>
@@ -1747,7 +1747,7 @@ export default function StudentDashboard() {
                     setSavingSchedule(true)
                     const res = await api.post(
                       '/v2/student/scheduled-attendance',
-                      { ...scheduleForm, scheduledAt: new Date(scheduleForm.scheduledAt).toISOString() },
+                      { ...scheduleForm, scheduledAt: `${scheduleForm.scheduledAt.slice(0, 16)}:00+05:30` },
                       { headers: { Authorization: `Bearer ${token}` } }
                     )
                     if (res.data?.scheduledAttendances) {
@@ -1782,13 +1782,33 @@ export default function StudentDashboard() {
                 </div>
                 <div>
                   <label className="form-label small fw-semibold text-secondary">Date &amp; Time</label>
-                  <input
-                    type="datetime-local"
-                    className="form-control"
-                    required
-                    value={scheduleForm.scheduledAt}
-                    onChange={(e) => setScheduleForm({ ...scheduleForm, scheduledAt: e.target.value })}
-                  />
+                  <div className="position-relative form-control d-flex align-items-center justify-content-between gap-2" style={{ minHeight: '42px', cursor: 'pointer' }}>
+                    <span className={scheduleForm.scheduledAt ? 'text-dark fw-semibold' : 'text-muted'}>
+                      {scheduleForm.scheduledAt
+                        ? new Date(`${scheduleForm.scheduledAt.slice(0, 16)}:00+05:30`).toLocaleString('en-GB', {
+                            timeZone: 'Asia/Kolkata',
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: true
+                          }).toUpperCase()
+                        : 'dd/mm/yyyy, hh:mm AM/PM'}
+                    </span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="text-secondary flex-shrink-0" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/>
+                    </svg>
+                    <input
+                      type="datetime-local"
+                      step="60"
+                      className="position-absolute top-0 start-0 w-100 h-100 opacity-0"
+                      style={{ cursor: 'pointer' }}
+                      required
+                      value={scheduleForm.scheduledAt}
+                      onChange={(e) => setScheduleForm({ ...scheduleForm, scheduledAt: e.target.value })}
+                    />
+                  </div>
                 </div>
                 <div className="d-flex gap-2 pt-1">
                   <button type="button" className="btn btn-light border flex-fill rounded-3 fw-semibold" disabled={savingSchedule} onClick={() => setShowScheduleModal(false)}>
