@@ -25,6 +25,8 @@ function PageChange() {
   useLayoutEffect(scrollToTop, [pathname])
   useEffect(() => {
     applySeo(pathname)
+    if (pathname !== '/hostel') localStorage.removeItem('hostelActiveTab')
+    if (pathname !== '/user') localStorage.removeItem('studentActiveTab')
   }, [pathname])
   return null
 }

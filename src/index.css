@@ -893,3 +893,23 @@ input[type="datetime-local"].form-control::-webkit-datetime-edit {
   padding: 0;
   text-align: center;
 }
+
+.hl-tab-btn {
+  flex: 1 1 0 !important;
+  min-width: 0;
+}
+
+.hl-tab-btn.color-official {
+  background-color: var(--hl-primary-soft);
+  border-radius: 10px;
+}
+
+.hl-tab-btn > span:not(.position-relative) {
+  display: none;
+}
+
+.hl-tab-btn {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  margin: 2px 4px;
+}

@@ -28,7 +28,10 @@ const clearSession = () => {
 export default function StudentDashboard() {
   const [data, setData] = useState(null)
   const [toggling, setToggling] = useState(false)
-  const [activeTab, setActiveTab] = useState(() => localStorage.getItem('studentActiveTab') || 'overview')
+  const [activeTab, setActiveTab] = useState(() => {
+    const isReload = performance.getEntriesByType?.('navigation')?.[0]?.type === 'reload'
+    return (isReload ? localStorage.getItem('studentActiveTab') : null) || 'overview'
+  })
   useEffect(() => {
     localStorage.setItem('studentActiveTab', activeTab)
   }, [activeTab])

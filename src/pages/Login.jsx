@@ -62,10 +62,12 @@ export default function Login() {
     try {
       if (isHostel) {
         const res = await api.post('/v2/auth/login-hostel', { email: identifier, password })
+        localStorage.removeItem('hostelActiveTab')
         localStorage.setItem('hostelToken', res.data.token)
         navigate('/hostel')
       } else {
         const res = await api.post('/v2/auth/login-student', { rollNo: identifier, email: identifier, password })
+        localStorage.removeItem('studentActiveTab')
         localStorage.setItem('studentToken', res.data.token)
         navigate('/user')
       }

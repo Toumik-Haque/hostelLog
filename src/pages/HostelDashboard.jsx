@@ -27,7 +27,10 @@ export default function HostelDashboard() {
   const [hostel, setHostel] = useState(null)
   const [pendingStudents, setPendingStudents] = useState([])
   const [students, setStudents] = useState([])
-  const [activeTab, setActiveTab] = useState(() => localStorage.getItem('hostelActiveTab') || 'overview')
+  const [activeTab, setActiveTab] = useState(() => {
+    const isReload = performance.getEntriesByType?.('navigation')?.[0]?.type === 'reload'
+    return (isReload ? localStorage.getItem('hostelActiveTab') : null) || 'overview'
+  })
   useEffect(() => {
     localStorage.setItem('hostelActiveTab', activeTab)
   }, [activeTab])
