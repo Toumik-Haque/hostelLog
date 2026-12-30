@@ -6,7 +6,7 @@
 
 **Smart hostel attendance, fee management, and student records for AGEMC campus hostels.**
 
-[![Live App](https://img.shields.io/badge/Live%20App-hostellog.vercel.app-8c52ff?style=for-the-badge)](https://hostellog.netlify.app)
+[![Live App](https://img.shields.io/badge/Live%20App-hostellog.netlify.app-8c52ff?style=for-the-badge)](https://hostellog.netlify.app)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev)
 [![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
