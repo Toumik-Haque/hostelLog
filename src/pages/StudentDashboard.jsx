@@ -7,7 +7,7 @@ import FilterBar from '../components/FilterBar'
 import SearchBox from '../components/SearchBox'
 import PushPrompt from '../components/PushPrompt'
 import DashboardSkeleton from '../components/DashboardSkeleton'
-import { HostellerOverview } from '../components/Overview'
+import { HostellerOverview, YourAttendanceCard } from '../components/Overview'
 import PhotoCropModal from '../components/PhotoCropModal'
 import ConfirmModal from '../components/ConfirmModal'
 import ModernSelect from '../components/ModernSelect'
@@ -62,6 +62,17 @@ export default function StudentDashboard() {
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
   const [cropFile, setCropFile] = useState(null)
   const [showPasswordModal, setShowPasswordModal] = useState(false)
+  const [showScheduleModal, setShowScheduleModal] = useState(false)
+  const [scheduleForm, setScheduleForm] = useState({ status: 'OUT', scheduledAt: '' })
+  const [savingSchedule, setSavingSchedule] = useState(false)
+
+  useEffect(() => {
+    if (!data?.student?.scheduledAttendances?.length) return
+    const id = setInterval(() => {
+      loadMe()
+    }, 30000)
+    return () => clearInterval(id)
+  }, [data?.student?.scheduledAttendances?.length])
 
   const handleFileSelect = (e) => {
     const file = e.target.files?.[0]
@@ -337,6 +348,15 @@ export default function StudentDashboard() {
                 </button>
                 <button
                   type="button"
+                  className={`btn text-start rounded-3 px-3 py-2 fw-semibold d-flex align-items-center gap-2 border-0 ${activeTab === 'attendance' ? 'color-official' : 'btn-light bg-transparent text-secondary'}`}
+                  style={activeTab === 'attendance' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
+                  onClick={() => setActiveTab('attendance')}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/></svg>
+                  <span>Attendance</span>
+                </button>
+                <button
+                  type="button"
                   className={`btn text-start rounded-3 px-3 py-2 fw-semibold d-flex align-items-center gap-2 border-0 ${activeTab === 'hostellers' ? 'color-official' : 'btn-light bg-transparent text-secondary'}`}
                   style={activeTab === 'hostellers' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
                   onClick={() => setActiveTab('hostellers')}
@@ -406,6 +426,68 @@ export default function StudentDashboard() {
                   setActiveTab(tab)
                 }}
               />
+            ) : effectiveTab === 'attendance' ? (
+              <div className="d-grid gap-4 mx-auto" style={{ maxWidth: '680px' }}>
+                <YourAttendanceCard student={student} toggling={toggling} onToggle={toggleAttendance} />
+
+                <div className="card hl-card p-3 p-sm-4" style={{ borderColor: 'var(--hl-border)' }}>
+                  <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+                    <div>
+                      <h5 className="fw-bold mb-1" style={{ color: '#1e1b2e' }}>Schedule attendance</h5>
+                      <p className="text-muted small mb-0">Schedule up to 2 upcoming status updates</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-sm bg-official rounded-3 px-3 py-2 fw-semibold flex-shrink-0 w-100 w-sm-auto"
+                      disabled={(student.scheduledAttendances || []).length >= 2}
+                      onClick={() => {
+                        setScheduleForm({ status: student.hostelStatus === 'IN' ? 'OUT' : 'IN', scheduledAt: '' })
+                        setShowScheduleModal(true)
+                      }}
+                    >
+                      Schedule new
+                    </button>
+                  </div>
+                  {(student.scheduledAttendances || []).length === 0 ? (
+                    <div className="text-muted small text-center py-3">No scheduled attendance updates.</div>
+                  ) : (
+                    <div className="d-grid gap-2">
+                      {(student.scheduledAttendances || []).map((item) => (
+                        <div
+                          key={item._id}
+                          className="p-3 rounded-3 border d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2"
+                          style={{ backgroundColor: 'var(--hl-primary-soft)', borderColor: 'var(--hl-border)' }}
+                        >
+                          <div className="d-flex flex-wrap align-items-center gap-2">
+                            <span className={`badge rounded-pill px-2 py-1 ${item.status === 'IN' ? 'bg-official' : 'bg-danger'}`}>
+                              {item.status === 'IN' ? 'Present (IN)' : 'Absent (OUT)'}
+                            </span>
+                            <span className="small fw-semibold text-dark">
+                              {new Date(item.scheduledAt).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-danger rounded-3 px-3 py-1 w-100 w-sm-auto"
+                            title="Cancel schedule"
+                            onClick={async () => {
+                              try {
+                                await api.delete(`/v2/student/scheduled-attendance/${item._id}`, { headers: { Authorization: `Bearer ${token}` } })
+                                toast.success('Scheduled attendance cancelled')
+                                loadMe()
+                              } catch {
+                                toast.error('Failed to cancel schedule')
+                              }
+                            }}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
             ) : effectiveTab === 'hostellers' ? (
               <div className="w-100">
                 <SearchBox className="mb-2" placeholder="Search by name, room or ID" value={search} onChange={setSearch} />
@@ -1382,6 +1464,17 @@ export default function StudentDashboard() {
               </button>
               <button
                 type="button"
+                className={`btn btn-sm border-0 hl-tab-btn d-flex flex-column align-items-center gap-0 px-2 flex-fill ${activeTab === 'attendance' ? 'color-official fw-semibold' : 'text-secondary'}`}
+                onClick={() => setActiveTab('attendance')}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/>
+                  <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/>
+                </svg>
+                <span style={{ fontSize: '0.72rem' }}>Attendance</span>
+              </button>
+              <button
+                type="button"
                 className={`btn btn-sm border-0 hl-tab-btn d-flex flex-column align-items-center gap-0 px-2 flex-fill ${activeTab === 'hostellers' ? 'color-official fw-semibold' : 'text-secondary'}`}
                 onClick={() => setActiveTab('hostellers')}
               >
@@ -1616,6 +1709,77 @@ export default function StudentDashboard() {
         onConfirm={handlePhotoUpload}
       />
       {showPasswordModal && <ChangePasswordModal token={token} onClose={() => setShowPasswordModal(false)} />}
+
+      {/* Schedule Attendance Modal */}
+      {showScheduleModal && (
+        <div
+          className="modal d-block overflow-auto p-3"
+          style={{ backgroundColor: 'rgba(18, 12, 36, 0.65)', zIndex: 1080 }}
+          onClick={() => !savingSchedule && setShowScheduleModal(false)}
+        >
+          <div className="modal-dialog modal-dialog-centered mx-auto" style={{ maxWidth: '420px' }} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-content hl-card p-3 p-sm-4">
+              <div className="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
+                <h6 className="fw-bold mb-0">Schedule Next Attendance</h6>
+                <button type="button" className="btn-close" disabled={savingSchedule} onClick={() => setShowScheduleModal(false)} />
+              </div>
+              <form
+                className="d-grid gap-3"
+                onSubmit={async (e) => {
+                  e.preventDefault()
+                  try {
+                    setSavingSchedule(true)
+                    const res = await api.post('/v2/student/scheduled-attendance', scheduleForm, {
+                      headers: { Authorization: `Bearer ${token}` }
+                    })
+                    toast.success(res.data?.message || 'Attendance scheduled')
+                    setShowScheduleModal(false)
+                    loadMe()
+                  } catch (err) {
+                    toast.error(err.response?.data?.message || 'Failed to schedule attendance')
+                  } finally {
+                    setSavingSchedule(false)
+                  }
+                }}
+              >
+                <div>
+                  <label className="form-label small fw-semibold text-secondary">Status</label>
+                  <div className={`ov-toggle ${scheduleForm.status === 'IN' ? 'is-in' : ''}`} role="group" aria-label="Schedule status">
+                    {[['Present', 'IN'], ['Absent', 'OUT']].map(([label, val]) => (
+                      <button
+                        key={val}
+                        type="button"
+                        aria-pressed={scheduleForm.status === val}
+                        onClick={() => setScheduleForm({ ...scheduleForm, status: val })}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label className="form-label small fw-semibold text-secondary">Date &amp; Time</label>
+                  <input
+                    type="datetime-local"
+                    className="form-control"
+                    required
+                    value={scheduleForm.scheduledAt}
+                    onChange={(e) => setScheduleForm({ ...scheduleForm, scheduledAt: e.target.value })}
+                  />
+                </div>
+                <div className="d-flex gap-2 pt-1">
+                  <button type="button" className="btn btn-light border flex-fill rounded-3 fw-semibold" disabled={savingSchedule} onClick={() => setShowScheduleModal(false)}>
+                    Cancel
+                  </button>
+                  <button type="submit" className="btn bg-official flex-fill rounded-3 fw-semibold" disabled={savingSchedule}>
+                    {savingSchedule ? 'Saving...' : 'Schedule'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Verify Payment Proof Modal */}
       {verifyProofModal && (

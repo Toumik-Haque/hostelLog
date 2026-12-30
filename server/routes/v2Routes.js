@@ -707,40 +707,14 @@ router.post("/hostel/students/:id/toggle-manager", authGuard, async (req, res) =
   const student = await User.findOne({ _id: req.params.id, hostelId: req.auth.hostelId })
   if (!student) return res.status(404).json({ message: "Student not found" })
   student.isManager = !student.isManager
+  student.attendanceHistory = [
+    ...(student.attendanceHistory || []).slice(-9),
+    { status: student.hostelStatus, updatedAt: now, updatedBy: "me" }
+  ]
   await student.save()
   res.json(student)
 })
 
-router.post("/hostel/students/:id/toggle-attendance", authGuard, async (req, res) => {
-  let hostelId = req.auth.hostelId
-  let updatedBy = "hostel"
-  if (!hostelId && req.auth.id) {
-    const actor = await User.findById(req.auth.id)
-    if (actor?.isManager) {
-      hostelId = actor.hostelId
-      updatedBy = actor.name || "manager"
-    }
-  }
-  if (!hostelId) return res.status(403).json({ message: "Forbidden" })
-
-  const student = await User.findOne({ _id: req.params.id, hostelId })
-  if (!student) return res.status(404).json({ message: "Student not found" })
-  student.hostelStatus = student.hostelStatus === "IN" ? "OUT" : "IN"
-  student.lastUpdatedBy = "me"
-  student.lastUpdatedBy = updatedBy
-  const now = new Date()
-  const within12Hours = student.lastStatusChange && (now - new Date(student.lastStatusChange)) < 12 * 60 * 60 * 1000
-  if (within12Hours && student.prevLastStatusChange) {
-    student.lastStatusChange = student.prevLastStatusChange
-  } else {
-    student.prevLastStatusChange = student.lastStatusChange
-    student.lastStatusChange = now
-  }
-  await student.save()
-  res.json(student)
-})
-
-// 7. Student Me, Resend, Delete, Attendance
 router.get("/student/me", authGuard, async (req, res) => {
   let student = await User.findById(req.auth.id).select("-password")
   if (!student) student = await UserPending.findById(req.auth.id).select("-password")
@@ -818,6 +792,10 @@ router.post("/student/toggle-attendance", authGuard, async (req, res) => {
     student.prevLastStatusChange = student.lastStatusChange
     student.lastStatusChange = now
   }
+  student.attendanceHistory = [
+    ...(student.attendanceHistory || []).slice(-9),
+    { status: student.hostelStatus, updatedAt: now, updatedBy: "me" }
+  ]
   await student.save()
   res.json(student)
 })

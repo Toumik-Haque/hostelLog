@@ -261,6 +261,52 @@ export function HostelOverview({ hostel, students, feePayments = [], joinRequest
   )
 }
 
+export function YourAttendanceCard({ student, toggling, onToggle, onSchedule }) {
+  const present = isIn(student)
+  const updatedBy = student.lastUpdatedBy === 'me' ? 'you' : student.lastUpdatedBy === 'hostel' ? 'your hostel' : student.lastUpdatedBy
+
+  return (
+    <Panel title="Your attendance">
+      <div className={`ov-toggle ${present ? 'is-in' : ''}`} role="group" aria-label="Your attendance" aria-busy={toggling}>
+        {[['Present', true], ['Absent', false]].map(([label, value]) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={present === value}
+            disabled={toggling}
+            onClick={() => { if (present !== value) onToggle() }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="ov-since">
+        {toggling
+          ? 'Updating...'
+          : student.lastStatusChange
+            ? `Since ${new Date(student.lastStatusChange).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}${updatedBy ? `, marked by ${updatedBy}` : ''}`
+            : 'Mark yourself present when you are in the hostel.'}
+      </p>
+      {onSchedule && (
+        <button
+          type="button"
+          className="btn btn-light border-0 w-100 mt-3 pt-2 border-top rounded-0 d-flex align-items-center justify-content-between small fw-semibold color-official bg-transparent px-0"
+          onClick={onSchedule}
+        >
+          <span className="d-inline-flex align-items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/>
+              <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/>
+            </svg>
+            <span>Schedule next attendance</span>
+          </span>
+          <span aria-hidden="true">&gt;</span>
+        </button>
+      )}
+    </Panel>
+  )
+}
+
 export function HostellerOverview({ student, hostel, hostellers, toggling, onToggle, onPhoto, onOpen }) {
   const present = isIn(student)
   const updatedBy = student.lastUpdatedBy === 'me' ? 'you' : student.lastUpdatedBy === 'hostel' ? 'your hostel' : student.lastUpdatedBy
@@ -302,28 +348,12 @@ export function HostellerOverview({ student, hostel, hostellers, toggling, onTog
         </div>
       </div>
 
-      <Panel title="Your attendance">
-        <div className={`ov-toggle ${present ? 'is-in' : ''}`} role="group" aria-label="Your attendance" aria-busy={toggling}>
-          {[['Present', true], ['Absent', false]].map(([label, value]) => (
-            <button
-              key={label}
-              type="button"
-              aria-pressed={present === value}
-              disabled={toggling}
-              onClick={() => { if (present !== value) onToggle() }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <p className="ov-since">
-          {toggling
-            ? 'Updating...'
-            : student.lastStatusChange
-              ? `Since ${new Date(student.lastStatusChange).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}${updatedBy ? `, marked by ${updatedBy}` : ''}`
-              : 'Mark yourself present when you are in the hostel.'}
-        </p>
-      </Panel>
+      <YourAttendanceCard
+        student={student}
+        toggling={toggling}
+        onToggle={onToggle}
+        onSchedule={() => onOpen('attendance')}
+      />
 
       <LiveAttendance title="Hostel now" people={hostellers} onOpen={onOpen} />
 

@@ -80,6 +80,22 @@ const userSchema = new mongoose.Schema(
             default: null
         },
 
+        scheduledAttendances: [
+            {
+                status: { type: String, enum: ['IN', 'OUT'], required: true },
+                scheduledAt: { type: Date, required: true },
+                createdAt: { type: Date, default: Date.now }
+            }
+        ],
+
+        attendanceHistory: [
+            {
+                status: { type: String, enum: ['IN', 'OUT'], required: true },
+                updatedAt: { type: Date, default: Date.now },
+                updatedBy: { type: String, default: 'me' }
+            }
+        ],
+
         profilePhoto: {
             type: String,
             default: ''
