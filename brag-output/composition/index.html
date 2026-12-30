@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+  <title>hostelLog — Launch Video</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: #210064;
+      color: #ffffff;
+      -webkit-font-smoothing: antialiased;
+    }
+    .stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+    .scene {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+    h1, h2, h3, .display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Scene 1: Hook */
+    #scene-1 {
+      background: radial-gradient(circle at 80% 20%, rgba(140, 82, 255, 0.35), transparent 50%),
+                  radial-gradient(circle at 15% 85%, rgba(162, 28, 175, 0.28), transparent 45%),
+                  #210064;
+      text-align: center;
+      padding: 0 140px;
+    }
+    .eyebrow {
+      display: inline-block;
+      padding: 12px 28px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #e9deff;
+      margin-bottom: 40px;
+    }
+    .hook-title {
+      font-size: 112px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      max-width: 1400px;
+    }
+    .hook-accent { color: #b794ff; }
+
+    /* Scene 2: Live Register */
+    #scene-2 {
+      background: linear-gradient(135deg, #210064 0%, #2d097e 100%);
+      padding: 72px 120px;
+      flex-direction: row;
+      gap: 96px;
+    }
+    .s2-copy { flex: 0.85; }
+    .s2-copy h2 {
+      font-size: 72px;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin-bottom: 28px;
+    }
+    .s2-copy p {
+      font-size: 30px;
+      line-height: 1.5;
+      color: #dcd1f7;
+    }
+    .register-card {
+      flex: 1.15;
+      background: #ffffff;
+      color: #1e1b2e;
+      border-radius: 28px;
+      padding: 44px;
+      box-shadow: 0 32px 80px rgba(10, 0, 35, 0.45);
+    }
+    .reg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #e2dcf0;
+    }
+    .reg-head h3 {
+      font-size: 34px;
+      font-weight: 800;
+      color: #210064;
+    }
+    .reg-head p {
+      font-size: 20px;
+      color: #5b566e;
+      margin-top: 4px;
+    }
+    .reg-count {
+      background: #f2ebff;
+      color: #210064;
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-size: 24px;
+      font-weight: 600;
+    }
+    .reg-count strong { color: #7638f5; font-size: 28px; }
+    .reg-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 24px;
+    }
+    .reg-table th {
+      text-align: left;
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #5b566e;
+      padding: 0 12px 14px;
+      border-bottom: 2px solid #f0ebf9;
+    }
+    .reg-table td {
+      padding: 18px 12px;
+      border-bottom: 1px solid #f0ebf9;
+      font-weight: 500;
+    }
+    .reg-table tr.is-out td {
+      color: #8b859d;
+    }
+    .pill-switch {
+      display: inline-flex;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #e2dcf0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .pill-switch span {
+      padding: 8px 18px;
+      color: #7c768e;
+      background: #f6f3fe;
+    }
+    .pill-switch span.active-in {
+      background: #16a34a;
+      color: #ffffff;
+    }
+    .pill-switch span.active-out {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .reg-foot {
+      margin-top: 24px;
+      padding: 18px 24px;
+      border-radius: 14px;
+      background: #f6f3fe;
+      font-size: 24px;
+      color: #1e1b2e;
+    }
+    .reg-foot strong { color: #210064; }
+
+    /* Scene 3: Paper vs Live */
+    #scene-3 {
+      background: #f6f3fe;
+      color: #1e1b2e;
+      padding: 96px 140px;
+      align-items: flex-start;
+    }
+    .s3-title {
+      font-size: 64px;
+      font-weight: 800;
+      color: #210064;
+      letter-spacing: -0.025em;
+      margin-bottom: 56px;
+    }
+    .cmp-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .cmp-row {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      align-items: center;
+      gap: 48px;
+      background: #ffffff;
+      border: 2px solid #e2dcf0;
+      border-radius: 22px;
+      padding: 36px 44px;
+      box-shadow: 0 14px 36px rgba(33, 0, 100, 0.06);
+    }
+    .cmp-task {
+      font-size: 32px;
+      font-weight: 800;
+      color: #7638f5;
+    }
+    .cmp-live {
+      font-size: 30px;
+      font-weight: 500;
+      color: #1e1b2e;
+    }
+
+    /* Scene 4: Two Dashboards */
+    #scene-4 {
+      background: #ffffff;
+      color: #1e1b2e;
+      padding: 84px 128px;
+    }
+    .s4-title {
+      font-size: 60px;
+      font-weight: 800;
+      color: #210064;
+      margin-bottom: 48px;
+      letter-spacing: -0.025em;
+    }
+    .role-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+    }
+    .role-card {
+      border-radius: 28px;
+      padding: 46px 48px;
+      border: 3px solid transparent;
+    }
+    .role-hosteller {
+      background: #f6f3fe;
+      border-color: rgba(140, 82, 255, 0.35);
+    }
+    .role-admin {
+      background: #fdf4ff;
+      border-color: rgba(162, 28, 175, 0.35);
+    }
+    .role-badge {
+      display: inline-block;
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 20px;
+    }
+    .role-hosteller .role-badge { background: #8c52ff; }
+    .role-admin .role-badge { background: #a21caf; }
+    .role-card h3 {
+      font-size: 36px;
+      font-weight: 800;
+      color: #1e1b2e;
+      margin-bottom: 24px;
+    }
+    .role-card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      font-size: 24px;
+      color: #3d384f;
+    }
+    .role-card li::before {
+      content: "• ";
+      font-weight: 800;
+      color: #7638f5;
+    }
+    .role-admin li::before { color: #a21caf; }
+
+    /* Scene 5: Outro */
+    #scene-5 {
+      background: radial-gradient(circle at 50% 45%, rgba(140, 82, 255, 0.32), transparent 55%),
+                  #210064;
+      text-align: center;
+    }
+    .outro-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 36px;
+      margin-bottom: 24px;
+    }
+    .outro-logo-icon {
+      width: 148px;
+      height: 148px;
+      border-radius: 30px;
+      background: #ffffff;
+      padding: 5px;
+      box-shadow: 0 24px 60px rgba(10, 0, 35, 0.35);
+    }
+    .outro-brand {
+      font-size: 136px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .outro-brand span { color: #b794ff; }
+    .hook-logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      background: #ffffff;
+      padding: 4px;
+      margin-bottom: 32px;
+      box-shadow: 0 18px 44px rgba(10, 0, 35, 0.3);
+    }
+    .outro-tag {
+      font-size: 40px;
+      color: #e9deff;
+      font-weight: 500;
+      margin-bottom: 44px;
+    }
+    .outro-url {
+      display: inline-block;
+      padding: 16px 36px;
+      border-radius: 14px;
+      background: #ffffff;
+      color: #210064;
+      font-size: 30px;
+      font-weight: 700;
+    }
+
+    /* Timeline animations via CSS keyframes bound to playhead */
+    @keyframes s1 {
+      0%   { opacity: 0; transform: translateY(24px); }
+      3%   { opacity: 1; transform: translateY(0); }
+      13%  { opacity: 1; transform: translateY(0); }
+      15%  { opacity: 0; transform: translateY(-16px); }
+      100% { opacity: 0; }
+    }
+    @keyframes s2 {
+      0%, 14% { opacity: 0; transform: translateY(28px); }
+      17%     { opacity: 1; transform: translateY(0); }
+      43%     { opacity: 1; transform: translateY(0); }
+      45%     { opacity: 0; transform: translateY(-16px); }
+      100%    { opacity: 0; }
+    }
+    @keyframes s3 {
+      0%, 44% { opacity: 0; transform: translateY(24px); }
+      47%     { opacity: 1; transform: translateY(0); }
+      63%     { opacity: 1; transform: translateY(0); }
+      65%     { opacity: 0; transform: translateY(-16px); }
+      100%    { opacity: 0; }
+    }
+    @keyframes s4 {
+      0%, 64% { opacity: 0; transform: translateY(24px); }
+      67%     { opacity: 1; transform: translateY(0); }
+      83%     { opacity: 1; transform: translateY(0); }
+      85%     { opacity: 0; transform: translateY(-16px); }
+      100%    { opacity: 0; }
+    }
+    @keyframes s5 {
+      0%, 84% { opacity: 0; transform: scale(0.96); }
+      87%     { opacity: 1; transform: scale(1); }
+      100%    { opacity: 1; transform: scale(1); }
+    }
+
+    #scene-1 { animation: s1 20s ease forwards; }
+    #scene-2 { animation: s2 20s ease forwards; }
+    #scene-3 { animation: s3 20s ease forwards; }
+    #scene-4 { animation: s4 20s ease forwards; }
+    #scene-5 { animation: s5 20s ease forwards; }
+  </style>
+</head>
+<body>
+  <div class="stage" data-composition-id="hostellog-brag" data-width="1920" data-height="1080" data-duration="20">
+    <!-- Scene 1: Hook -->
+    <section id="scene-1" class="scene">
+      <img class="hook-logo" src="assets/icon-512.png" alt="hostelLog logo" />
+      <div class="eyebrow">AGEMC · Three campus hostels</div>
+      <h1 class="hook-title">Paper registers are <span class="hook-accent">out.</span></h1>
+    </section>
+
+    <!-- Scene 2: Live Register -->
+    <section id="scene-2" class="scene">
+      <div class="s2-copy">
+        <h2>The hostel register, always up to date.</h2>
+        <p>Attendance, meal counts, and hosteller records stay in sync across every device.</p>
+      </div>
+      <div class="register-card">
+        <div class="reg-head">
+          <div>
+            <h3>Today's register</h3>
+            <p>Sample data. Live IN / OUT tracking.</p>
+          </div>
+          <div class="reg-count"><strong id="in-count">4</strong> of 5 in hostel</div>
+        </div>
+        <table class="reg-table">
+          <thead>
+            <tr>
+              <th>Room</th>
+              <th>Hosteller</th>
+              <th>Food</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="arnab-row">
+              <td>101</td>
+              <td>Arnab Roy</td>
+              <td>Non-Veg</td>
+              <td>
+                <div class="pill-switch">
+                  <span id="arnab-in" class="active-in">IN</span>
+                  <span id="arnab-out">OUT</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>104</td>
+              <td>Priya Das</td>
+              <td>Veg</td>
+              <td><div class="pill-switch"><span class="active-in">IN</span><span>OUT</span></div></td>
+            </tr>
+            <tr class="is-out">
+              <td>107</td>
+              <td>Sourav Barman</td>
+              <td>Non-Veg</td>
+              <td><div class="pill-switch"><span>IN</span><span class="active-out">OUT</span></div></td>
+            </tr>
+            <tr>
+              <td>112</td>
+              <td>Neha Sharma</td>
+              <td>Veg</td>
+              <td><div class="pill-switch"><span class="active-in">IN</span><span>OUT</span></div></td>
+            </tr>
+            <tr>
+              <td>115</td>
+              <td>Rohit Oraon</td>
+              <td>Non-Veg</td>
+              <td><div class="pill-switch"><span class="active-in">IN</span><span>OUT</span></div></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="reg-foot" id="meal-foot">
+          Meals to prepare: <strong>2 Veg</strong> and <strong id="nonveg-count">2 Non-Veg</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 3: Paper vs Live -->
+    <section id="scene-3" class="scene">
+      <h2 class="s3-title">Everything paper registers couldn't do.</h2>
+      <div class="cmp-list">
+        <div class="cmp-row">
+          <div class="cmp-task">Attendance</div>
+          <div class="cmp-live">Hostellers mark themselves IN or OUT, and the headcount updates with them.</div>
+        </div>
+        <div class="cmp-row">
+          <div class="cmp-task">Meals</div>
+          <div class="cmp-live">See veg counts and who avoids chicken, fish or egg among those present.</div>
+        </div>
+        <div class="cmp-row">
+          <div class="cmp-task">Fees</div>
+          <div class="cmp-live">Each payment arrives with its proof, date and bank reference, ready to verify.</div>
+        </div>
+        <div class="cmp-row">
+          <div class="cmp-task">Schedule</div>
+          <div class="cmp-live">Schedule up to 2 upcoming IN or OUT attendance updates in advance.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 4: Two Dashboards -->
+    <section id="scene-4" class="scene">
+      <h2 class="s4-title">Built for both sides of the hostel.</h2>
+      <div class="role-grid">
+        <div class="role-card role-hosteller">
+          <div class="role-badge">Hostellers</div>
+          <h3>Handle hostel life from your phone.</h3>
+          <ul>
+            <li>Mark yourself IN or OUT</li>
+            <li>Schedule up to 2 upcoming status updates</li>
+            <li>View monthly fees, bank details &amp; UPI QR</li>
+            <li>Upload full or partial payment proofs</li>
+            <li>In-app inbox &amp; instant Web Push alerts</li>
+          </ul>
+        </div>
+        <div class="role-card role-admin">
+          <div class="role-badge">Hostel Administration</div>
+          <h3>Run the hostel from one dashboard.</h3>
+          <ul>
+            <li>Live headcount &amp; food preference overview</li>
+            <li>Approve or decline OTP-verified requests</li>
+            <li>Set room ranges, fee terms &amp; UPI settings</li>
+            <li>Verify or decline payment proofs</li>
+            <li>Real-time updates across every device</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scene 5: Outro -->
+    <section id="scene-5" class="scene">
+      <div class="outro-lockup">
+        <img class="outro-logo-icon" src="assets/icon-512.png" alt="hostelLog logo" />
+        <div class="outro-brand display">hostel<span>Log</span></div>
+      </div>
+      <div class="outro-tag">The hostel register, always up to date.</div>
+      <div class="outro-url">hostellog.netlify.app</div>
+    </section>
+  </div>
+
+  <script>
+    // Flip Arnab Roy from IN to OUT at 5.2s for the live register demonstration
+    setTimeout(() => {
+      const row = document.getElementById('arnab-row');
+      const inPill = document.getElementById('arnab-in');
+      const outPill = document.getElementById('arnab-out');
+      const inCount = document.getElementById('in-count');
+      const nonVeg = document.getElementById('nonveg-count');
+      if (row && inPill && outPill && inCount && nonVeg) {
+        row.classList.add('is-out');
+        inPill.className = '';
+        outPill.className = 'active-out';
+        inCount.textContent = '3';
+        nonVeg.textContent = '1 Non-Veg';
+      }
+    }, 5200);
+  </script>
+</body>
+</html>

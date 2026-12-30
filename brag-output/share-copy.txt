@@ -1,0 +1,2 @@
+Built hostelLog for AGEMC's three campus hostels: live IN/OUT attendance, automatic meal counts, and transparent fee proof tracking in one register.
+Try it at hostellog.netlify.app

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "brag": {
+      "source": "latent-spaces/brag",
+      "sourceType": "github",
+      "skillPath": "skills/brag/SKILL.md",
+      "computedHash": "a67b333e2ab384adc89f9420d0763f3c118d305c9ba9c423bc968899f5c3e772"
+    }
+  }
+}

@@ -4,6 +4,7 @@ export default function PhotoCropModal({ file, onCancel, onConfirm, uploading = 
   const [imageUrl, setImageUrl] = useState('')
   const [imgSize, setImgSize] = useState({ width: 0, height: 0 })
   const [zoom, setZoom] = useState(1)
+  const [flipX, setFlipX] = useState(false)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const [dragging, setDragging] = useState(false)
   const dragStart = useRef({ x: 0, y: 0, ox: 0, oy: 0 })
@@ -16,6 +17,7 @@ export default function PhotoCropModal({ file, onCancel, onConfirm, uploading = 
     const url = URL.createObjectURL(file)
     setImageUrl(url)
     setZoom(1)
+    setFlipX(false)
     setOffset({ x: 0, y: 0 })
     return () => URL.revokeObjectURL(url)
   }, [file])
@@ -87,7 +89,13 @@ export default function PhotoCropModal({ file, onCancel, onConfirm, uploading = 
 
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE)
+    ctx.save()
+    if (flipX) {
+      ctx.translate(OUTPUT_SIZE, 0)
+      ctx.scale(-1, 1)
+    }
     ctx.drawImage(img, drawX, drawY, drawW, drawH)
+    ctx.restore()
 
     canvas.toBlob(
       (blob) => {
@@ -115,7 +123,7 @@ export default function PhotoCropModal({ file, onCancel, onConfirm, uploading = 
       >
         <div className="d-flex justify-content-between align-items-center mb-3">
           <div>
-            <h6 className="fw-bold mb-0" style={{ color: '#1e1b2e' }}>Crop Profile Photo</h6>
+            <h6 className="fw-bold mb-0" style={{ color: '#1e1b2e' }}>Set Profile Photo</h6>
             <small className="text-muted">1:1 square &bull; Drag to adjust</small>
           </div>
           <button type="button" className="btn-close" onClick={onCancel} disabled={uploading} />
@@ -157,7 +165,7 @@ export default function PhotoCropModal({ file, onCancel, onConfirm, uploading = 
                   width: imgSize.width ? `${imgSize.width * scale}px` : 'auto',
                   height: imgSize.height ? `${imgSize.height * scale}px` : 'auto',
                   maxWidth: 'none',
-                  transform: `translate(calc(-50% + ${offset.x}px), calc(-50% + ${offset.y}px))`,
+                  transform: `translate(calc(-50% + ${offset.x}px), calc(-50% + ${offset.y}px)) scaleX(${flipX ? -1 : 1})`,
                   userSelect: 'none',
                   pointerEvents: 'none'
                 }}
@@ -166,21 +174,40 @@ export default function PhotoCropModal({ file, onCancel, onConfirm, uploading = 
           </div>
         </div>
 
-        <div className="mb-3">
-          <div className="d-flex justify-content-between align-items-center mb-1">
-            <small className="text-muted fw-semibold">Zoom</small>
-            <small className="color-official fw-semibold">{zoom.toFixed(1)}x</small>
+        <div className="d-flex align-items-end gap-3 mb-3">
+          <div className="flex-grow-1">
+            <div className="d-flex justify-content-between align-items-center mb-1">
+              <small className="text-muted fw-semibold">Zoom</small>
+              <small className="color-official fw-semibold">{zoom.toFixed(1)}x</small>
+            </div>
+            <input
+              type="range"
+              className="form-range"
+              min="1"
+              max="6"
+              step="0.05"
+              value={zoom}
+              onChange={(e) => handleZoomChange(e.target.value)}
+              disabled={uploading}
+            />
           </div>
-          <input
-            type="range"
-            className="form-range"
-            min="1"
-            max="6"
-            step="0.05"
-            value={zoom}
-            onChange={(e) => handleZoomChange(e.target.value)}
-            disabled={uploading}
-          />
+          <div className="flex-shrink-0 text-center">
+            <small className="text-muted fw-semibold d-block mb-1">Mirror</small>
+            <button
+              type="button"
+              className={`btn btn-sm p-2 rounded-3 border d-inline-flex align-items-center justify-content-center ${flipX ? 'bg-official border-0' : 'btn-light text-secondary'}`}
+              title="Mirror image"
+              aria-label="Mirror image"
+              disabled={uploading}
+              onClick={() => setFlipX((f) => !f)}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3v18" />
+                <path d="M16 7l5 5-5 5V7z" fill="currentColor" />
+                <path d="M8 7l-5 5 5 5V7z" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div className="d-flex gap-2">
