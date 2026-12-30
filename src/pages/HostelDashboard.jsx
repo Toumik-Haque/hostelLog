@@ -46,6 +46,7 @@ export default function HostelDashboard() {
   const [feeSubTab, setFeeSubTab] = useState('pending')
   useEffect(() => {
     if (activeTab === 'fees') setFeeSubTab('pending')
+    if (activeTab !== 'hostellers') setStatusFilter('')
   }, [activeTab])
   const [feeSearch, setFeeSearch] = useState('')
   const [showTermFeesModal, setShowTermFeesModal] = useState(false)

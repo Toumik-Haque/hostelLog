@@ -149,6 +149,9 @@ export default function StudentDashboard() {
     loadMe()
   }
   const [statusFilter, setStatusFilter] = useState('all')
+  useEffect(() => {
+    if (activeTab !== 'hostellers') setStatusFilter('all')
+  }, [activeTab])
   const [foodFilter, setFoodFilter] = useState('all')
   const [paymentFilter, setPaymentFilter] = useState('all')
   const [selectFilter, setSelectFilter] = useState('all')
