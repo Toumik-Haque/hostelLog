@@ -1,7 +1,6 @@
 <div align="center">
 
 <img src="./public/favicon.png" alt="hostelLog" width="64" height="64" />
-
 # hostelLog
 
 **Smart hostel attendance, fee management, and student records for AGEMC campus hostels.**
