@@ -869,3 +869,15 @@ html {
     background-color: var(--hl-primary);
   }
 }
+
+@keyframes hlShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.hl-skeleton {
+  background: linear-gradient(90deg, rgba(140, 82, 255, 0.08) 25%, rgba(140, 82, 255, 0.16) 50%, rgba(140, 82, 255, 0.08) 75%);
+  background-size: 200% 100%;
+  animation: hlShimmer 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}

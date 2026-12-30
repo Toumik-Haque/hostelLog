@@ -994,4 +994,75 @@ router.post("/hostel/logout-all", authGuard, async (req, res) => {
   }
 })
 
+async function applyDueScheduledAttendances(student) {
+  const list = student?.scheduledAttendances || []
+  if (!list.length) return false
+  const now = new Date()
+  const due = list
+    .filter((s) => new Date(s.scheduledAt) <= now)
+    .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
+  if (!due.length) return false
+
+  for (const item of due) {
+    student.prevLastStatusChange = student.lastStatusChange
+    student.hostelStatus = item.status
+    student.lastStatusChange = new Date(item.scheduledAt)
+    student.lastUpdatedBy = "scheduled"
+    student.attendanceHistory = [
+      ...(student.attendanceHistory || []).slice(-9),
+      { status: item.status, updatedAt: new Date(item.scheduledAt), updatedBy: "scheduled" }
+    ]
+  }
+  student.scheduledAttendances = list.filter((s) => new Date(s.scheduledAt) > now)
+  await student.save()
+  return true
+}
+
+setInterval(async () => {
+  try {
+    const dueUsers = await User.find({ "scheduledAttendances.0": { $exists: true }, "scheduledAttendances.scheduledAt": { $lte: new Date() } })
+    for (const u of dueUsers) {
+      await applyDueScheduledAttendances(u)
+    }
+  } catch {}
+}, 30000)
+
+router.post("/student/scheduled-attendance", authGuard, async (req, res) => {
+  try {
+    if (!req.auth.id || req.auth.isPending) return res.status(403).json({ message: "Forbidden" })
+    const { status, scheduledAt } = req.body
+    if (!["IN", "OUT"].includes(status)) return res.status(400).json({ message: "Status must be IN or OUT" })
+    const dt = new Date(scheduledAt)
+    if (!scheduledAt || Number.isNaN(dt.getTime()) || dt <= new Date()) {
+      return res.status(400).json({ message: "Please choose a future date and time" })
+    }
+    const student = await User.findById(req.auth.id)
+    if (!student) return res.status(404).json({ message: "Student not found" })
+    await applyDueScheduledAttendances(student)
+    if (!Array.isArray(student.scheduledAttendances)) student.scheduledAttendances = []
+    if (student.scheduledAttendances.length >= 2) {
+      return res.status(400).json({ message: "Maximum 2 upcoming attendances can be scheduled" })
+    }
+    student.scheduledAttendances.push({ status, scheduledAt: dt })
+    student.scheduledAttendances.sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
+    await student.save()
+    res.json({ scheduledAttendances: student.scheduledAttendances, message: "Attendance scheduled" })
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
+
+router.delete("/student/scheduled-attendance/:id", authGuard, async (req, res) => {
+  try {
+    if (!req.auth.id || req.auth.isPending) return res.status(403).json({ message: "Forbidden" })
+    const student = await User.findById(req.auth.id)
+    if (!student) return res.status(404).json({ message: "Student not found" })
+    student.scheduledAttendances = (student.scheduledAttendances || []).filter((s) => String(s._id) !== String(req.params.id))
+    await student.save()
+    res.json({ scheduledAttendances: student.scheduledAttendances, message: "Scheduled attendance removed" })
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
+
 export default router

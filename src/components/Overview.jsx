@@ -8,7 +8,7 @@ const isIn = (person) => person.hostelStatus === 'IN'
 const shortTime = (value) => {
   const date = new Date(value)
   return date.toDateString() === new Date().toDateString()
-    ? date.toLocaleTimeString([], { timeStyle: 'short' })
+    ? date.toLocaleTimeString([], { timeStyle: 'short', hour12: true })
     : date.toLocaleDateString([], { day: 'numeric', month: 'short' })
 }
 
@@ -284,7 +284,7 @@ export function YourAttendanceCard({ student, toggling, onToggle, onSchedule }) 
         {toggling
           ? 'Updating...'
           : student.lastStatusChange
-            ? `Since ${new Date(student.lastStatusChange).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}${updatedBy ? `, marked by ${updatedBy}` : ''}`
+            ? `Since ${new Date(student.lastStatusChange).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })}${updatedBy ? `, marked by ${updatedBy}` : ''}`
             : 'Mark yourself present when you are in the hostel.'}
       </p>
       {onSchedule && (

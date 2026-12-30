@@ -65,6 +65,7 @@ export default function StudentDashboard() {
   const [showScheduleModal, setShowScheduleModal] = useState(false)
   const [scheduleForm, setScheduleForm] = useState({ status: 'OUT', scheduledAt: '' })
   const [savingSchedule, setSavingSchedule] = useState(false)
+  const [confirmRemoveSchedule, setConfirmRemoveSchedule] = useState(null)
 
   useEffect(() => {
     if (!data?.student?.scheduledAttendances?.length) return
@@ -455,33 +456,48 @@ export default function StudentDashboard() {
                       {(student.scheduledAttendances || []).map((item) => (
                         <div
                           key={item._id}
-                          className="p-3 rounded-3 border d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2"
+                          className="p-3 rounded-3 border d-flex flex-row align-items-center justify-content-between gap-2"
                           style={{ backgroundColor: 'var(--hl-primary-soft)', borderColor: 'var(--hl-border)' }}
                         >
                           <div className="d-flex flex-wrap align-items-center gap-2">
                             <span className={`badge rounded-pill px-2 py-1 ${item.status === 'IN' ? 'bg-official' : 'bg-danger'}`}>
-                              {item.status === 'IN' ? 'Present (IN)' : 'Absent (OUT)'}
+                              {item.status === 'IN' ? 'Present' : 'Absent'}
                             </span>
                             <span className="small fw-semibold text-dark">
-                              {new Date(item.scheduledAt).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                              {new Date(item.scheduledAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })}
                             </span>
                           </div>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-danger rounded-3 px-3 py-1 w-100 w-sm-auto"
-                            title="Cancel schedule"
-                            onClick={async () => {
-                              try {
-                                await api.delete(`/v2/student/scheduled-attendance/${item._id}`, { headers: { Authorization: `Bearer ${token}` } })
-                                toast.success('Scheduled attendance cancelled')
-                                loadMe()
-                              } catch {
-                                toast.error('Failed to cancel schedule')
-                              }
-                            }}
-                          >
-                            Cancel
-                          </button>
+                          <div className="d-flex align-items-center gap-1 align-self-end align-self-sm-center">
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-link text-secondary p-1 border-0 d-inline-flex align-items-center justify-content-center"
+                              title="Edit schedule"
+                              aria-label="Edit schedule"
+                              onClick={() => {
+                                const d = new Date(item.scheduledAt)
+                                const pad = (n) => String(n).padStart(2, '0')
+                                const localVal = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+                                setScheduleForm({ status: item.status, scheduledAt: localVal })
+                                setShowScheduleModal(true)
+                              }}
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/>
+                              </svg>
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-link text-danger p-1 border-0 d-inline-flex align-items-center justify-content-center"
+                              title="Remove schedule"
+                              aria-label="Remove schedule"
+                              onClick={() => setConfirmRemoveSchedule(item._id)}
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+                                <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+                              </svg>
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -557,7 +573,7 @@ export default function StudentDashboard() {
                               <span className={`badge rounded-pill hl-person-status ${h.hostelStatus === 'IN' ? 'is-in' : ''}`}>
                                 {h.hostelStatus === 'IN' ? 'Present' : 'Absent'}
                               </span>
-                              <span>Since: {h.lastStatusChange ? new Date(h.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'}</span>
+                              <span>Since: {h.lastStatusChange ? new Date(h.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short', hour12: true }) : '—'}</span>
                             </div>
                             {student.isManager && (
                               <button
@@ -1732,6 +1748,11 @@ export default function StudentDashboard() {
                     const res = await api.post('/v2/student/scheduled-attendance', scheduleForm, {
                       headers: { Authorization: `Bearer ${token}` }
                     })
+                    if (res.data?.scheduledAttendances) {
+                      setData((prev) =>
+                        prev ? { ...prev, student: { ...prev.student, scheduledAttendances: res.data.scheduledAttendances } } : prev
+                      )
+                    }
                     toast.success(res.data?.message || 'Attendance scheduled')
                     setShowScheduleModal(false)
                     loadMe()
@@ -1780,6 +1801,29 @@ export default function StudentDashboard() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        show={Boolean(confirmRemoveSchedule)}
+        title="Remove Scheduled Attendance?"
+        message="Are you sure you want to remove this scheduled attendance?"
+        confirmText="Remove"
+        danger
+        onCancel={() => setConfirmRemoveSchedule(null)}
+        onConfirm={async () => {
+          const id = confirmRemoveSchedule
+          setConfirmRemoveSchedule(null)
+          try {
+            const res = await api.delete(`/v2/student/scheduled-attendance/${id}`, { headers: { Authorization: `Bearer ${token}` } })
+            setData((prev) =>
+              prev ? { ...prev, student: { ...prev.student, scheduledAttendances: res.data.scheduledAttendances || [] } } : prev
+            )
+            toast.success('Scheduled attendance removed')
+            loadMe()
+          } catch {
+            toast.error('Failed to remove schedule')
+          }
+        }}
+      />
 
       {/* Verify Payment Proof Modal */}
       {verifyProofModal && (

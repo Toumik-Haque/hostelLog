@@ -600,7 +600,7 @@ export default function HostelDashboard() {
                             <span className={`badge rounded-pill hl-person-status ${s.hostelStatus === 'IN' ? 'is-in' : ''}`}>
                               {s.hostelStatus === 'IN' ? 'Present' : 'Absent'}
                             </span>
-                            <span>Since: {s.lastStatusChange ? new Date(s.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'}</span>
+                            <span>Since: {s.lastStatusChange ? new Date(s.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short', hour12: true }) : '—'}</span>
                           </div>
                           <button
                             type="button"
