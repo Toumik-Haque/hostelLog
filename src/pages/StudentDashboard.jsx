@@ -778,9 +778,9 @@ export default function StudentDashboard() {
                               setVerifyProofModal({
                                 rows: selectedRows,
                                 totalAmount: selectedTotal,
-                                transactionDate: new Date().toISOString().slice(0, 10),
+                                transactionDate: '',
                                 bankRefNo: '',
-                                paidAmount: String(selectedTotal),
+                                paidAmount: '',
                                 file: null
                               })
                             }
@@ -1638,6 +1638,9 @@ export default function StudentDashboard() {
                 onSubmit={async (e) => {
                   e.preventDefault()
                   const numPaid = Number(verifyProofModal.paidAmount)
+                  if (!/^\d{12}$/.test((verifyProofModal.bankRefNo || '').trim())) {
+                    return toast.error('Please enter a valid 12-digit UTR No.')
+                  }
                   if (!verifyProofModal.file || !Number.isFinite(numPaid) || numPaid <= 0 || numPaid > verifyProofModal.totalAmount) {
                     return toast.error('Enter a valid paid amount and select payment proof')
                   }
@@ -1704,14 +1707,17 @@ export default function StudentDashboard() {
                       />
                     </div>
                     <div className="col-sm-6">
-                      <label className="form-label small fw-semibold text-secondary">Bank Ref. No.</label>
+                      <label className="form-label small fw-semibold text-secondary">12-digit UTR No.</label>
                       <input
                         type="text"
+                        inputMode="numeric"
+                        maxLength={12}
+                        pattern="\d{12}"
                         className="form-control"
-                        placeholder="e.g. UTR / Ref No"
+                        placeholder="Enter 12-digit UTR No."
                         required
                         value={verifyProofModal.bankRefNo}
-                        onChange={(e) => setVerifyProofModal((prev) => ({ ...prev, bankRefNo: e.target.value }))}
+                        onChange={(e) => setVerifyProofModal((prev) => ({ ...prev, bankRefNo: e.target.value.replace(/\D/g, '').slice(0, 12) }))}
                       />
                     </div>
                   </div>
@@ -1721,6 +1727,7 @@ export default function StudentDashboard() {
                       type="number"
                       min="1"
                       max={verifyProofModal.totalAmount}
+                      placeholder="Enter paid amount"
                       className="form-control"
                       required
                       value={verifyProofModal.paidAmount}
