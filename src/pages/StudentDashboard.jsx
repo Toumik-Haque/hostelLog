@@ -1519,17 +1519,18 @@ export default function StudentDashboard() {
                 onClick={() => setActiveTab('profile')}
               >
                 {student.profilePhoto ? (
-                  <img
-                    src={student.profilePhoto}
-                    alt=""
-                    className="rounded-circle object-fit-cover"
-                    style={{
-                      width: '22px',
-                      height: '22px',
-                      margin: '-2px',
-                      border: activeTab === 'profile' ? '2px solid var(--hl-primary)' : '1px solid rgba(0,0,0,0.15)'
-                    }}
-                  />
+                  <span className="position-relative d-inline-flex">
+                    <img
+                      src={student.profilePhoto}
+                      alt=""
+                      className="rounded-circle object-fit-cover"
+                      style={{
+                        width: '22px',
+                        height: '22px',
+                        border: activeTab === 'profile' ? '2px solid var(--hl-primary)' : '1px solid rgba(0,0,0,0.15)'
+                      }}
+                    />
+                  </span>
                 ) : (
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                     <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />

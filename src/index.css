@@ -871,8 +871,13 @@ html {
 }
 
 @keyframes hlShimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 .hl-skeleton {
@@ -899,17 +904,44 @@ input[type="datetime-local"].form-control::-webkit-datetime-edit {
   min-width: 0;
 }
 
-.hl-tab-btn.color-official {
-  background-color: var(--hl-primary-soft);
-  border-radius: 10px;
+.hl-tab-btn>svg,
+.hl-tab-btn>.position-relative {
+  padding: 4px 16px;
+  border-radius: 999px;
+  box-sizing: content-box;
+  transition: background-color 0.18s ease;
 }
 
-.hl-tab-btn > span:not(.position-relative) {
-  display: none;
+.hl-tab-btn.color-official {
+  background-color: transparent;
+}
+
+.hl-tab-btn.color-official>svg,
+.hl-tab-btn.color-official>.position-relative {
+  background-color: var(--hl-primary-soft);
 }
 
 .hl-tab-btn {
-  padding-top: 8px;
-  padding-bottom: 8px;
-  margin: 2px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 6px 0 !important;
+  margin: 4px 2px;
+}
+
+.hl-tab-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.hl-tab-btn>span:not(.position-relative) {
+  display: block;
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 0.62rem !important;
+  line-height: 1.1;
+  margin-top: 2px;
 }
