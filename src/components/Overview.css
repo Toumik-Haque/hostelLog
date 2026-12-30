@@ -72,7 +72,18 @@
 }
 
 /* A hosteller's own attendance: the coloured half slides to the current status */
-.ov-toggle { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 14px; background: #f0ecf7; }
+.ov-toggle {
+  --ov-ink: #1e1b2e;
+  --ov-muted: #625d75;
+  --ov-present: var(--hl-primary);
+  --ov-absent: #dc3545;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 14px;
+  background: #f0ecf7;
+}
 .ov-toggle::before {
   content: '';
   position: absolute;
