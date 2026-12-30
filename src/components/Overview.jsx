@@ -8,8 +8,8 @@ const isIn = (person) => person.hostelStatus === 'IN'
 const shortTime = (value) => {
   const date = new Date(value)
   return date.toDateString() === new Date().toDateString()
-    ? date.toLocaleTimeString([], { timeStyle: 'short', hour12: true })
-    : date.toLocaleDateString([], { day: 'numeric', month: 'short' })
+    ? date.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', timeStyle: 'short', hour12: true })
+    : date.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short' })
 }
 
 const ICONS = {
@@ -124,11 +124,11 @@ export function CurrentTermFeesPanel({ hostel, students, feePayments = [] }) {
   const totalDue = currentTermFee <= 0
     ? 0
     : students.reduce((sum, st) => {
-        const paid = feePayments
-          .filter((fp) => isSelectedTermPayment(fp) && String(fp.studentId?._id || fp.studentId) === String(st._id))
-          .reduce((s, fp) => s + Number(fp.paidAmount || 0), 0)
-        return sum + Math.max(0, currentTermFee - paid)
-      }, 0)
+      const paid = feePayments
+        .filter((fp) => isSelectedTermPayment(fp) && String(fp.studentId?._id || fp.studentId) === String(st._id))
+        .reduce((s, fp) => s + Number(fp.paidAmount || 0), 0)
+      return sum + Math.max(0, currentTermFee - paid)
+    }, 0)
 
   return (
     <Panel
@@ -198,11 +198,11 @@ export function HostelOverview({ hostel, students, feePayments = [], joinRequest
   const totalDue = currentTermFee <= 0
     ? 0
     : students.reduce((sum, st) => {
-        const paid = feePayments
-          .filter((fp) => isSelectedTermPayment(fp) && String(fp.studentId?._id || fp.studentId) === String(st._id))
-          .reduce((s, fp) => s + Number(fp.paidAmount || 0), 0)
-        return sum + Math.max(0, currentTermFee - paid)
-      }, 0)
+      const paid = feePayments
+        .filter((fp) => isSelectedTermPayment(fp) && String(fp.studentId?._id || fp.studentId) === String(st._id))
+        .reduce((s, fp) => s + Number(fp.paidAmount || 0), 0)
+      return sum + Math.max(0, currentTermFee - paid)
+    }, 0)
 
   return (
     <div className="ov">
@@ -284,7 +284,7 @@ export function YourAttendanceCard({ student, toggling, onToggle, onSchedule }) 
         {toggling
           ? 'Updating...'
           : student.lastStatusChange
-            ? `Since ${new Date(student.lastStatusChange).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })}${updatedBy ? `, marked by ${updatedBy}` : ''}`
+            ? `Since ${new Date(student.lastStatusChange).toLocaleString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })}${updatedBy ? `, marked by ${updatedBy}` : ''}`
             : 'Mark yourself present when you are in the hostel.'}
       </p>
       {onSchedule && (
@@ -295,8 +295,8 @@ export function YourAttendanceCard({ student, toggling, onToggle, onSchedule }) 
         >
           <span className="d-inline-flex align-items-center gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/>
-              <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/>
+              <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z" />
+              <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0" />
             </svg>
             <span>Schedule next attendance</span>
           </span>

@@ -573,7 +573,7 @@ export default function StudentDashboard() {
                               <span className={`badge rounded-pill hl-person-status ${h.hostelStatus === 'IN' ? 'is-in' : ''}`}>
                                 {h.hostelStatus === 'IN' ? 'Present' : 'Absent'}
                               </span>
-                              <span>Since: {h.lastStatusChange ? new Date(h.lastStatusChange).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short', hour12: true }) : '—'}</span>
+                              <span>Since: {h.lastStatusChange ? new Date(h.lastStatusChange).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }) : '—'}</span>
                             </div>
                             {student.isManager && (
                               <button
@@ -1745,9 +1745,11 @@ export default function StudentDashboard() {
                   e.preventDefault()
                   try {
                     setSavingSchedule(true)
-                    const res = await api.post('/v2/student/scheduled-attendance', scheduleForm, {
-                      headers: { Authorization: `Bearer ${token}` }
-                    })
+                    const res = await api.post(
+                      '/v2/student/scheduled-attendance',
+                      { ...scheduleForm, scheduledAt: new Date(scheduleForm.scheduledAt).toISOString() },
+                      { headers: { Authorization: `Bearer ${token}` } }
+                    )
                     if (res.data?.scheduledAttendances) {
                       setData((prev) =>
                         prev ? { ...prev, student: { ...prev.student, scheduledAttendances: res.data.scheduledAttendances } } : prev
