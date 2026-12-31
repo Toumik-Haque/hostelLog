@@ -1834,12 +1834,17 @@ export default function HostelDashboard() {
                     <div className="d-flex align-items-center gap-3 min-w-0">
                       <div
                         className="rounded-circle bg-light border d-flex align-items-center justify-content-center text-secondary flex-shrink-0 overflow-hidden"
-                        style={{ width: '48px', height: '48px' }}
+                        style={{ width: '48px', height: '48px', cursor: 'pointer' }}
+                        onClick={() => {
+                          const st = detailStudent
+                          setDetailStudent(null)
+                          setPreviewPhoto({ url: st.profilePhoto || '', name: st.name, student: st })
+                        }}
                       >
                         {detailStudent.profilePhoto ? (
                           <img src={detailStudent.profilePhoto} alt={detailStudent.name} className="w-100 h-100 object-fit-cover" />
                         ) : (
-                          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" fill="currentColor" viewBox="0 0 16 16">
                             <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
                             <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
                           </svg>

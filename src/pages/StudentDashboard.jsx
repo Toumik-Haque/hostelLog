@@ -1394,12 +1394,32 @@ export default function StudentDashboard() {
             <div className="modal d-block" style={{ backgroundColor: 'rgba(0,0,0,0.6)' }} onClick={() => setDetailStudent(null)}>
               <div className="modal-dialog modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
                 <div className="modal-content hl-card p-4">
-                  <div className="d-flex justify-content-between align-items-start mb-3">
-                    <div>
-                      <h5 className="fw-bold mb-0">{detailStudent.name}</h5>
-                      <small className="text-muted">{detailStudent.rollNo}</small>
+                  <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div className="d-flex align-items-center gap-3 min-w-0">
+                      <div
+                        className="rounded-circle overflow-hidden bg-light border d-flex align-items-center justify-content-center text-secondary flex-shrink-0"
+                        style={{ width: '48px', height: '48px', cursor: 'pointer' }}
+                        onClick={() => {
+                          const st = detailStudent
+                          setDetailStudent(null)
+                          setPreviewPhoto({ url: st.profilePhoto || '', name: st.name, student: st })
+                        }}
+                      >
+                        {detailStudent.profilePhoto ? (
+                          <img src={detailStudent.profilePhoto} alt={detailStudent.name} className="w-100 h-100 object-fit-cover" />
+                        ) : (
+                          <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                            <path fillRule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1" />
+                          </svg>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <h5 className="fw-bold mb-0 text-truncate">{detailStudent.name}</h5>
+                        <small className="text-muted">{detailStudent.rollNo}</small>
+                      </div>
                     </div>
-                    <button type="button" className="btn-close" onClick={() => setDetailStudent(null)} />
+                    <button type="button" className="btn-close flex-shrink-0" onClick={() => setDetailStudent(null)} />
                   </div>
                   <div className="d-grid gap-1 small">
                     {[
