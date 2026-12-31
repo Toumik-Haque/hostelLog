@@ -38,6 +38,10 @@ export default function StudentDashboard() {
   useLayoutEffect(scrollToTop, [activeTab])
   const [search, setSearch] = useState('')
   const [detailStudent, setDetailStudent] = useState(null)
+  const [detailMode, setDetailMode] = useState('info')
+  useEffect(() => {
+    if (!detailStudent) setDetailMode('info')
+  }, [detailStudent])
   const [previewPhoto, setPreviewPhoto] = useState(null)
   const photoInputRef = useRef(null)
   const [profileReqModal, setProfileReqModal] = useState(null)
@@ -601,6 +605,9 @@ export default function StudentDashboard() {
                             >
                               <span>{h.name}</span>
                               {h.isManager && <span className="badge hl-person-tag rounded-pill" style={{ fontSize: '0.65rem' }}>M</span>}
+                              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" className="text-muted flex-shrink-0" viewBox="0 0 16 16" aria-hidden="true">
+                                <path fillRule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708" />
+                              </svg>
                             </div>
                             <small className="text-muted d-block">
                               {h.roomNo ? `Room ${h.roomNo} • ` : ''}{h.department ? `${h.department} • ` : ''}{h.rollNo}
@@ -639,48 +646,6 @@ export default function StudentDashboard() {
                             )}
                           </div>
                         </div>
-                        {(h.mobile || h.email) && (
-                          <div className="border-top pt-2 hl-actions">
-                            {h.mobile && (
-                              <>
-                                <a
-                                  href={`tel:${h.mobile}`}
-                                  className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
-                                  title="Call"
-                                >
-                                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                                    <path fillRule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z" />
-                                  </svg>
-                                  <span style={{ fontSize: '0.75rem' }}>Call</span>
-                                </a>
-                                <a
-                                  href={`https://wa.me/${h.mobile.replace(/[^0-9]/g, '').length === 10 ? '91' + h.mobile.replace(/[^0-9]/g, '') : h.mobile.replace(/[^0-9]/g, '')}`}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
-                                  title="WhatsApp"
-                                >
-                                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                                    <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347s-.445-1.076-.612-1.47c-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.921.81 2.054c.098.133 1.397 2.133 3.386 2.992.473.205.843.326 1.132.418.475.152.908.13 1.25.079.381-.056 1.17-.478 1.335-.94.164-.461.164-.857.114-.94-.049-.085-.182-.134-.38-.233" />
-                                  </svg>
-                                  <span style={{ fontSize: '0.75rem' }}>WhatsApp</span>
-                                </a>
-                              </>
-                            )}
-                            {h.email && (
-                              <a
-                                href={`mailto:${h.email}`}
-                                className="btn btn-sm rounded-3 d-inline-flex align-items-center gap-1 px-2"
-                                title="Email"
-                              >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
-                                  <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z" />
-                                </svg>
-                                <span style={{ fontSize: '0.75rem' }}>Email</span>
-                              </a>
-                            )}
-                          </div>
-                        )}
                       </div>
                     )
                   })}
@@ -1419,40 +1384,135 @@ export default function StudentDashboard() {
                         <small className="text-muted">{detailStudent.rollNo}</small>
                       </div>
                     </div>
-                    <button type="button" className="btn-close flex-shrink-0" onClick={() => setDetailStudent(null)} />
-                  </div>
-                  <div className="d-grid gap-1 small">
-                    {[
-                      ['Room', detailStudent.roomNo || '—'],
-                      ['Department', detailStudent.department || '—'],
-                      ['Passout Year', detailStudent.passoutYear || '—'],
-                      ['Mobile', detailStudent.mobile || '—'],
-                      ['Email', detailStudent.email || '—'],
-                      ['Food Preference', foodChoice(detailStudent) || '—'],
-                      ...(dontEatList(detailStudent).length ? [["Don't Eat", dontEatList(detailStudent).join(', ')]] : [])
-                    ].map(([label, val]) => (
-                      <div key={label} className="hl-field">
-                        <span className="text-muted">{label}</span>
-                        <span className="fw-semibold text-end text-break ms-3">{val}</span>
+                    {student.isManager && (
+                      <div className="d-inline-flex align-items-center gap-0 flex-shrink-0">
+                        <button
+                          type="button"
+                          className={`btn btn-sm p-2 border-0 rounded-pill d-inline-flex align-items-center ${detailMode === 'info' ? 'color-official' : 'text-secondary bg-transparent'}`}
+                          style={detailMode === 'info' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
+                          title="Details"
+                          aria-label="Details"
+                          onClick={() => setDetailMode('info')}
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
+                            <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          className={`btn btn-sm p-2 border-0 rounded-pill d-inline-flex align-items-center ${detailMode === 'actions' ? 'color-official' : 'text-secondary bg-transparent'}`}
+                          style={detailMode === 'actions' ? { backgroundColor: 'var(--hl-primary-soft)' } : undefined}
+                          title="Manage hosteller"
+                          aria-label="Manage hosteller"
+                          onClick={() => setDetailMode('actions')}
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0" />
+                            <path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z" />
+                          </svg>
+                        </button>
                       </div>
-                    ))}
+                    )}
                   </div>
-                  {student.isManager && (
-                    <div className="mt-3 pt-3 border-top">
-                      <button
-                        type="button"
-                        className={`btn btn-sm w-100 rounded-3 fw-semibold ${detailStudent.hostelStatus === 'IN' ? 'btn-outline-danger' : 'bg-official'}`}
-                        onClick={async () => {
-                          const res = await api.post(`/v2/hostel/students/${detailStudent._id}/toggle-attendance`, {}, { headers: { Authorization: `Bearer ${token}` } })
-                          setDetailStudent(res.data)
-                          toast.success('Attendance updated')
-                          loadMe()
-                        }}
-                      >
-                        {detailStudent.hostelStatus === 'IN' ? 'Mark Absent' : 'Mark Present'}
-                      </button>
+                  {detailMode === 'actions' && student.isManager ? (
+                    <div className="d-grid gap-1 small">
+                      <div className="hl-field">
+                        <span className="text-muted">Status</span>
+                        <div className="d-inline-flex p-1 rounded-pill bg-light border">
+                          <button
+                            type="button"
+                            className={`btn btn-sm border-0 rounded-pill px-3 py-1 fw-semibold ${detailStudent.hostelStatus === 'IN' ? 'bg-official text-white shadow-sm' : 'text-muted bg-transparent'}`}
+                            style={{ fontSize: '0.75rem' }}
+                            onClick={async () => {
+                              if (detailStudent.hostelStatus === 'IN') return
+                              const res = await api.post(`/v2/hostel/students/${detailStudent._id}/toggle-attendance`, {}, { headers: { Authorization: `Bearer ${token}` } })
+                              setDetailStudent(res.data)
+                              toast.success('Marked Present')
+                              loadMe()
+                            }}
+                          >
+                            Present
+                          </button>
+                          <button
+                            type="button"
+                            className={`btn btn-sm border-0 rounded-pill px-3 py-1 fw-semibold ${detailStudent.hostelStatus !== 'IN' ? 'bg-danger text-white shadow-sm' : 'text-muted bg-transparent'}`}
+                            style={{ fontSize: '0.75rem' }}
+                            onClick={async () => {
+                              if (detailStudent.hostelStatus !== 'IN') return
+                              const res = await api.post(`/v2/hostel/students/${detailStudent._id}/toggle-attendance`, {}, { headers: { Authorization: `Bearer ${token}` } })
+                              setDetailStudent(res.data)
+                              toast.success('Marked Absent')
+                              loadMe()
+                            }}
+                          >
+                            Absent
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="d-grid gap-1 small">
+                      {[
+                        ['Room', detailStudent.roomNo || '—'],
+                        ['Department', detailStudent.department || '—'],
+                        ['Passout Year', detailStudent.passoutYear || '—'],
+                        ['Mobile', detailStudent.mobile || '—'],
+                        ['Email', detailStudent.email || '—'],
+                        ['Food Preference', foodChoice(detailStudent) || '—'],
+                        ...(dontEatList(detailStudent).length ? [["Don't Eat", dontEatList(detailStudent).join(', ')]] : [])
+                      ].map(([label, val]) => (
+                        <div key={label} className="hl-field">
+                          <span className="text-muted">{label}</span>
+                          <span className="fw-semibold text-end text-break ms-3">{val}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                  )}
+                  {(detailStudent.mobile || detailStudent.email) && (
+                    <div className="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+                      {detailStudent.mobile && (
+                        <a
+                          href={`tel:${detailStudent.mobile}`}
+                          className="btn btn-sm border-0 rounded-pill d-inline-flex align-items-center gap-1 color-official px-3 py-2 fw-semibold flex-fill justify-content-center"
+                          title="Call"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                            <path fillRule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z" />
+                          </svg>
+                          <span style={{ fontSize: '0.75rem' }}>Call</span>
+                        </a>
+                      )}
+                      {detailStudent.mobile && (
+                        <a
+                          href={`https://wa.me/${detailStudent.mobile.replace(/\D/g, '')}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn btn-sm border-0 rounded-pill d-inline-flex align-items-center gap-1 color-official px-3 py-2 fw-semibold flex-fill justify-content-center"
+                          title="WhatsApp"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.921.81 2.054c.098.133 1.397 2.133 3.383 2.992.473.204.842.326 1.13.418.475.151.908.13 1.25.079.381-.057 1.17-.478 1.335-.94.165-.46.165-.856.115-.94-.05-.083-.181-.133-.378-.232" />
+                          </svg>
+                          <span style={{ fontSize: '0.75rem' }}>WhatsApp</span>
+                        </a>
+                      )}
+                      {detailStudent.email && (
+                        <a
+                          href={`mailto:${detailStudent.email}`}
+                          className="btn btn-sm border-0 rounded-pill d-inline-flex align-items-center gap-1 color-official px-3 py-2 fw-semibold flex-fill justify-content-center"
+                          title="Email"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z" />
+                          </svg>
+                          <span style={{ fontSize: '0.75rem' }}>Email</span>
+                        </a>
+                      )}
                     </div>
                   )}
+
                 </div>
               </div>
             </div>
@@ -1605,7 +1665,7 @@ export default function StudentDashboard() {
                       <>
                         <button
                           type="button"
-                          className="btn btn-link text-secondary p-1 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
+                          className="btn btn-link color-official p-2 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
                           title="Change Photo"
                           aria-label="Change Photo"
                           onClick={() => {
@@ -1621,7 +1681,7 @@ export default function StudentDashboard() {
                         <span className="border-end" style={{ height: '18px' }} />
                         <button
                           type="button"
-                          className="btn btn-link text-secondary p-1 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
+                          className="btn btn-link color-official p-2 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
                           title="Delete Photo"
                           aria-label="Delete Photo"
                           disabled={uploadingPhoto}
@@ -1641,7 +1701,7 @@ export default function StudentDashboard() {
                         {previewPhoto.student.mobile && (
                           <a
                             href={`tel:${previewPhoto.student.mobile}`}
-                            className="btn btn-link text-secondary p-1 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
+                            className="btn btn-link color-official p-2 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
                             title="Call"
                             aria-label="Call"
                           >
@@ -1655,7 +1715,7 @@ export default function StudentDashboard() {
                             href={`https://wa.me/${previewPhoto.student.mobile.replace(/\D/g, '')}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="btn btn-link text-secondary p-1 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
+                            className="btn btn-link color-official p-2 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
                             title="WhatsApp"
                             aria-label="WhatsApp"
                           >
@@ -1667,7 +1727,7 @@ export default function StudentDashboard() {
                         {previewPhoto.student.email && (
                           <a
                             href={`mailto:${previewPhoto.student.email}`}
-                            className="btn btn-link text-secondary p-1 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
+                            className="btn btn-link color-official p-2 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
                             title="Email"
                             aria-label="Email"
                           >
@@ -1678,7 +1738,7 @@ export default function StudentDashboard() {
                         )}
                         <button
                           type="button"
-                          className="btn btn-link text-secondary p-1 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
+                          className="btn btn-link color-official p-2 border-0 d-inline-flex align-items-center justify-content-center flex-fill"
                           title="Info"
                           aria-label="Info"
                           onClick={(e) => {
@@ -1813,18 +1873,18 @@ export default function StudentDashboard() {
                     <span className={scheduleForm.scheduledAt ? 'text-dark fw-semibold' : 'text-muted'}>
                       {scheduleForm.scheduledAt
                         ? new Date(`${scheduleForm.scheduledAt.slice(0, 16)}:00+05:30`).toLocaleString('en-GB', {
-                            timeZone: 'Asia/Kolkata',
-                            day: '2-digit',
-                            month: '2-digit',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                            hour12: true
-                          }).toUpperCase()
+                          timeZone: 'Asia/Kolkata',
+                          day: '2-digit',
+                          month: '2-digit',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          hour12: true
+                        }).toUpperCase()
                         : 'dd/mm/yyyy, hh:mm AM/PM'}
                     </span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="text-secondary flex-shrink-0" viewBox="0 0 16 16" aria-hidden="true">
-                      <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/>
+                      <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z" />
                     </svg>
                     <input
                       type="datetime-local"

@@ -945,3 +945,29 @@ input[type="datetime-local"].form-control::-webkit-datetime-edit {
   line-height: 1.1;
   margin-top: 2px;
 }
+
+.hl-person-name svg {
+  color: var(--hl-primary) !important;
+  stroke: currentColor;
+  stroke-width: 2px;
+  opacity: 0.85;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.hl-person-name:hover svg {
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+.hl-filter {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+  min-height: 28px !important;
+}
+
+.hl-select {
+  padding-top: 1px !important;
+  padding-bottom: 1px !important;
+  min-height: 22px !important;
+  line-height: 1.1;
+}

@@ -711,6 +711,33 @@ router.post("/hostel/students/:id/toggle-manager", authGuard, async (req, res) =
   res.json(student)
 })
 
+router.post("/hostel/students/:id/toggle-attendance", authGuard, async (req, res) => {
+  let hostelId = req.auth.hostelId
+  if (req.auth.role !== "hostel") {
+    const actor = await User.findById(req.auth.id).select("hostelId isManager")
+    if (!actor?.isManager) return res.status(403).json({ message: "Forbidden" })
+    hostelId = actor.hostelId
+  }
+  const student = await User.findOne({ _id: req.params.id, hostelId }).select("-password")
+  if (!student) return res.status(404).json({ message: "Student not found" })
+  const nextStatus = student.hostelStatus === "IN" ? "OUT" : "IN"
+  const now = new Date()
+  const within12Hours = student.lastStatusChange && (now - new Date(student.lastStatusChange)) < 12 * 60 * 60 * 1000
+  student.hostelStatus = nextStatus
+  if (within12Hours && student.prevLastStatusChange) {
+    student.lastStatusChange = student.prevLastStatusChange
+  } else {
+    student.prevLastStatusChange = student.lastStatusChange
+    student.lastStatusChange = now
+  }
+  student.attendanceHistory = [
+    ...(student.attendanceHistory || []).slice(-9),
+    { status: nextStatus, updatedAt: now, updatedBy: req.auth.role === "hostel" ? "hostel" : "manager" }
+  ]
+  await student.save()
+  res.json(student)
+})
+
 router.get("/student/me", authGuard, async (req, res) => {
   let student = await User.findById(req.auth.id).select("-password")
   if (!student) student = await UserPending.findById(req.auth.id).select("-password")
