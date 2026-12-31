@@ -707,10 +707,6 @@ router.post("/hostel/students/:id/toggle-manager", authGuard, async (req, res) =
   const student = await User.findOne({ _id: req.params.id, hostelId: req.auth.hostelId })
   if (!student) return res.status(404).json({ message: "Student not found" })
   student.isManager = !student.isManager
-  student.attendanceHistory = [
-    ...(student.attendanceHistory || []).slice(-9),
-    { status: student.hostelStatus, updatedAt: now, updatedBy: "me" }
-  ]
   await student.save()
   res.json(student)
 })
